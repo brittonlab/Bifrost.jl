@@ -8,10 +8,11 @@ Two verbs, split by layer:
     cross-section quantity: gain per unit length per unit pump power, with no
     fibre length or pump power entering.
   - `nl_intensity(kind, fiber, f, Δf, dir, s, I; …)` — the single-sided noise
-    power spectral density relative to the pump carrier, in dBc/Hz, observed at
-    position `s` for a pump of intensity `I` injected at `s = 0`. A fibre
-    quantity: it accumulates the spontaneous (and thermal) scattering along the
-    fibre, with the pump decaying through the attenuation model.
+    power spectral density relative to the pump carrier, in dBc/Hz, at a receiver
+    for a pump of intensity `I` injected at `s = 0` and scattering along `s` meters.
+    A fibre quantity: it accumulates the spontaneous (and thermal) scattering along
+    the fibre, with the pump decaying up to each scattering point and the scattered
+    light decaying on its way to the receiver.
 
 `kind` is `:raman` or `:brillouin`; the per-kind physics lives in `raman.jl`
 and `brillouin.jl`, selected by dispatch on `Val(kind)`. `dir` is `:forward`
@@ -60,6 +61,15 @@ function thermal_phonon_number(Ω, T_K)
     return 1 / expm1(x)
 end
 
+# |Ω|·N(Ω) in rad/s, with the phonon factor N = n_th + 1 on the Stokes side (Ω > 0) and
+# n_th on the anti-Stokes side. |Ω|·n_th tends to k_B·T/ħ as Ω → 0, so a gain that
+# vanishes linearly at the pump gives a finite source there rather than 0·∞.
+function _thermal_weight(Ω, T_K)
+    rate = u.kB * T_K / u.ħ
+    thermal = iszero(Ω) ? rate : abs(Ω) / expm1(abs(Ω) / rate)
+    return Ω > 0 ? thermal + Ω : thermal
+end
+
 """
     _effective_length_forward(L, α) -> m
 
@@ -77,8 +87,40 @@ spontaneous scattering. The power attenuation coefficients `α_pump` and `α_sig
 account for pump loss before scattering and signal loss on the return path.
 """
 function _effective_length_backward(L, α_pump, α_signal = α_pump)
-    α_sum = α_pump + α_signal
-    return α_sum > 1e-12 ? -expm1(-α_sum * L) / α_sum : float(L)
+    return _loss_length(L, α_pump + α_signal)
+end
+
+# ∫₀ᴸ e^{−αz} dz, for either sign of α.
+_loss_length(L, α) = iszero(α) ? float(L) : -expm1(-α * L) / α
+
+"""
+    _receiver_length(dir, L, α_pump, α_signal) -> m
+
+The collection length ``\\int_0^L e^{-\\alpha_p z} e^{-\\alpha_s \\ell(z)}\\,dz`` of light
+scattered along `L` meters: the pump attenuates at `α_pump` up to the scattering point
+`z`, and the scattered light at `α_signal` over the distance ``\\ell`` to its receiver, at
+the far end for `:forward` light and at the launch end for `:back` light (both 1/m):
+
+```math
+\\mathcal{L}_f = \\frac{e^{-\\alpha_s L} - e^{-\\alpha_p L}}{\\alpha_p - \\alpha_s}, \\qquad
+\\mathcal{L}_b = \\frac{1 - e^{-(\\alpha_p + \\alpha_s) L}}{\\alpha_p + \\alpha_s}.
+```
+"""
+function _receiver_length(dir::Symbol, L, α_pump, α_signal)
+    dir === :forward && return exp(-α_signal * L) * _loss_length(L, α_pump - α_signal)
+    return _effective_length_backward(L, α_pump, α_signal)
+end
+
+# The scattered light's attenuation (1/m) at frequency `ν_s`: `α_signal` if given, else
+# the single attenuation `α` if given, else the SMF-28 fit at the scattered wavelength.
+function _scattered_attenuation(α, α_signal, ν_s)
+    isnothing(α_signal) || return α_signal
+    isnothing(α) || return α
+    λ_s, band = u.c / ν_s, SMF28_ATTENUATION_VALIDITY
+    band.lo <= λ_s <= band.hi || throw(ArgumentError(
+        "the scattered wavelength $(λ_s) m lies outside the SMF-28 attenuation fit, " *
+        "[$(band.lo), $(band.hi)] m; pass its attenuation as α_signal"))
+    return smf28_attenuation(λ_s)
 end
 
 """
@@ -129,23 +171,28 @@ function _simpson(y::AbstractVector, x::AbstractVector)
 end
 
 """
-    _nl_noise_ratio(g_modal, f, Δf, T_K, L_eff, P_pump; quantized, pump_depletion) -> 1/Hz
+    _nl_noise_ratio(g_modal, f, Δf, T_K, L_rx, L_pump, P_pump; quantized,
+                    pump_depletion) -> 1/Hz
 
-Single-sided spontaneous-scattering noise power spectral density relative to the
-pump power, `S_noise(Δf)/P_pump`. `g_modal` is the modal gain (W⁻¹m⁻¹), `L_eff`
-the effective length (m), `P_pump` the pump power (W). With `quantized`, the
-Stokes band carries `(n_th+1)` and anti-Stokes `n_th`; without it, `n_th` alone.
-The `pump_depletion` correction accounts for depletion by this process only, not
-simultaneous depletion by co- and counter-propagating conversion.
+Single-sided spontaneous-scattering noise power spectral density at the receiver relative
+to the pump power, `S_noise(Δf)/P_pump`. `g_modal` is the modal gain (W⁻¹m⁻¹), `L_rx` the
+collection length of `_receiver_length` (m), `L_pump` the pump-only length
+``(1 - e^{-\\alpha_p L})/\\alpha_p`` (m), and `P_pump` the pump power (W). With `quantized`,
+the Stokes band carries `(n_th+1)` and anti-Stokes `n_th`; without it, `n_th` alone. With
+`pump_depletion`, the noise is amplified by the fixed-pump gain over the pump-only length,
+``(e^{g P L_p} - 1)/(g P L_p)``: exact for forward light without signal loss, and the
+low-gain result in the limit. It accounts for this process only, not simultaneous
+depletion by co- and counter-propagating conversion.
 """
-function _nl_noise_ratio(g_modal, f, Δf, T_K, L_eff, P_pump;
+function _nl_noise_ratio(g_modal, f, Δf, T_K, L_rx, L_pump, P_pump;
                          quantized::Bool, pump_depletion::Bool)
     ω_s  = 2π * (f - Δf)
     n_th = thermal_phonon_number(2π * abs(Δf), T_K)
     N    = Δf > 0 ? (quantized ? n_th + 1 : n_th) : n_th
     g    = abs(g_modal)
-    pump_depletion && return u.ħ * ω_s * expm1(g * P_pump * L_eff) * N / P_pump
-    return u.ħ * ω_s * g * L_eff * N
+    pump_depletion && !iszero(L_pump) &&
+        return u.ħ * ω_s * (L_rx / L_pump) * expm1(g * P_pump * L_pump) * N / P_pump
+    return u.ħ * ω_s * g * L_rx * N
 end
 
 """
@@ -185,9 +232,10 @@ nl_gain(::Val{K}, cs, f, Δf, dir; kwargs...) where {K} =
     nl_intensity(kind, fiber, f, Δf, dir, s, I; kwargs...) -> dBc/Hz
 
 Single-sided noise power spectral density (relative to the pump carrier, dBc/Hz)
-of nonlinear process `kind` at frequency offset `Δf` (Hz), observed at position
-`s` (m) for a pump of intensity `I` (W/m²) injected at `s = 0` and propagating
-so the Stokes wave travels in `dir`. `kind` and `dir` may also be strings. Concrete
+of nonlinear process `kind` at frequency offset `Δf` (Hz), for light scattered along
+`s` (m) by a pump of intensity `I` (W/m²) injected at `s = 0`. The scattered light
+travels in `dir` to a receiver at `s` (`:forward`) or back at `0` (`:back`). `kind`
+and `dir` may also be strings. Concrete
 methods live in `raman.jl` and `brillouin.jl`.
 
 Spontaneous scattering grows in proportion to the pump, so the result, being relative to

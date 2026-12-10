@@ -275,15 +275,24 @@ module Nonlinear
     using LinearAlgebra
     import ..Bifrost: FIBER_T_REF_K_DEFAULT
     using DataInterpolations
+    using StaticArrays: SMatrix
     using ..Constants
     using ..MaterialProperties
     using ..FiberCS
     using ..FiberPath
-    using ..Utils: UnsupportedPropertyError, ValidRange, _check_range
-    import ..Bifrost: _mcm_pmax, _mcm_pmin, _mcm_pmean, _mcm_particle_sites
+    using ..Utils: UnsupportedPropertyError, BudgetNotMetError, ValidRange, _check_range
+    # Polarization-resolved scattering transports light with the fiber driver's Jones
+    # matrices and states its results in PolarizationMath's types.
+    using ..PolarizationMath: JonesVector, JonesMatrix, StokesVector, CoherencyMatrix,
+                              coherency, Canonical
+    using ..PathIntegral: SolverParams, PropagationProblem, _fiber_jones_positions,
+                          _validated_endpoints, _endpoint_lab_basis
+    import ..Bifrost: _mcm_pmax, _mcm_pmin, _mcm_pmean, _mcm_particle_sites,
+                      _mcm_is_particles
     include("nonlinear/nonlinear.jl")
     include("nonlinear/raman.jl")
     include("nonlinear/brillouin.jl")
+    include("nonlinear/polarized-scattering.jl")
     import ..Bifrost: _export_public!
     _export_public!(@__MODULE__)
 end

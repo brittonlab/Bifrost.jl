@@ -59,6 +59,7 @@ end
     _run_test_file(joinpath(@__DIR__, "test_acoustic_mode.jl"))
     _run_test_file(joinpath(@__DIR__, "test_nonlinear.jl"))
     _run_test_file(joinpath(@__DIR__, "test_nonlinear_samples.jl"))
+    _run_test_file(joinpath(@__DIR__, "test_nonlinear_polarization.jl"))
     _run_test_file(joinpath(@__DIR__, "test_validation_deroh2018.jl"))
     _run_test_file(joinpath(@__DIR__, "test_path_integral.jl"))
     _run_test_file(joinpath(@__DIR__, "test_poincare_trace.jl"))

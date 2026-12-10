@@ -1250,45 +1250,44 @@ heatmap(λp_sweep_1c, λq_sweep_1c, log10.(coalesce.(grid_1c, NaN));
 Markdown.parse(raw"""
 ### 2024 · Noise versus classical launch power
 
-Compare forward Raman counts in 15.2 km of fiber with backward counts in 15.0 km. The pump
-is at 1547.32 nm and both detectors select a 60 pm band around 1290 nm. The top panel
-compares the four rates on one scale. The lower panel expands the measured pair so their
-ordering is visible.
+The upper panel shows the modeled photon flux from each spool for a 1547.32 nm pump
+launched into that spool and a 60 pm band at 1290 nm. The lower panel shows the two
+detector slopes reported in Fig. 2(a). Each detector receives light from both spools
+through a 50:50 coupler. The worked example *Raman noise when quantum and classical
+signals share a fiber* applies the receiver losses to compare predicted and measured
+detector counts.
 """)
 
 # ╔═╡ ecfebba1-40d1-5df2-a7c5-8bd24f98b8d3
 begin
-    L_D1, L_D2 = 15.2e3, 15.0e3
+    L_forward, L_backward = 15.2e3, 15.0e3
     λpump_2024 = 1547.32e-9
     λq_2024 = 1290e-9
     bw_2024 = u.c * 60e-12 / λq_2024^2   # 60-pm FBG FWHM -> Hz
-    fib_D1 = fiber_straight(L_D1)
-    fib_D2 = fiber_straight(L_D2)
+    fib_forward = fiber_straight(L_forward)
+    fib_backward = fiber_straight(L_backward)
 
     Pcl_range = collect(1.0:5.0:150.0) .* 1e-3
-    rate_D1 = [sprs_counts_per_s(fib_D1, λpump_2024, λq_2024, L_D1, :forward, P, bw_2024) for P in Pcl_range]
-    rate_D2 = [sprs_counts_per_s(fib_D2, λpump_2024, λq_2024, L_D2, :back, P, bw_2024) for P in Pcl_range]
-    slope_D1 = rate_D1[end] / (Pcl_range[end] * 1e3)
-    slope_D2 = rate_D2[end] / (Pcl_range[end] * 1e3)
-
-    (; forward_cps_mW=slope_D1, backward_cps_mW=slope_D2)
+    forward_flux_per_mW = sprs_counts_per_s(fib_forward, λpump_2024, λq_2024, L_forward,
+                                            :forward, 1e-3, bw_2024; η = 1.0)
+    backward_flux_per_mW = sprs_counts_per_s(fib_backward, λpump_2024, λq_2024, L_backward,
+                                             :back, 1e-3, bw_2024; η = 1.0)
+    (; forward_flux_per_mW, backward_flux_per_mW)
 end
 
 # ╔═╡ e4f0bd54-6942-53ef-bc9d-235b95dddb6f
 let
     power = 1e3 .* Pcl_range
-    rates = plot(power, rate_D1 ./ 1e3; label="Forward model", lw=2, color=:steelblue,
-                 ylabel="Rate (kcps)", legend=:topleft)
-    plot!(rates, power, rate_D2 ./ 1e3; label="Backward model", lw=2, color=:firebrick)
-    measured = plot(; xlabel="Launch power (mW)", ylabel="Rate (kcps)",
-                    title="Measured slopes, expanded", legend=:topleft)
-    for panel in (rates, measured)
-        plot!(panel, power, 0.0790 .* power; label="Forward measured",
-              ls=:dash, lw=2, color=:steelblue)
-        plot!(panel, power, 0.0979 .* power; label="Backward measured",
-              ls=:dot, lw=2, color=:firebrick)
-    end
-    plot(rates, measured; layout=(2, 1), link=:x, size=(720, 560))
+    rates = plot(power, forward_flux_per_mW .* power ./ 1e3; label="Forward, 15.2 km",
+                 lw=2, ylabel="Photon flux (10³/s)", xlabel="Power into spool (mW)",
+                 title="Modeled copolarized flux at the fiber output", legend=:topleft)
+    plot!(rates, power, backward_flux_per_mW .* power ./ 1e3; label="Backward, 15.0 km",
+          lw=2)
+    measured = plot(power, 0.0790 .* power; label="D1", lw=2, ylabel="Rate (kcps)",
+                    xlabel="Classical launch power (mW)", title="Measured detector slopes",
+                    legend=:topleft)
+    plot!(measured, power, 0.0979 .* power; label="D2", lw=2)
+    plot(rates, measured; layout=(2, 1), size=(720, 600))
 end
 
 # ╔═╡ 8c7d7108-cdb1-5594-be04-f9c4a1afbf4a
@@ -1307,10 +1306,12 @@ begin
     P_2b = 0.074                                # 74 mW, thomas2024's teleportation-fidelity power
     I_2b = P_2b / mode_area_eff(XS7, λpump_2024, Tref7)
 
-    dBcHz_near = [nl_intensity(:raman, fib_D1, u.c/λpump_2024, u.c/λpump_2024 - u.c/(λ*1e-9),
-                                :forward, L_D1, I_2b; model=:hc) for λ in λq_near_nm]
-    dBcHz_far  = nl_intensity(:raman, fib_D1, u.c/λpump_2024, u.c/λpump_2024 - u.c/(λq_far_nm*1e-9),
-                               :forward, L_D1, I_2b; model=:hc)
+    dBcHz_near = [nl_intensity(:raman, fib_forward, u.c/λpump_2024,
+                               u.c/λpump_2024 - u.c/(λ*1e-9), :forward, L_forward, I_2b;
+                               model=:hc) for λ in λq_near_nm]
+    dBcHz_far  = nl_intensity(:raman, fib_forward, u.c/λpump_2024,
+                              u.c/λpump_2024 - u.c/(λq_far_nm*1e-9), :forward, L_forward, I_2b;
+                              model=:hc)
 
     worst_near = maximum(dBcHz_near)
 
@@ -1331,18 +1332,17 @@ Markdown.parse(raw"""
 ### Reading the Raman comparisons
 
 The four modeled pump wavelengths in the 2023 spectrum follow the rise in measured counts
-with quantum wavelength. The eleven-line calculation still overpredicts counts toward 1318
-nm after the same gain correction. At 1282 nm all eleven pumps fall beyond the modeled
-Raman offset range.
+with quantum wavelength. With the shared −14.2 dB offset, the eleven-line calculation
+gives about half the measured counts at 1318 nm for each launch power. At 1282 nm
+all eleven pumps fall beyond the modeled Raman offset range.
 
-The 2024 measured backward slope is steeper than the forward slope. The raw prediction
-gives the opposite ordering. The final near/far plot instead compares channel placement at
-fixed pump wavelength and shows the large advantage of the O-band channel.
+In the 2024 measurement, D2 records more counts per milliwatt than D1. The authors
+attribute this difference to unequal efficiencies after the coupler. The final plot
+compares channel placement at fixed pump wavelength and shows the lower noise in the
+O-band channel.
 
-The 2023 overlays share an empirical gain offset. The 2024 power slopes and the near/far
-comparison use the raw prediction. Use the slope readouts to judge absolute agreement as
-well as direction and channel ordering. The 40 THz response cutoff and the 1600 nm pump
-limit constrain any inference about the lowest achievable noise.
+The near-pump and O-band comparison uses the raw model. The 40 THz response cutoff and
+the 1600 nm pump limit bound the range of channels it can compare.
 """)
 
 # ╔═╡ Cell order:

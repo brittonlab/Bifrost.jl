@@ -113,6 +113,7 @@ const PAGES = [
         "Connectors" => "connectors.md",
         "Materials and the waveguide" => "materials-and-waveguide.md",
         "Observables" => "observables.md",
+        "Polarization-resolved scattering" => "polarized-scattering.md",
         "Numerics" => "numerics.md",
     ],
     "Reference" => [

@@ -9,8 +9,9 @@ the material [`brillouin_linewidth`](@ref).
 The peak gain follows the material electrostrictive expression in
 [`brillouin_gain_peak`](@ref). `linewidth_Hz` overrides the material gain FWHM
 from [`brillouin_linewidth`](@ref) (25 MHz by default), setting both peak strength
-and spectral width. Optical–acoustic mode overlap and polarization averaging
-are not modelled.
+and spectral width. Optical–acoustic mode overlap is not modelled. The gain is that of a
+Stokes wave aligned with the pump; [`nl_gain_matrix`](@ref) gives its dependence on
+the Stokes polarization.
 """
 
 # Backward SBS is only modelled for SilicaGermaniaGlass fibres, whose bulk
@@ -64,33 +65,73 @@ function nl_gain(::Val{:brillouin}, cs::FiberCrossSection, f, Δf, dir;
     return g_mat / mode_area_eff(cs, λ_pump, T_K)
 end
 
+# ── Polarization-resolved backward Brillouin gain ──────────────────────────
+#
+# In ordinary weakly guiding single-mode silica the backward Stokes wave couples to the
+# pump through one quasi-longitudinal acoustic mode. Electrostriction drives that mode
+# with the product of pump and Stokes fields, and the mode scatters the pump back into
+# the Stokes field, so in shared real transverse axes the gain operator on the Stokes
+# field is
+#
+#     K_B = g_B·ρ,
+#
+# with ρ the unit-trace pump coherency and g_B the modal gain `nl_gain` returns, read as
+# the gain of a Stokes wave locally aligned with the pump (bibkey:zadok2008a, Eq. 3a). The
+# Stokes state orthogonal to the pump has no gain. Shear and higher-order acoustic modes,
+# and the overlap that would weight them, are outside this approximation.
+
+_nl_gain_coefficients(::Val{:brillouin}, cs, f, Δf, dir; T_K, linewidth_Hz = nothing) =
+    _brillouin_structure(nl_gain(Val(:brillouin), cs, f, Δf, dir; T_K, linewidth_Hz))
+
+# The source carries the thermal occupancy of the acoustic mode itself, n_th(ν_B) + 1, at
+# every offset of its line: the line is one damped mode. The occupancy at the optical
+# offset instead would diverge in the Lorentzian's tail as the offset reaches the pump.
+function _nl_source_coefficients(::Val{:brillouin}, cs, f, Δf, dir; T_K,
+                                 linewidth_Hz = nothing)
+    g = nl_gain(Val(:brillouin), cs, f, Δf, dir; T_K, linewidth_Hz)
+    νB = brillouin_freq_shift(cs, u.c / f, T_K)
+    return _brillouin_structure(g * (thermal_phonon_number(2π * νB, T_K) + 1))
+end
+
+_brillouin_structure(g) = (I = zero(g), rho = g, rhoT = zero(g))
+
+# The Stokes line's centre and half width at half maximum (Hz), nominal values when the
+# temperature is uncertain, for resolving it inside a receiver channel.
+function _nl_spectral_line(::Val{:brillouin}, cs, f, dir; T_K, linewidth_Hz = nothing)
+    νB = brillouin_freq_shift(cs, u.c / f, T_K)
+    Δν = isnothing(linewidth_Hz) ? brillouin_linewidth(cs.core_material, T_K) : linewidth_Hz
+    return (center = _mcm_pmean(νB), hwhm = _mcm_pmean(Δν) / 2)
+end
+
 """
     nl_intensity(:brillouin, fiber, f, Δf, dir, s, I; T_K=fiber.T_ref_K,
-                 quantized=true, α=nothing, channel=nothing,
+                 quantized=true, α=nothing, α_signal=nothing, channel=nothing,
                  linewidth_Hz=nothing) -> dBc/Hz
 
-Single-sided backward spontaneous-Brillouin noise PSD relative to the pump
-carrier at offset `Δf` (Hz), accumulated over length `s` (m) for pump intensity
-`I` (W/m²), using the backward effective length. Only backward SBS is modelled
-(`dir` must be `:back`). Loss defaults to [`smf28_attenuation`](@ref); override
-with `α` (1/m). `linewidth_Hz` supplies the gain FWHM in Hz for both peak and
-width; `nothing` uses the material default (25 MHz). Uncertain `T_K` lifts
-through `Particles`.
+Single-sided backward spontaneous-Brillouin noise PSD at the launch end, relative to the
+pump carrier, at offset `Δf` (Hz), for light scattered along `s` meters by a pump of
+intensity `I` (W/m²). Only backward SBS is modelled (`dir` must be `:back`). The noise
+grows with the backward collection length of [`nl_intensity`](@ref) for `:raman`, with
+the pump attenuating at `α` and the scattered light at `α_signal`, which default as they
+do there. `linewidth_Hz` supplies the gain FWHM in Hz for both peak and width; `nothing`
+uses the material default (25 MHz). Uncertain `T_K` lifts through `Particles`.
 """
 function nl_intensity(::Val{:brillouin}, fiber::Fiber, f, Δf, dir, s, I;
                       T_K = fiber.T_ref_K, quantized::Bool = true,
-                      α = nothing, channel = nothing, linewidth_Hz = nothing)
+                      α = nothing, α_signal = nothing, channel = nothing,
+                      linewidth_Hz = nothing)
     _check_nl_direction(dir)
     cs = _nonlinear_cross_section(fiber)
     _require_brillouin_material(cs)
     λ  = u.c / f
-    α_use = isnothing(α) ? smf28_attenuation(λ) : α
-    L_eff = _effective_length_backward(s, α_use, α_use)
+    α_p = isnothing(α) ? smf28_attenuation(λ) : α
+    L_rx(δf) = _receiver_length(:back, s, α_p, _scattered_attenuation(α, α_signal, f - δf))
     P_pump = I * mode_area_eff(cs, λ, T_K)
     ratio_at(δf) = _nl_noise_ratio(
         nl_gain(Val(:brillouin), cs, f, δf, dir;
                 T_K = T_K, linewidth_Hz = linewidth_Hz),
-        f, δf, T_K, L_eff, P_pump; quantized = quantized, pump_depletion = false)
+        f, δf, T_K, L_rx(δf), _loss_length(s, α_p), P_pump;
+        quantized = quantized, pump_depletion = false)
     isnothing(channel) || return _nl_channel_integral(ratio_at, channel[1], channel[2])
     return 10 * log10(ratio_at(Δf))
 end
