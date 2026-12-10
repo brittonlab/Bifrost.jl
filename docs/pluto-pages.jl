@@ -224,14 +224,20 @@ name and the extension `.md`. The return value is the page's path. Figures are w
 beside the page as `<name>-<k>.svg`.
 
 Throws a `NotebookPageError` when a cell fails, or shows something a page cannot
-hold. With `reuse = true`, a page already written from the same notebook file is kept and
-the notebook is not run.
+hold. With `reuse = true`, the build keeps the page if its notebook and its CSV inputs
+under `docs/data/<notebook name>/` match the previous render.
 """
 function notebook_page(path::AbstractString; reuse::Bool = false)
     path = abspath(path)
     stem = first(splitext(path))
     page = stem * ".md"
     hash = bytes2hex(sha256(read(path)))
+    data_dir = joinpath(@__DIR__, "data", basename(stem))
+    if isdir(data_dir)
+        for csv in filter(endswith(".csv"), readdir(data_dir; join = true))
+            hash = bytes2hex(sha256(hash * basename(csv) * bytes2hex(open(sha256, csv))))
+        end
+    end
     if reuse && isfile(page) &&
        startswith(get(readlines(page), 2, ""), _NOTEBOOK_HASH_PREFIX * hash)
         @info "notebook page reused" notebook = path
