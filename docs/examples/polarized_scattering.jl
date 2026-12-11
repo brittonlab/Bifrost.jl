@@ -116,11 +116,17 @@ before = fiber_jones * H
 # and cross-polarized gain it measured below 1 THz (Fig. 7 caption).
 li_ratio(Ω) = (0.021Ω + 0.0020Ω^2 + 0.029Ω^3) / (0.019Ω + 0.0043Ω^2 + 0.045Ω^3)
 println("\n5. Depolarization ratio g⊥/g∥")
-println("   offset   Bifrost   Mandelbaum        Li fit")
+println("   offset   Bifrost   Mandelbaum range  Li fit (both signs)")
 for offset_THz in (0.5, 0.76, 1.0, 2.0, 13.2)
     K = nl_gain_matrix(:raman, cross_section, f_Hz, offset_THz * 1e12, :forward, H)
-    measured = offset_THz <= 1 ? "0.30 ± 0.05" : (offset_THz > 13 ? "< 0.05" : "")
-    li = offset_THz <= 1 ? @sprintf("%.2f", li_ratio(offset_THz)) : ""
+    # The first fiber ratio in Fig. 4 is at about 0.74 THz.
+    measured = 0.74 <= offset_THz <= 1 ? "0.30 ± 0.05" : (offset_THz > 13 ? "< 0.05" : "")
+    li = if offset_THz <= 1
+        low, high = minmax(li_ratio(offset_THz), li_ratio(-offset_THz))
+        @sprintf("%.2f–%.2f", low, high)
+    else
+        ""
+    end
     @printf("   %5.2f    %.3f     %-16s  %s\n", offset_THz, real(K[2, 2]) / real(K[1, 1]),
             measured, li)
 end

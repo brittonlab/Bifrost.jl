@@ -233,9 +233,9 @@ follows directly.
   which the pump acts. A seeded wave may grow strongly, as long as it stays weak compared
   with the pump.
 - **Raman response.** Only `LinAgrawal` has an anisotropic part; the Blow–Wood,
-  Hollenbeck–Cantrell, and tabulated responses remain scalar. Below about 0.76 THz the
-  `LinAgrawal` depolarization ratio falls below measured values (see the comparisons
-  below).
+  Hollenbeck–Cantrell, and tabulated responses remain scalar. Near the lowest measured
+  shifts the `LinAgrawal` depolarization ratio falls below experiment (see the
+  [gain comparison](@ref worked-polarized-raman)).
 - **Brillouin response.** One acoustic mode and one Stokes line; the anti-Stokes line is
   not modeled.
 - **Not modeled.** Polarization-dependent loss, the pump's Kerr cross-phase modulation of
@@ -246,20 +246,20 @@ follows directly.
 
 ## Validation by observable
 
-Each observable is checked in one of three ways: an *analytic regression*, a closed form
-or limit that the test suite asserts; an *experimental comparison run*, against values a
-publication states in its text, tables, or captions; and a comparison *awaiting data or
-review*, which needs points digitized from a figure. Digitized figure data enter the test
-suite only after a person has reviewed the comparison they support.
+The tests assert closed forms and limits. Comparisons with experiment use values from
+published text, tables, captions, or digitized figures. The table identifies measurements
+shown in a worked example and those still awaiting data or review. Digitized figure data
+enter the test suite only after a person has reviewed the comparison they support.
 
 | Observable | Source | Kind | Outcome |
 | :--- | :--- | :--- | :--- |
 | Raman kernels, normalization, ``g_\parallel`` and ``g_\perp`` | [bibkey:lin2006a](@cite), Eqs. 1–4 | analytic regression | The kernels as printed integrate to one, and their transforms by quadrature match the gains to ``10^{-8}``. |
 | Absolute Raman scale | [bibkey:lin2006a](@cite), text | experimental comparison run | With ``n_2 = 2.6\times10^{-20}`` m²/W the peak bulk gain at 795.5 nm is ``1.20\times10^{-11}`` cm/W, the value the work calibrates to. |
-| Raman spectra ``g_\parallel``, ``g_\perp`` against measurement | [bibkey:lin2006a](@cite), Fig. 1; [bibkey:mandelbaum2006a](@cite), Figs. 3–4 | awaiting data or review | |
+| Relative parallel and perpendicular Raman gain | [bibkey:mandelbaum2006a](@cite), Fig. 3 | visual comparison | The [worked example](@ref worked-polarized-raman) overlays both measured series with the model on a common parallel-peak scale. |
+| Raman gain spectra and depolarization versus shift | [bibkey:lin2006a](@cite), Fig. 1; [bibkey:mandelbaum2006a](@cite), Fig. 4 | full curves awaiting data or review | |
 | Circular and linear gain identities | [bibkey:mandelbaum2006a](@cite), Table 1 and Eq. 9 | analytic regression | Exact for every pump and analyzer pair tested, including elliptical states. |
 | Depolarization ratio ``g_\perp/g_\parallel`` at the 13 THz peak | [bibkey:mandelbaum2006a](@cite), "less than 0.05" | experimental comparison run | 0.046 at 13.2 THz; asserted in the test suite. |
-| Depolarization ratio at small detuning | [bibkey:mandelbaum2006a](@cite), ``0.30\pm0.05`` below 1 THz, no rise toward zero; bulk ``0.32\pm0.03`` | experimental comparison run | 0.308 at 2 THz, 0.286 at 1 THz, 0.25 at 0.76 THz, 0.179 at 0.5 THz, and 0.025 in the zero-offset limit: the model agrees down to 0.76 THz and falls below the measurement under it. |
+| Depolarization ratio at small detuning | [bibkey:mandelbaum2006a](@cite), ``0.30\pm0.05`` below 1 THz, no rise toward zero; bulk ``0.32\pm0.03`` | experimental comparison run | 0.308 at 2 THz, 0.286 at 1 THz, 0.25 at 0.76 THz, 0.179 at 0.5 THz, and 0.025 in the zero-offset limit: the model falls below the reported band under 0.76 THz. The first plotted fiber ratio is near 0.74 THz (about 0.30, versus 0.245 calculated). |
 | Copolarized and cross-polarized Raman gain below 1 THz | [bibkey:li2005a](@cite), Fig. 7 caption fits; corrected Fig. 6(b) in [bibkey:li2005b](@cite) | experimental comparison run; Fig. 6(b) awaiting data | The fitted cross-to-copolarized ratio is 0.90–0.97 at 0.5 THz and 0.76–0.80 at 1 THz, the range spanning the two signs of detuning; the model gives 0.18 and 0.29. The measurement also disagrees with [bibkey:mandelbaum2006a](@cite). The figure plots Stokes light at negative detuning while the text defines the detuning as positive for Stokes light; the ratio is quoted for both signs, in the work's units of W⁻¹km⁻¹ against THz. |
 | Weak-SBS receiver of an isotropically scrambled fiber | [bibkey:vandeventer1994a](@cite); [bibkey:zadok2008a](@cite), Eq. 15 | analytic regression | On a fiber whose transfer visits the 24 octahedral rotations, the principal fractions are 2/3 and 1/3 and the strongest state is the pump's with ``S_3`` reversed, to ``10^{-10}``. |
 | Polarization contrast of backscattered Brillouin light | [bibkey:vandeventer1994b](@cite), Fig. 3 and text | experimental comparison run; Fig. 3 awaiting data | The measured 3 dB difference between identical and orthogonal polarization corresponds to the degree of polarization 1/3 the scrambled limit gives, ``10\log_{10}2 = 3.01`` dB. |

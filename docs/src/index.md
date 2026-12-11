@@ -89,8 +89,9 @@ model leaves out.
   [the drift of phase and polarization with temperature](@ref worked-drift),
   [calibrating the rotation from a twist](@ref worked-twist),
   [how tightly a fiber can be coiled](@ref worked-macrobend),
-  [why fiber is spun](@ref worked-spun), and
-  [Raman noise between a classical and a quantum channel](@ref worked-raman).
+  [why fiber is spun](@ref worked-spun),
+  [Raman noise between a classical and a quantum channel](@ref worked-raman), and
+  [Raman gain for parallel and perpendicular light](@ref worked-polarized-raman).
 - **To understand the physics and the numerical method**, read the Theory pages:
   [the transverse frame](@ref "The transverse frame and the birefringence gauge"),
   [the derivation of the propagation equation](@ref theory-propagation-equation), and
