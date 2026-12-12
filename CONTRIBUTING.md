@@ -56,9 +56,10 @@ skipped hook only moves the refusal to CI.
 
 ## Send a change
 
-Open the pull request from a branch of your fork. It is squash-merged, and its title and
-description become the commit message on `main`, so write them as one: a subject line,
-then what the change does and why.
+Open the pull request from a branch of your fork. Merging preserves each commit and
+its message on `main`. Give each commit a clear subject and explain the overall change
+in the pull request. GitHub uses its title and description for the merge commit by
+default.
 
 The test categories every test is tagged with, and the engineering rules a change is
 reviewed against, are in [`AGENTS.md`](AGENTS.md).

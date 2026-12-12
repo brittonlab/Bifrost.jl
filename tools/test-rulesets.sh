@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # T-GUARDRAIL: the rulesets in tools/rulesets/ are valid request bodies of GitHub's "create
 # a repository ruleset" endpoint, by the schema vendored beside them, and hold the
-# repository's protection: main takes changes only through squash-merged pull requests
+# repository's protection: main takes changes only through merge commits for pull requests
 # that pass the required checks, with code-owner review; only the actors of the bypass
 # list in tools/public-repo-settings.json create, update or delete a branch or tag, and on
 # main only through a pull request; nobody creates a branch under a prefix the ai-branch
@@ -146,8 +146,8 @@ def violations(rulesets):
             expect_types(["pull_request", "required_status_checks", "non_fast_forward",
                           "deletion"])
             pr = rules.get("pull_request", {})
-            if pr.get("allowed_merge_methods") != ["squash"]:
-                fail(name, "merge methods %r, not squash only"
+            if pr.get("allowed_merge_methods") != ["merge"]:
+                fail(name, "merge methods %r, expected merge commits only"
                      % pr.get("allowed_merge_methods"))
             if pr.get("require_code_owner_review") is not True:
                 fail(name, "no code-owner review")
@@ -243,9 +243,15 @@ plant("a required check dropped", "main: required checks",
       lambda r: checks(r).pop(2))
 plant("a check from any source", "main: check 'tests' from integration None",
       lambda r: checks(r)[0].pop("integration_id"))
-plant("merge commits allowed", "main: merge methods",
+plant("squash required", "main: merge methods",
+      lambda r: r["main"]["rules"][0]["parameters"].update(
+          allowed_merge_methods=["squash"]))
+plant("squash allowed", "main: merge methods",
       lambda r: r["main"]["rules"][0]["parameters"].update(
           allowed_merge_methods=["squash", "merge"]))
+plant("rebase allowed", "main: merge methods",
+      lambda r: r["main"]["rules"][0]["parameters"].update(
+          allowed_merge_methods=["merge", "rebase"]))
 plant("no code-owner review", "main: no code-owner review",
       lambda r: r["main"]["rules"][0]["parameters"].update(require_code_owner_review=False))
 plant("force push to main", "main: rules",
