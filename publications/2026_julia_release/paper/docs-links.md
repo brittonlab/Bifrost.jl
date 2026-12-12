@@ -100,7 +100,7 @@ docstring moves between a type, a method and the function, when the function cha
 module, and when a type in the signature changes whether it is exported. A slug moves
 when its heading is reworded; an `@id` only when it is edited. A posted PDF links the
 manual's `vX.Y/`, which serves the newest `vX.Y.z`, so a patch release keeps every one of
-these names, as [Release a PDF](../../README.md#release-a-pdf) says.
+these names.
 
 A manual built locally writes its pages as files, `numerics.html`; one built to be served
 writes folders, `numerics/`. The renderer resolves the marks against the build whose

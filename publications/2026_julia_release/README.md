@@ -13,24 +13,9 @@ cd publications/2026_julia_release
 paper/tools/render.sh
 ```
 
-By default, the render reuses each current figure and the SMF-28 table, builds the
-manual into `docs/build` at the repository root if that
-manual is stale, and always builds the annotated edition, `paper/build/main.pdf`, linked
-to the manual in `docs/build`. An option changes that:
-
-- `--journal` builds the journal edition, with no links, and no manual.
-- `--rebuild` or `--figures` runs every calculation.
-- `--publish` publishes the manual with the PDF of every paper, each linked to the
-  published manual.
-
-[Render a paper](../README.md#render-a-paper) says what each does in full, and
-[Check that the journal edition is
-unchanged](../README.md#check-that-the-journal-edition-is-unchanged) how to compare the
-journal edition with a revision.
-
-The build uses Python 3.11 or later and LuaLaTeX through `latexmk`. Install TeX Live
-2024 or later with minted 3 and the TeX Gyre fonts. The APS REVTeX 4.2f files are
-bundled in `paper/revtex/`.
+Open `paper/build/main.pdf`. See [Render a paper](../README.md#render-a-paper) for
+prerequisites, the journal edition, and publishing. This paper includes REVTeX 4.2f
+in `paper/revtex/`.
 
 Edit the manuscript in [paper/sections/](paper/sections/). Its red TODOs and blue notes
 record open questions and author comments. The Julia listings in
@@ -53,8 +38,8 @@ when changing a reference.
 
 ## Rebuild figures
 
-The render makes the figures and the SMF-28 table, as [Build the
-paper](#build-the-paper) says. Keep hand-made figure sources in [figures/](figures/).
+The renderer builds the figures and the SMF-28 table. Keep hand-made figure sources
+in [figures/](figures/).
 
 The notebooks in [figures/](figures/) run as Julia scripts in this folder's environment:
 [Project.toml](Project.toml) and its committed `Manifest.toml`. It takes Bifrost.jl from
@@ -114,10 +99,9 @@ use `--project=publications/2026_julia_release` and prefix both script paths wit
 
 ## Post the annotated edition on arXiv
 
-[Post the annotated edition on
-arXiv](../README.md#post-the-annotated-edition-on-arxiv) says what the bundle must hold,
-and why. For this paper, in the checkout of the release, after step 2 of [Release a
-PDF](../README.md#release-a-pdf), from this folder:
+After [publishing the release](../README.md#release-a-pdf), save a copy of
+`paper/link-anchors.tex` alongside the released PDF. Use that copy wherever the commands
+below say `<the copied table>`. Run them from this folder in the release checkout.
 
 1. Assemble the bundle and pack it. Figure paths start at the publication folder, so the
    figures keep the path `paper/figures/` inside the bundle.
@@ -157,5 +141,4 @@ PDF](../README.md#release-a-pdf), from this folder:
    complete the submission.
 5. Once arXiv announces the paper, record its PDF in [posted.toml](posted.toml), with
    the address `https://arxiv.org/pdf/<arXiv id>v1` and the tag `vX.Y.Z`, and commit it
-   on `main`. [Check the posted PDFs](../README.md#check-the-posted-pdfs) says what then
-   checks its links.
+   on `main`. Each publish checks the links in the recorded PDFs.
