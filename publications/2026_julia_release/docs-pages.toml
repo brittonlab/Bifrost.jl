@@ -1,0 +1,88 @@
+# The paper's pages in the Bifrost documentation, which docs/publication-pages.jl writes.
+# Each float of the paper, a figure or a table, has one entry, named by its LaTeX label:
+# the build numbers the floats in the order the paper sets them, and stops on a float of
+# the paper with no entry here, or an entry whose label the paper does not hold.
+#
+#   shows   what the float shows, a phrase for the list of figures
+#   source  the file that makes it, relative to this folder; a Pluto notebook among them
+#           is rendered to a static page in the documentation
+
+# The navigation name of the paper's pages.
+nav = "Bifrost.jl release paper"
+# Where the paper stands, until it has a DOI.
+status = "In preparation for Physical Review Applied."
+
+[[float]]
+label = "fig:fiber-example"
+shows = "The five kinds of path segment, and the frame transported along a route"
+source = "figures/route-frame.jl"
+
+[[float]]
+label = "fig:workflow"
+shows = "The workflow and primary objects of a calculation"
+source = "paper/figures/fiber-workflow.tikz"
+
+[[float]]
+label = "fig:connectors"
+shows = "How a `jumpto!` connector behaves as its inputs change"
+source = "figures/connectors.jl"
+
+[[float]]
+label = "fig:smf28"
+shows = "Optical properties of the `SMF28()` cross section"
+source = "figures/smf28.jl"
+
+[[float]]
+label = "fig:paddles"
+shows = "Four fiber paddles as a Q-Q-Q-H compensator"
+source = "figures/paddles.jl"
+
+[[float]]
+label = "fig:spin"
+shows = "A straight fiber with constant spin"
+source = "figures/spin-constant.jl"
+
+[[float]]
+label = "fig:spin-sin"
+shows = "A fiber with sinusoidal spin"
+source = "figures/spin-sinusoidal.jl"
+
+[[float]]
+label = "fig:spin-pmd"
+shows = "The rms DGD of a spun fiber with random microbends against its length"
+source = "figures/spin-pmd.jl"
+
+[[float]]
+label = "fig:spin-thermal"
+shows = "Spin suppressing both DGD and thermal drift"
+source = "figures/spin-thermal.jl"
+
+[[float]]
+label = "fig:spin-bend"
+shows = "The birefringence of a spun fiber in a coil against the coil radius"
+source = "figures/spin-bend.jl"
+
+[[float]]
+label = "fig:berry"
+shows = "Geometric rotation of polarization"
+source = "figures/berry.jl"
+
+[[float]]
+label = "fig:drift"
+shows = "A fiber at an uncertain temperature"
+source = "figures/drift.jl"
+
+[[float]]
+label = "tab:mechanisms"
+shows = "The terms of the generator in the Bishop frame"
+source = "paper/sections/model.tex"
+
+[[float]]
+label = "tab:cost"
+shows = "The cost of solving for the Jones matrix"
+source = "paper/sections/software.tex"
+
+[[float]]
+label = "tab:smf28"
+shows = "Optical properties of the `SMF28()` cross section, against published values"
+source = "figures/smf28_table.jl"

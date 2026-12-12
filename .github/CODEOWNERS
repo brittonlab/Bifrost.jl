@@ -1,0 +1,11 @@
+# The owner reviews every change to the guards, the agent notes and the publish.
+/tools/ @jbqubit
+/.github/ @jbqubit
+/.pre-commit-config.yaml @jbqubit
+/.gitignore @jbqubit
+.claude/ @jbqubit
+/docs/make.jl @jbqubit
+/docs/publish* @jbqubit
+/test/test_publish_site.jl @jbqubit
+CLAUDE*.md @jbqubit
+AGENTS*.md @jbqubit

@@ -1,0 +1,29 @@
+# Tomita and Chiao, Phys. Rev. Lett. 57, 937 (1986), Fig. 3: measured rotation of the
+# plane of polarization, Theta (rad), vs. calculated solid angle, Omega (sr).
+# Digitized from the published figure, rendered at 400 dpi: axes calibrated on the tick
+# marks (Omega = 1..6, Theta = 1..6; 183.1 and 177.7 px per unit), markers located as
+# pixel centroids (filled markers after eroding away the fitted line; open markers as
+# the centroid of their enclosed interior). Reading uncertainty about 0.01 rad. The
+# figure's typical error bar, drawn on the uniform-helix point (bar = 1), spans Theta
+# 2.49-2.72 and Omega 2.57-2.79.
+# kind, per the figure caption: uniform = uniform helix (open circle); nonuniform =
+# helix with one harmonic of deformation (open squares) or three (open triangle);
+# planar = planar path (filled circles).
+kind,Omega,Theta,bar
+uniform,2.685,2.598,1
+nonuniform,3.557,3.454,0
+nonuniform,3.717,3.701,0
+nonuniform,3.991,3.957,0
+nonuniform,4.094,4.107,0
+nonuniform,4.346,4.239,0
+nonuniform,4.702,4.651,0
+nonuniform,4.978,4.978,0
+planar,0.021,0.015,0
+planar,0.559,0.623,0
+planar,1.255,1.201,0
+planar,1.964,1.918,0
+planar,3.403,3.291,0
+planar,4.119,4.024,0
+planar,4.862,4.690,0
+planar,5.200,5.117,0
+planar,6.251,6.255,0

@@ -1,0 +1,13 @@
+{
+  "name": "ai-branches",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/claude/**/*", "refs/heads/codex/**/*"],
+      "exclude": []
+    }
+  },
+  "bypass_actors": [],
+  "rules": [{"type": "creation"}]
+}

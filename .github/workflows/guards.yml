@@ -1,0 +1,49 @@
+name: Guards
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  provenance:
+    name: provenance
+    runs-on: ubuntu-latest
+    steps:
+      # With fetch-depth 0 the checkout fetches every branch into refs/remotes/origin/,
+      # so origin/main is present, and HEAD is the PR's merge commit.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Test the provenance check
+        run: tools/test-provenance.sh
+      - name: Check that the PR descends only from the root of main
+        run: tools/check-provenance.sh
+
+  public-tree:
+    name: public-tree
+    runs-on: ubuntu-latest
+    steps:
+      # The introduced form needs every commit of the PR and origin/main, as above.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Test the public-tree check
+        run: tools/test-public-tree.sh
+      - name: Test that git skips a PDF and a Pluto backup
+        run: tools/test-gitignore.sh
+      - name: Test the session hook that refuses a bypass of the git hooks
+        run: tools/test-no-hook-bypass.sh
+      - name: Test that the workflows pin their actions and keep the required checks
+        run: tools/test-workflows.sh
+      # The ruleset test validates the rulesets with jsonschema, which uv installs.
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - name: Test the rulesets
+        run: tools/test-rulesets.sh
+      - name: Test the setup of the repository's settings
+        run: tools/test-public-repo.sh
+      - name: Check that the PR's tree may be published
+        run: tools/check-public-tree.sh HEAD
+      - name: Check every file version the PR's commits introduce
+        run: tools/check-public-tree.sh --introduced origin/main..HEAD

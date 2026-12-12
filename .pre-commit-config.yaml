@@ -1,0 +1,91 @@
+# Pre-commit hooks. Install once per clone (installs the pre-commit, commit-msg and
+# pre-push stage hooks below):
+#
+#     uv sync                        # provisions pre-commit (dev group)
+#     pre-commit install --install-hooks -t pre-commit -t commit-msg -t pre-push
+#
+# `pre-commit install` also needs `.git/hooks/` to be the active hooks path, so
+# this repo does NOT set `core.hooksPath`; pre-commit owns all three stages instead.
+#
+# The commit-msg hook strips attribution lines from the commit message and refuses one that
+# still names an AI, by the rules of tools/ai-mention-rules.txt.
+repos:
+  - repo: local
+    hooks:
+      - id: jupyter-notebook-guard
+        name: refuse new Jupyter notebooks
+        entry: >-
+          Use a Pluto .jl notebook. See AGENTS.md for its environment.
+        language: fail
+        files: '(?i)\.ipynb$'
+  - repo: local
+    hooks:
+      - id: pdf-guard
+        name: refuse PDFs
+        entry: >-
+          A PDF is never committed; link to the document instead.
+        language: fail
+        files: '(?i)\.pdf$'
+  - repo: local
+    hooks:
+      - id: ai-mentions-message
+        name: strip attribution lines from the commit message, then refuse an AI name
+        entry: tools/check-ai-mentions.py --message
+        language: script
+        stages: [commit-msg]
+        always_run: true
+      - id: ai-mentions-staged
+        name: refuse staged changes, or an author or committer, that name an AI
+        entry: tools/check-ai-mentions.py --staged
+        language: script
+        stages: [pre-commit]
+        always_run: true
+        pass_filenames: false
+  - repo: local
+    hooks:
+      # The pre-push hooks check the commit being pushed. pre-commit sets
+      # PRE_COMMIT_TO_REF to it, but only PRE_COMMIT_LOCAL_BRANCH when the push carries
+      # a root commit the remote lacks. A manual `pre-commit run` sets neither and
+      # checks HEAD. pre-commit passes only the first ref of a push, so the provenance
+      # hook also checks every ref in the clone (--all). A file a commit adds and a later
+      # one deletes is pushed all the same, so the public-tree hook checks, besides the
+      # pushed tree, every file version that the pushed commit and every local branch
+      # introduce and origin's remote-tracking refs do not already hold. The ai-mentions
+      # hook checks the pushed tree, the same commits' lines, paths, messages and
+      # identities, and the remote branch name pre-commit passes, that of the first ref.
+      - id: provenance
+        name: refuse a push from a clone holding a root other than that of origin/main
+        entry: >-
+          bash -c 'exec tools/check-provenance.sh --all
+          "${PRE_COMMIT_TO_REF:-${PRE_COMMIT_LOCAL_BRANCH:-HEAD}}"'
+        language: system
+        stages: [pre-push]
+        always_run: true
+        pass_filenames: false
+      - id: public-tree
+        name: refuse a push whose tree or commits may not be published
+        entry: >-
+          bash -c 'rev="${PRE_COMMIT_TO_REF:-${PRE_COMMIT_LOCAL_BRANCH:-HEAD}}";
+          tree=0; tools/check-public-tree.sh "$rev" || tree=$?;
+          introduced=0; tools/check-public-tree.sh --introduced "$rev" --branches
+          --not --remotes=origin || introduced=$?;
+          exit $(( tree > introduced ? tree : introduced ))'
+        language: system
+        stages: [pre-push]
+        always_run: true
+        pass_filenames: false
+      - id: ai-mentions-push
+        name: refuse a push whose branch name, tree or commits name an AI
+        entry: >-
+          bash -c 'rev="${PRE_COMMIT_TO_REF:-${PRE_COMMIT_LOCAL_BRANCH:-HEAD}}";
+          branch=0; [ -z "${PRE_COMMIT_REMOTE_BRANCH:-}" ] ||
+          tools/check-ai-mentions.py --branch "$PRE_COMMIT_REMOTE_BRANCH" || branch=$?;
+          tree=0; tools/check-ai-mentions.py --tree "$rev" || tree=$?;
+          introduced=0; tools/check-ai-mentions.py --introduced "$rev" --branches
+          --not --remotes=origin || introduced=$?;
+          status=$(( branch > tree ? branch : tree ));
+          exit $(( status > introduced ? status : introduced ))'
+        language: system
+        stages: [pre-push]
+        always_run: true
+        pass_filenames: false

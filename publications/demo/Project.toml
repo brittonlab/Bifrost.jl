@@ -1,0 +1,12 @@
+# The demo's environment: Bifrost from the checkout this folder is in, so the figure and
+# the manual it links to come from the same code, and a committed Manifest.toml.
+[deps]
+Bifrost = "94b252b5-e259-4c09-a257-2d20bce7d594"
+Pkg = "44cfe95a-1eb2-52ea-b672-e2afdf69b78f"
+Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"
+
+[sources]
+Bifrost = {path = "../.."}
+
+[compat]
+julia = "1.12"

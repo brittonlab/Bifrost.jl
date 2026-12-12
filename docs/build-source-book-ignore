@@ -1,0 +1,15 @@
+# Files omitted from the generated repository source book.
+CLAUDE.md
+docs/physics-demos.jl
+test/reference-data/papers/banner-2026-prappl-bifrost-pmd-model/figures.md
+docs/build-source-book-ignore
+docs/build-source-book.jl
+docs/references/
+uv.lock
+.claude/
+.github/
+.venv/
+.vscode/
+.JuliaFormatter.toml
+.editorconfig
+.gitattributes

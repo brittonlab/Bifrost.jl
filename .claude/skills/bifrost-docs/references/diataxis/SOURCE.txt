@@ -1,0 +1,11 @@
+Diátaxis, by Daniele Procida, https://diataxis.fr
+Licensed CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+The .rst files are unmodified copies of the source pages of the Diátaxis website.
+
+All .rst files except complex-hierarchies.rst:
+  github.com/evildmp/diataxis-documentation-framework@957c09ca40b4a1edc23874f713e01937d50d54d5, source/
+complex-hierarchies.rst, which upstream has since removed:
+  github.com/oxidecomputer/claude-plugins@7bd491a34a4b5cd4ac4d5ad8a36afeb77a37c64e,
+  eng/skills/diataxis/diataxis-documentation-framework/
+
+Held here as the bifrost-docs skill's reference for the Diátaxis framework.

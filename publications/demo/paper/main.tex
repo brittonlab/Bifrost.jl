@@ -1,0 +1,49 @@
+% The demo: not a paper, but the reference implementation of how a paper under
+% publications/ links to the Bifrost manual, with one mark of each kind (README.md).
+% Render it with paper/tools/render.sh.
+\documentclass{article}
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+% The marks, from publications/tools; render.sh --journal turns them off.
+\input{link-marks}
+
+\begin{document}
+
+\title{Linking a paper to the Bifrost manual}
+\author{The Bifrost developers}
+\date{}
+\maketitle
+
+\begin{abstract}
+One mark of each kind, each on a sentence that is true, links this document to the
+Bifrost manual, where every link lands.
+\end{abstract}
+
+The Jones matrix $J(s)$ of a fiber obeys
+\begin{equation}
+  \frac{dJ}{ds} = K(s)\,J(s),
+\end{equation}
+\eqsrc[Fiber, Real]{generator_K}
+and Bifrost returns the generator $K(s)$ of a fiber at one wavelength as a function of
+the arc length $s$. For a step-index cross section, the generator sums the bend, twist,
+ellipticity, and tension terms\src[xs::StepIndexCrossSection]{generator_K}. The test
+suite checks that the transported frame stays orthonormal along a path of several kinds
+of segment\srctest[orthonormal over a mixed path]{test_bishop_frame.jl}.
+
+Figure~\ref{fig:hello} shows the group index of the preset cross section of SMF-28
+fiber\docapi{SMF28}. Bifrost takes the group index from the eigenvalue equation of the
+single-mode step-index fiber and its
+derivative\docsec[theory-materials-waveguide]{n_group_eff}.
+\srcdemo{hello.jl}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics{paper/figures/hello.pdf}
+  \caption{The group index of SMF-28 fiber against the wavelength.}
+  \label{fig:hello}
+\end{figure}
+
+\end{document}

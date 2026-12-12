@@ -1,0 +1,70 @@
+# What may not name an AI where the repository is public: commit messages and identities,
+# branch names, file paths and contents, a built site, issue and pull-request text. Read
+# by tools/check-ai-mentions.py, which holds no rule of its own. In the content of a file or
+# a message, a run of 256 or more base64 characters (letters, digits, + and /, with its =
+# padding) is not read: what it encodes, and a name joined to it with no other character
+# between, such as claude/ before it, pass. A path, an identity and a branch name are read
+# in full.
+#
+# One rule a line. A regular expression runs to the end of the line, is Python's, and
+# matches case-insensitively; (?-i:...) matches case-sensitively.
+#   define <NAME> <regex>      {NAME} in a later regex stands for (?:<regex>)
+#   strip <id> <regex>         a line it matches is removed where the text can be
+#                              rewritten, and is a violation where it cannot
+#   block <id> <regex>         a violation wherever it matches
+#   allow-phrase <id> <regex>  blanked before the strip and block rules match; it may
+#                              span lines
+#   allow-path <glob>          a file whose content is not scanned; its path still is
+#   site-allow <dir>/ <regex>  in a built site, an allow-phrase under <dir> only
+# A glob matches at any depth: <name> a file, <dir>/ a directory. * and ? stay within one
+# path component.
+
+# A word starts or ends next to a character that is no letter or digit, or between a
+# lower-case letter or digit and an upper-case letter: "claudette", "geminivirus",
+# "copilots" and "CLAUDETTE" pass, while "claude_code", "OpenAI's", "ClaudeCode" and
+# "useGemini" do not. GPT counts with a digit after it: "GPT-4o", "gpt5".
+define L (?-i:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))
+define R (?-i:(?![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))
+define AI {L}(?:(?:claude|codex|openai|anthropics?|chatgpt|copilot|gemini){R}|gpt-?\d)
+
+strip co-author ^\s*Co-?authored-?by:.*{AI}
+strip session-trailer ^\s*Claude-Session:
+define SESSION (?:claude\.ai/code/session|chatgpt\.com/codex/tasks/)
+strip session-link ^\s*(?:\[[^\]]*\]\()?<?https?://{SESSION}
+# "Generated", after any Markdown decoration, directly followed by "with" or "by", and an
+# AI named later on the line.
+define DECOR [\s_*>~-]*
+strip generated-by ^{DECOR}(?:🤖{DECOR})?Generated\s+(?:with|by){R}.*{AI}
+strip ai-branch (?<![\w.-])(?:claude|codex)/[\w.-]
+strip ai-bot (?<![\w-])[\w-]*{AI}[\w-]*\[bot\]
+strip ai-email (?<![\w.+-])[\w.+-]+@(?:[\w-]+\.)*(?:anthropic|openai)\.com{R}
+
+block ai-name {AI}
+# The names of AI models, capitalized, so that "magnum opus" and "a haiku" pass.
+block ai-model {L}(?-i:Opus|Sonnet|Haiku|Fable|Mythos){R}
+
+allow-phrase shannon Claude\s+Shannon
+allow-phrase cohen-tannoudji Claude\s+Cohen-Tannoudji
+allow-phrase anthropic-principle anthropic\s+principle
+allow-phrase gemini-telescope Gemini\s+telescope
+# The Julia package of the Opus audio codec, in a manifest.
+allow-phrase opus-codec {L}(?-i:Opus_jll){R}
+# The paths of the agent notes, or a glob of them, and the agent directories, where a
+# file must name them.
+allow-phrase agent-notes-path {L}(?-i:CLAUDE)[\w.*-]*\.md{R}
+allow-phrase agent-dir-path (?<![\w.-])\.(?-i:claude|codex){R}
+
+allow-path CLAUDE*.md
+allow-path AGENTS*.md
+allow-path .claude/
+allow-path tools/ai-mention-rules.txt
+allow-path tools/check-ai-mentions.py
+allow-path tools/test-ai-mentions.sh
+# The publish rewrites the one AI name Pluto's frontend shows, and its test plants names.
+allow-path docs/publish-site.jl
+allow-path test/test_publish_site.jl
+# The ruleset that refuses a branch under the prefixes the ai-branch rule names.
+allow-path tools/rulesets/ai-branches.json
+
+# The Pluto editor probes this host to decide whether to offer its AI features.
+site-allow publications/pluto-frontend/ {L}chat\.openai\.com{R}

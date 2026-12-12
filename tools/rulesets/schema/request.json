@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Written by vendor.py from the upstream commit x-upstream names.",
+  "x-upstream": "github/rest-api-description@0c949b6ae5e662b4f8bbb697f0a73bb543e400fc",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string",
+      "enum": [
+        "branch",
+        "tag",
+        "push"
+      ]
+    },
+    "enforcement": {
+      "type": "string",
+      "enum": [
+        "disabled",
+        "active",
+        "evaluate"
+      ]
+    },
+    "bypass_actors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "actor_type"
+        ],
+        "properties": {
+          "actor_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "actor_type": {
+            "type": "string",
+            "enum": [
+              "Integration",
+              "OrganizationAdmin",
+              "RepositoryRole",
+              "Team",
+              "DeployKey",
+              "User"
+            ]
+          },
+          "bypass_mode": {
+            "type": "string",
+            "enum": [
+              "always",
+              "pull_request",
+              "exempt"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "conditions": {
+      "type": "object",
+      "properties": {
+        "ref_name": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "creation"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "update"
+                ]
+              },
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "update_allows_fetch_and_merge": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "update_allows_fetch_and_merge"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "deletion"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "pull_request"
+                ]
+              },
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "allowed_merge_methods": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "merge",
+                        "squash",
+                        "rebase"
+                      ]
+                    }
+                  },
+                  "dismiss_stale_reviews_on_push": {
+                    "type": "boolean"
+                  },
+                  "dismissal_restriction": {
+                    "type": "object",
+                    "properties": {
+                      "allowed_actors": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "User",
+                                "Team",
+                                "IntegrationInstallation",
+                                "RepositoryRole"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "enabled"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "require_code_owner_review": {
+                    "type": "boolean"
+                  },
+                  "require_extra_approval_for_unattributed_changes": {
+                    "type": "boolean"
+                  },
+                  "require_last_push_approval": {
+                    "type": "boolean"
+                  },
+                  "required_approving_review_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "required_review_thread_resolution": {
+                    "type": "boolean"
+                  },
+                  "required_reviewers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "file_patterns": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "minimum_approvals": {
+                          "type": "integer"
+                        },
+                        "reviewer": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "Team"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "file_patterns",
+                        "minimum_approvals",
+                        "reviewer"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "dismiss_stale_reviews_on_push",
+                  "require_code_owner_review",
+                  "require_last_push_approval",
+                  "required_approving_review_count",
+                  "required_review_thread_resolution"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "required_status_checks"
+                ]
+              },
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "do_not_enforce_on_create": {
+                    "type": "boolean"
+                  },
+                  "required_status_checks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "context": {
+                          "type": "string"
+                        },
+                        "integration_id": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "context"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "strict_required_status_checks_policy": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "required_status_checks",
+                  "strict_required_status_checks_policy"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "non_fast_forward"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "file_extension_restriction"
+                ]
+              },
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "restricted_file_extensions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "restricted_file_extensions"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "max_file_size"
+                ]
+              },
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "ignored_file_paths": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "max_file_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "required": [
+                  "max_file_size"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "name",
+    "enforcement"
+  ],
+  "additionalProperties": false
+}

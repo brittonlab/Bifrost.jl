@@ -1,0 +1,47 @@
+*.html
+*.htm
+fiberinput_paddles_3d.html
+.DS_Store
+output/
+__pycache__/
+*.pyc
+bifrost.egg-info/
+.CondaPkg/
+
+# Dependency snapshot; only included on tagged releases
+# Matches at any depth: root, test/, docs/, and any future environment
+Manifest.toml
+# A paper commits its manifest: its figures rebuild with the versions they were made with.
+!publications/*/Manifest.toml
+
+# Documenter.jl build artifacts
+docs/build/
+docs/build-pdf/
+docs/build-notebooks/
+# The log of a publish (docs/publish.sh)
+/docs/publish.log
+docs/__pycache__
+actions-runner/
+
+# VS Code
+.vscode
+
+# Ignore agent worktrees
+.claude/worktrees
+.codex/worktrees
+
+# A PDF is never committed (the pdf-guard hook); `git add -f` reaches that refusal.
+*.[pP][dD][fF]
+
+# Pluto saves a "<name> backup N.jl" copy when a notebook changes on disk under it.
+* backup [0-9]*.jl
+
+# Pages and figures the documentation build writes from Pluto notebooks (docs/make.jl)
+/docs/src/worked-examples/*.md
+/docs/src/worked-examples/*.svg
+
+# Editor stubs for bifrost_py, generated on each machine by bifrost_py.start()
+src/bifrost_py/__init__.pyi
+# Pages and static notebooks the documentation build writes for each paper
+# (docs/publication-pages.jl)
+/docs/src/publications/*/

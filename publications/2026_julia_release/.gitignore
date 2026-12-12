@@ -1,0 +1,9 @@
+*.log
+main.pdf
+paper/build/
+# Written by paper/tools/render.sh from Bifrost.jl's citation registry.
+paper/references.bib
+paper/figures/*
+!paper/figures/fiber-workflow.tikz
+paper/sections/smf28-table.tex
+paper/link-anchors.tex

@@ -1,0 +1,2 @@
+# Binary files tools/check-public-tree.sh lets through. Each line is "<blob-sha> <path>",
+# and a file passes only while both match, so a changed file must be listed again.

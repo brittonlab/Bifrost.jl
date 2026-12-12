@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Bifrost.jl in your work, please cite it using the metadata in this file."
+type: software
+title: "Bifrost.jl"
+abstract: >-
+  Birefringence In Fiber: Research and Optical Simulation Toolkit. A Julia package for
+  simulating polarization evolution and polarization mode dispersion in optical fibers.
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/brittonlab/Bifrost.jl"
+authors:
+  - family-names: Banner
+    given-names: "Patrick R."
+    affiliation: "Department of Physics, Swarthmore College, Swarthmore, PA, USA"
+  - family-names: Shahi
+    given-names: Prakriti
+    affiliation: "Department of Physics, University of Maryland, College Park, MD, USA"
+  - family-names: Britton
+    given-names: "Joseph W."
+    affiliation: "Department of Physics, University of Maryland, College Park, MD, USA"

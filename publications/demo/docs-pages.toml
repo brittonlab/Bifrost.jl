@@ -1,0 +1,18 @@
+# The demo's pages in the Bifrost documentation, which docs/publication-pages.jl writes.
+# Each float, a figure or a table, has one entry, named by its LaTeX label: the build
+# numbers the floats in the order the paper sets them, and stops on a float with no
+# entry here, or an entry whose label the paper does not hold.
+#
+#   shows   what the float shows, a phrase for the list of figures
+#   source  the file that makes it, relative to this folder; a Pluto notebook among them
+#           is rendered to a static page in the documentation
+
+# The navigation name of the pages.
+nav = "Linking demo"
+# What the document is.
+status = "Not a paper: the worked example of how a paper's PDF links to this manual."
+
+[[float]]
+label = "fig:hello"
+shows = "The group index of `SMF28()` against the wavelength"
+source = "figures/hello.jl"

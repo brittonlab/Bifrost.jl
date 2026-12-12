@@ -1,0 +1,146 @@
+{
+  "$comment": [
+    "The settings tools/setup-public-repo.sh applies and tools/check-public-settings.sh",
+    "checks, besides the rulesets in tools/rulesets/. Each setting is a REST body that",
+    "<write> sends to repos/<owner/repo>/<path>, and that GET on that path reads back;",
+    "<expect>, where given, is what GET returns instead; {\"one_of\": [...]} there accepts",
+    "any value it lists. <mode> is private, public or both: a repository is set up",
+    "private, then public with --flip. <page> is where the setting is in the repository's",
+    "Settings. The actors of bypass_actors bypass main for pull requests only, and all",
+    "branches and tags always; no other actor bypasses any ruleset. Only the logins of",
+    "writers may write to the repository. GitHub applies an allow list of actions only to",
+    "a public repository, so a private one allows every action, and the list, with SHA",
+    "pinning, takes effect with --flip."
+  ],
+  "hash_algorithm": "sha1",
+  "bypass_actors": [
+    {"actor_type": "User", "actor_id": 20543958, "login": "jbqubit"}
+  ],
+  "writers": ["jbqubit"],
+  "organization": {
+    "expect": {
+      "plan": {"name": "team"},
+      "default_repository_permission": {"one_of": ["none", "read"]}
+    },
+    "page": "organization Settings → Member privileges → Base permissions; Billing"
+  },
+  "settings": [
+    {
+      "name": "features and merging",
+      "mode": "both",
+      "path": "",
+      "write": "PATCH",
+      "body": {
+        "has_wiki": false,
+        "has_projects": false,
+        "allow_squash_merge": true,
+        "allow_merge_commit": false,
+        "allow_rebase_merge": false,
+        "squash_merge_commit_title": "PR_TITLE",
+        "squash_merge_commit_message": "PR_BODY",
+        "delete_branch_on_merge": true
+      },
+      "page": "Settings → General → Features; Pull Requests"
+    },
+    {
+      "name": "forking, private",
+      "mode": "private",
+      "path": "",
+      "write": "PATCH",
+      "body": {"allow_forking": false},
+      "page": "Settings → General → Features → Allow forking"
+    },
+    {
+      "name": "forking, public",
+      "mode": "public",
+      "path": "",
+      "write": "PATCH",
+      "body": {"allow_forking": true},
+      "page": "Settings → General → Features → Allow forking"
+    },
+    {
+      "name": "Actions allowed, private",
+      "mode": "private",
+      "path": "actions/permissions",
+      "write": "PUT",
+      "body": {"enabled": true, "allowed_actions": "all"},
+      "page": "Settings → Actions → General → Actions permissions"
+    },
+    {
+      "name": "Actions allowed, public",
+      "mode": "public",
+      "path": "actions/permissions",
+      "write": "PUT",
+      "body": {
+        "enabled": true,
+        "allowed_actions": "selected",
+        "sha_pinning_required": true
+      },
+      "page": "Settings → Actions → General → Actions permissions"
+    },
+    {
+      "name": "Actions selected",
+      "mode": "public",
+      "path": "actions/permissions/selected-actions",
+      "write": "PUT",
+      "body": {
+        "github_owned_allowed": true,
+        "verified_allowed": false,
+        "patterns_allowed": [
+          "astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e",
+          "dcarbone/install-jq-action@f0e10f46ff84f4d32178b4b76e1ef180b16f82c3",
+          "julia-actions/cache@d10a6fd8f31b12404a54613ebad242900567f2b9",
+          "julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9",
+          "pyTooling/Actions/with-post-step@42e17fae05f224e5ac3d79d021a4e3577878efe5"
+        ]
+      },
+      "nested_in": {
+        "dcarbone/install-jq-action@f0e10f46ff84f4d32178b4b76e1ef180b16f82c3":
+          "julia-actions/cache@d10a6fd8f31b12404a54613ebad242900567f2b9",
+        "pyTooling/Actions/with-post-step@42e17fae05f224e5ac3d79d021a4e3577878efe5":
+          "julia-actions/cache@d10a6fd8f31b12404a54613ebad242900567f2b9"
+      },
+      "page": "Settings → Actions → General → Actions permissions"
+    },
+    {
+      "name": "Actions token",
+      "mode": "both",
+      "path": "actions/permissions/workflow",
+      "write": "PUT",
+      "body": {
+        "default_workflow_permissions": "read",
+        "can_approve_pull_request_reviews": false
+      },
+      "page": "Settings → Actions → General → Workflow permissions"
+    },
+    {
+      "name": "Actions fork approval",
+      "mode": "public",
+      "path": "actions/permissions/fork-pr-contributor-approval",
+      "write": "PUT",
+      "body": {"approval_policy": "first_time_contributors"},
+      "page": "Settings → Actions → General → Approval for fork pull request workflows"
+    },
+    {
+      "name": "secret scanning",
+      "mode": "public",
+      "path": "",
+      "write": "PATCH",
+      "body": {
+        "security_and_analysis": {
+          "secret_scanning": {"status": "enabled"},
+          "secret_scanning_push_protection": {"status": "enabled"}
+        }
+      },
+      "page": "Settings → Advanced Security → Secret Protection"
+    },
+    {
+      "name": "private vulnerability reporting",
+      "mode": "public",
+      "path": "private-vulnerability-reporting",
+      "write": "PUT",
+      "expect": {"enabled": true},
+      "page": "Settings → Advanced Security → Private vulnerability reporting"
+    }
+  ]
+}

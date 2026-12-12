@@ -1,0 +1,73 @@
+name: CI
+
+# Physics-fidelity gate: runs the Julia test suite so a change that breaks a
+# T-PHYSICS / T-VALIDATION / T-SIM-REGRESSION / T-GUARDRAIL test cannot merge.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Julia ${{ matrix.version }} - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.12']   # matches [compat] julia and the SessionStart hook
+        os: [ubuntu-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check generated agent instructions
+        run: tools/render-agents.sh --check
+      # test_compare_pypolar.jl (T-COMPARE) calls the independent Python library
+      # pypolar through PythonCall, pointed at this .venv; without it the test
+      # errors outright (ModuleNotFoundError), it does not skip. Python version
+      # comes from the committed .python-version, same as a local `uv sync`.
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - run: uv sync --locked
+      - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9 # v2.7.0
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/cache@d10a6fd8f31b12404a54613ebad242900567f2b9 # v2.1.0
+      # The test environment is a member of the root workspace, so it resolves the one
+      # Manifest.toml every member shares (regenerated here, never committed) and installs
+      # only its own dependencies. Every core, so the threaded cases in
+      # test_thread_safety.jl run against their serial references; that file also reruns
+      # them in child processes at 1 and 4 threads.
+      - name: Instantiate test environment
+        run: julia --startup-file=no --project=test -e 'using Pkg; Pkg.instantiate()'
+      - name: Julia tests
+        run: julia --startup-file=no --project=test --threads=auto test/runtests.jl
+      # The Python API suite, run through bifrost_py's normal startup. The editor stub
+      # (src/bifrost_py/__init__.pyi) is generated, not tracked, so the checkout has none:
+      # the suite checks that startup writes it and that a stale one is rewritten. These
+      # steps run even when the Julia suite fails, so each suite reports its own result.
+      - name: No editor stub in the checkout
+        if: ${{ !cancelled() }}
+        run: test ! -e src/bifrost_py/__init__.pyi
+      - name: Python API tests
+        if: ${{ !cancelled() }}
+        run: uv run --locked pytest test/test_python_api.py
+
+  # The check a ruleset requires: its name does not change with the matrix. It fails
+  # unless every test job succeeded; a skipped or cancelled job fails it.
+  tests:
+    name: tests
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every test job succeeded
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: test "$RESULT" = success

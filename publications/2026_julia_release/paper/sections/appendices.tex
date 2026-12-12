@@ -1,0 +1,232 @@
+\section{The generator from the wave equation}
+\label{app:generator}
+
+Let a fiber be laid along $z$ and let the electric field's time dependence be $e^{-i\omega t}$. The transverse field obeys $\partial_z^2 \bm{E} = -k_0^2 \epsilon \bm{E}$, where $\epsilon$ is the $2 \times 2$ transverse permittivity tensor of the guided mode. The tensor $\epsilon$ can be separated into a common term $\bar{n}^2$, representing the average index of the two guided polarization modes, plus a traceless part. So we factor out the common phase by defining an envelope  $\bm{E} = \bm{\mathcal E} e^{ik_0\bar nz}$. When the anisotropy is weak, $|\epsilon - \bar n^2| \ll \bar n^2$, the second derivative of the envelope, $\partial_z^2 \bm{\mathcal E}$, is negligible. This is the slowly varying envelope approximation, and it leaves
+%
+\begin{equation}
+  \frac{\dd\bm{\mathcal E}}{\dd z} = \frac{ik_0}{2\bar n} (\epsilon - \bar n^2) \bm{\mathcal E} \equiv K \bm{\mathcal E}.
+\end{equation}
+%
+We simply identify $\mathcal{E}$ with the Jones vector, and identify $z$ with the fiber coordinate $s$, to obtain Eq.~\eqref{eq:jones}.
+
+The traceless symmetric part of $\epsilon - \bar n^2$ gives the linear retarders of Eq.~\eqref{eq:retarders}, with $\Dbeta = k_0\Delta n$. For example, a slow axis along $x$ gives $K = (i/2)\Dbeta \sigma_z$, in agreement with the sign convention of Sec.~\ref{sec:model:gen}. The antisymmetric part gives the circular term.
+
+\section{The Generator in the Bishop Frame}
+\label{app:bishop2}
+
+We claim that, in the Bishop frame, the centerline curvature of the fiber has no effect on the generator $K$. To see this, write the field as $\bm{E} = a_1\eone + a_2\etwo$. Then evaluate Rytov's law Eqn.~\ref{eq:rytov}. The derivative is
+%
+\begin{equation}
+    \frac{d\bm{E}}{ds} = (a_1'\eone + a_2'\etwo) + (a_1\eone' + a_2\etwo').
+    \label{eq:dEdS_App}
+\end{equation}
+%
+Primes indicate differentiation with respect to $s$. The first term is how the Jones vector components in the Bishop frame vary, while the second term is how the frame vectors vary. Examining the second term, we first find that $\eone'$ is dictated by Eqn.~\ref{eq:bishop}. The other vector is $\etwo' = (d\That/ds) \times \eone + \That \times d\eone/ds = \bm{k} \times \eone$ by the definition of $\bm{k}$ and using the fact that, according to Eqn.~\ref{eq:bishop}, $\eone'$ is parallel to $\That$. Now, since $\bm{k}$ is perpendicular to $\That$, we can write $\bm{k} = (\bm{k} \cdot \eone)\eone + (\bm{k} \cdot \etwo)\etwo$ (i.e. without a term along $\That$), so we find $\bm{k} \times \eone = -(\bm{k} \cdot \etwo)\That$. Thus $\etwo' = -(\bm{k} \cdot \etwo)\That$. Putting it all together, the second term of Eqn.~\ref{eq:dEdS_App} is
+%
+\begin{align*}
+    a_1\eone' + a_2\etwo' &= -a_1(\bm{k} \cdot \eone)\That - a_2(\bm{k} \cdot \etwo)\That \\
+    &= -(\bm{k}\cdot\bm{E})\That.
+\end{align*}
+%
+Comparing with Rytov's law Eqn.~\ref{eq:rytov}, we conclude that $a_1'\eone + a_2'\etwo = 0$ and therefore that $a_1' = a_2' = 0$. That is, the components of the Jones vector do not change due to the centerline geometry of the fiber. This leaves a generator that can only change Jones matrix components if the fiber is anisotropic, i.e. birefringent. 
+
+\section{Closed-form SU(2) exponential}
+\label{app:expm}
+
+Every step of the integrator [Eq.~\eqref{eq:cf4}] exponentiates $2\times2$ matrices, and the sensitivity step also needs the derivative of the exponential. Both have closed forms for $2\times2$ matrices, which \bifjl{} uses instead of a general-purpose matrix exponential. For any $2 \times 2$ matrix $A$, if we define the traceless $\tilde A = A -(1/2)\operatorname{tr}(A) \hat{I}$ (where $\hat{I}$ is the identity), then the Cayley--Hamilton theorem gives $\tilde{A}^2 = \mu^2 \hat{I}$ with $\mu^2 = -\det \tilde A$. So every even power of $\tilde A$ is a multiple of $\hat{I}$ and every odd power a multiple of $\tilde A$. The exponential series then splits into even and odd powers:
+%
+\begin{equation}
+  e^{A} = e^{\operatorname{tr}A/2} \left[\cosh\mu\,\hat{I} + \frac{\sinh\mu}{\mu} \tilde{A} \right].
+  \label{eq:expm2}
+\end{equation}
+\eqdocsec[A-step-that-stays-unitary]{exp_jones_generator}
+%
+For a generator in $\mathfrak{su}(2)$, the trace vanishes and $\mu^2 < 0$, so $\mu = i\vartheta/2$ is imaginary. Eq.~\eqref{eq:expm2} then reads
+%
+\begin{equation}
+    e^A = \cos\left( \frac{\vartheta}{2} \right) \hat{I} + \left[ \frac{\sin(\vartheta/2)}{\vartheta/2} \right] \tilde A.
+\end{equation}
+%
+Thus the matrix exponential is reduced to closed form ordinary arithmetic.
+
+Note that near $\mu=0$, \bifjl{} evaluates $\sinh\mu/\mu$ from its Taylor series to avoid losing precision in dividing by a small number\src{sinhc}. Removing the trace first also absorbs the small trace that round-off can add to a
+generator.
+
+The sensitivity step (Sec.~\ref{sec:numerical-methods-dgd}) needs, for each factor of Eq.~\eqref{eq:cf4}, the element $F$ of the block exponential $\exp \!\left[ \begin{smallmatrix} A & B \\ 0 & A \end{smallmatrix} \right] = \left[ \begin{smallmatrix} e^A & F \\ 0 & e^A \end{smallmatrix} \right]$, with $A = hM$ and $B = hM_\omega$. The element $F$ can be written as the Fr\'echet derivative of the exponential at $A$ in the direction $B$~\cite{bibkey:vanloan1978a}:
+%
+\begin{equation}
+  F = \int_0^1 e^{(1 - t) A} B e^{tA}\,dt.
+\end{equation}
+%
+Writing $A = c\hat{I} + \tilde A$ with $c = (1/2) \operatorname{tr}A$, the scalar part commutes with everything and factors out as $e^c$. Substituting $e^{x\tilde A} = \cosh(x\mu) \hat{I} + [\sinh(x\mu)/\mu] \tilde A$ into both exponentials and multiplying out leaves four terms, proportional to $B$, $\tilde AB$, $B\tilde A$, and $\tilde AB\tilde A$. Their coefficients are products of hyperbolic functions of $(1-t)\mu$ and $t\mu$. Because these two arguments add to $\mu$, product-to-sum identities reduce each integral over $t$ to elementary functions:
+%
+\begin{equation}
+  F = e^{c} \left[ \phi_0 B + \phi_1 \big(\tilde{A} B + B\tilde{A} \big) + \phi_2 \tilde{A} B \tilde{A} \right],
+  \label{eq:frechet2}
+\end{equation}
+\eqdocsec[A-step-that-stays-unitary]{exp_block_upper_triangular_2x2}
+%
+with
+%
+\begin{align*}
+  \phi_0 &= \frac12 \left( \cosh\mu + \frac{\sinh\mu}{\mu} \right), \\
+  \phi_1 &= \frac{\sinh\mu}{2\mu}, \\
+  \phi_2 &= \frac{1}{2\mu^2} \left( \cosh\mu - \frac{\sinh\mu}{\mu} \right).
+\end{align*}
+\eqsrc{_frechet_2x2_coeffs}
+%
+This is a closed-form ordinary arithmetic method for computing $F$, thus completing the block computation of $J$ and its derivative together. Note that again when $\mu$ is small, \bifjl{} uses the Taylor series of the $\phi$ coefficients.
+
+\section{Asymmetric thermal stress in an elliptical core}
+\label{app:ats}
+
+This appendix derives Eq.~\eqref{eq:ats}. Above the softening temperature $T_S$, the glass flows, so the fiber is drawn free of stress. Below $T_S$ it is an elastic solid, and as it cools to $T$, the core and cladding try to shrink by different amounts, because their thermal expansion coefficients differ. Fused together, neither is able to shrink by the amount it would like; both are left deformed and under stress, and stress changes the refractive index. A circular core is deformed equally in every transverse direction, so both polarizations see the same index (but the index is different due to the stress; that is Eq.~\eqref{eq:drawshift}). An elliptical core is not deformed equally in every direction, so the two indices differ.
+
+This physical intuition gives us a starting point for deriving the birefringence. Let the fiber be laid along $z$ and let the core and cladding have thermal expansion coefficients $\alpha_\mathrm{co}, \alpha_\mathrm{cl}$. The axial mechanical strain in the core is
+%
+\begin{equation}
+    \epsilon_z^\text{mech} = \bar{\alpha}\Delta T - \alpha_\mathrm{co}\Delta T = -\Delta \alpha_\mathrm{co} \Delta T,
+\end{equation}
+%
+where $\Delta T = T - T_S$ and 
+%
+\begin{equation}
+    \bar{\alpha} = \frac{1}{A} \iint \alpha(x,y)\,dA
+\end{equation}
+%
+is the area-weighted average thermal expansion coefficient. The integral goes over the entire cross-section. Note that $\bar{\alpha} \approx \alpha_\mathrm{cl}$ for SMF-28-like fibers, where the cladding is much larger than the core, but we keep the derivation general below. Thus the strain is the difference between each material's free expansion $\alpha_\mathrm{co,cl}\Delta T$ and an average expansion $\bar{\alpha}\Delta T$. Thus the axial stress in the core is
+%
+\begin{equation}
+    \sigma_z = -E\Delta\alpha_\mathrm{co} \Delta T + \nu(\sigma_x + \sigma_y).
+    \label{eqn:StressZ}
+\end{equation}
+%
+Note that Eqn~\ref{eqn:StressZ} is the starting point, Eqn (3), of Ref.~\cite{bibkey:sakai1982a}.
+
+Finding the transverse stresses $\sigma_x$ and $\sigma_y$ requires treating the core as an Eshleby inclusion and satisfying compatibility, equilibrium, and relevant boundary conditions. The result is~\cite{bibkey:jaswon1961a}
+%
+\begin{subequations}
+\begin{align}
+    \sigma_x &= - \frac{E(\alpha_\text{core} - \alpha_\text{clad})\Delta T}{1-\nu} \frac{a}{a+b}, \label{eqn:JBStressX} \\
+    \sigma_y &= - \frac{E(\alpha_\text{core} - \alpha_\text{clad})\Delta T}{1-\nu} \frac{b}{a+b}. \label{eqn:JBStressY}
+\end{align}
+\end{subequations}
+%
+Note that Ref.~\cite{bibkey:jaswon1961a}'s Eq.~(14) gives stress results in terms of $E_{11}^0$ and $E_{22}^0$, the free strain in the two directions. For us, these are both equal to $(1+\nu) \Delta \alpha \Delta T$, where the $1$ term comes from simple free thermal expansion and the $\nu$ term comes from the fact that the stress along the axial direction (from the fact that the core is not free) couples to the transverse directions via the Poisson ratio. 
+
+This result already makes two approximations. First, it is in the infinite-cladding limit. Corrections, which are worked out in Ref.~\cite{bibkey:sakai1982a}, are hard to write analytically, but go as $(a/R_\text{clad})^2$. Since this is quite small for our fibers, we can safely neglect it. Second, this result assumes the material properties, such as $E$ and $\nu$, are the same for the core and the cladding. This introduces some errors on the order of a few percent because, although our typical doping is very weak, the material properties of silica and germania differ greatly.
+
+We are now in a position to calculate the birefringence. Fundamental photoelasticity theory combined with stress-strain relations allow us to write the change in refraction index in direction $i$ in terms of the stresses $\sigma_{i,j,k}$ as
+%
+\begin{equation}
+    \Delta n_i = -\frac{n_0^3}{2} \left[ C_1 \sigma_i + C_2 (\sigma_j + \sigma_k) \right]
+    \label{eqn:StressOpticEqns}
+\end{equation}
+%
+with two ``stress-optic coefficients''
+%
+\begin{equation}
+    C_1 = \frac{1}{E} (p_{11} - 2\nu p_{12}), \hspace{3em} C_2 = \frac{1}{E} [p_{12} - \nu(p_{11} + p_{12})].
+    \label{eqn:StressOpticCoeffs}
+\end{equation}
+%
+%
+\begin{equation}
+    \Delta n_x - \Delta n_y = -\frac{n_0^3}{2} (C_1 - C_2)(\sigma_x - \sigma_y).
+\end{equation}
+%
+The difference in the stress-optic coefficients is 
+%
+\begin{equation}
+    C_1 - C_2 = \frac{1}{E}(1+\nu)(p_{11} - p_{12})
+\end{equation}
+%
+Combining this with Eqns~\ref{eqn:JBStressX} and \ref{eqn:JBStressY}, we obtain
+%
+\begin{equation}
+    \Delta n_x - \Delta n_y = \frac{n_0^3}{2} \frac{(1+\nu)(p_{11} - p_{12})}{1-\nu} \Delta\alpha \Delta T \frac{a-b}{a+b}
+\end{equation}
+%
+where $\Delta\alpha = \alpha_\text{core} - \alpha_\text{clad}$.
+
+The above relation holds for the core only, but the mode has nonzero power outside the core as well. To first order in the index change, the scalar wave equation gives the shift of the propagation constant of the mode polarized along $i$ as
+%
+\begin{equation}
+    \delta\beta_i = k_0\frac{n_0}{n_\mathrm{eff}} \frac{\iint \Delta n_{i}(x,y) |E(x,y)|^2\,dA}{\iint |E(x,y)|^2\,dA},
+    \label{eqn:DeltaNCoreClad}
+\end{equation}
+%
+where we have used $\beta = k_0 n_\mathrm{eff}$ and, in the weakly guiding limit, $\Delta(n^2) \approx 2 n_0 \Delta n_i$. Thus we must account for the cladding and the fraction of the mode in the core.
+
+A circularly symmetric mode averages away the leading azimuthal stress in the
+cladding. For an elliptical core, the guided mode also deforms, and the cladding
+contributes to the difference between the effective indices of the two
+polarizations. Equation~\eqref{eq:ats-weight} includes this contribution through
+$q_B$. Multiplying the core index difference by $(n_\mathrm{co}/n_\mathrm{eff})q_B$
+and then by $k_0$ gives Eq.~\eqref{eq:ats}.
+
+The expression commonly used in the literature~\cite{bibkey:eickhoff1982a,bibkey:gupta2006a} has $1/(1-\nu^2)$ in place of $(1+\nu)/(1-\nu)$, a ratio of $(1+\nu)^2\approx1.37$. We believe our expression to be correct. It is possible that Ref.~\cite{bibkey:eickhoff1982a} used a 1D version of Hooke's law, $\sigma_x - \sigma_y = E(\epsilon_x - \epsilon_y)$, instead of the 3D version which contains the factors of $\nu$ due to the transverse Poisson coupling. He may also have followed Ref.~\cite{bibkey:jaswon1961a} but used the free strain $E^0=\Delta \alpha \Delta T$ rather than accounting for the fact that the axial stress contributes as well.
+
+\section{PMD in spun fiber}
+\label{app:spin}
+
+We derive a few theoretical results for spun fiber, starting with a straight fiber with constant spin.
+
+Let the fiber have length $L$, be spun at constant rate $\xi$, and have intrinsic retardance $\Dbeta \equiv \Dbeta_\mathrm{int}$. Its generator is $K(s)=\Lret(\Dbeta,\xi s)$, the linear-retarder generator of Eq.~\eqref{eq:retarders}, with its axis at angle $\varphi=\xi s$. Letting $R(\theta) = \exp(-i\theta\sigma_y)$ represent a rotation of the transverse plane and substituting $J=R(\xi s)\tilde J$ into Eq.~\eqref{eq:jones} removes the $s$ dependence:
+%
+\begin{equation}
+  \frac{\dd\tilde J}{\dd s}=\tilde K\tilde J,\qquad
+  \tilde K=\tfrac{i}{2}\left(\Dbeta\,\sigma_z+2\xi\,\sigma_y\right),
+  \label{eq:spinframe}
+\end{equation}
+\eqdocsec[Integrating-in-the-frame-of-the-core]{_generator_K_material}
+%
+so, integrating to the output of the fiber, $J(L)=R(\xi L)\exp(\tilde KL)$ exactly. During propagation, the eigenmodes of the co-rotating problem accumulate relative phase at the rate $\Omega=\sqrt{\Dbeta^2+4\xi^2}$. Using the above form for $\tilde{K}$, we can write
+%
+\begin{equation}
+    \exp(\tilde KL)=\cos(\Omega L/2)+i\sin(\Omega L/2)\,\hat n\cdot\bm\sigma
+\end{equation}
+%
+with $\hat n \cdot \bm\sigma =(\Dbeta \, \sigma_z + 2\xi \, \sigma_y)/\Omega$. On the Poincar\'e sphere, this is a rotation by $\phi=\Omega L$ about the axis $\hat n$, which is tilted from the circular ($S_3$) axis by $\alpha = \arctan(\Dbeta/2 \xi)$.
+
+The PMD vector $\bm\tau$ is defined through $J^\dagger \partial_\omega J=\tfrac{i}{2} \bm\tau \cdot \bm\sigma$; the length of this vector is the DGD~\cite{bibkey:gordon2000a}. Since $\partial_\omega R=0$, $R(\xi L)$ drops out, and for $J=\exp(\tilde KL)$, we find
+%
+\begin{equation}
+  \bm\tau = (\partial_\omega\phi) \hat n + \sin\phi \, \partial_\omega \hat n
+  + (1 - \cos\phi) \, \hat n \times \partial_\omega \hat n.
+  \label{eqn:tauVec}
+\end{equation}
+%
+(Deriving this expression makes use of the identity $(\bm{a}\cdot \sigma)(\bm{b} \cdot \sigma) = (\bm{a} \cdot \bm{b}) \hat{I} + i(\bm{a} \times \bm{b})\cdot \sigma$, and the fact that $\hat{n} \cdot \partial_\omega \hat{n} = 0$.) Because $\hat n$ is a unit vector, its derivative is perpendicular to itself, so the three terms in Eq.~\eqref{eqn:tauVec} are mutually orthogonal. Thus
+%
+\begin{align}
+    |\bm\tau|^2 &= (\partial_\omega \phi)^2 + 4\sin^2(\phi/2) \, |\partial_\omega\hat n|^2 \nonumber \\
+    &= \left[ \left( \frac{\Dbeta}{\Omega} \right)^2 L^2 + 4\sin^2 \left( \frac{\Omega L}{2} \right) \left( \frac{2\xi}{\Omega^2} \right)^2 \right] (\partial_\omega \Delta \beta)^2.
+    \label{eq:dgdexact_app}
+\end{align}
+%
+The DGD, stated in the main text as Eq.~\eqref{eq:dgdexact}, is the square root of this expression. The square root of the term in square brackets is an effective length $L_\mathrm{eff}$; the DGD is suppressed by a factor $L_\mathrm{eff}/L$ over an unspun fiber of the same length. The second term in square brackets oscillates with $L$ but does not grow with it; this term comes from the fact that the eigenmodes tilt with $\omega$. The first term grows with $L$ and suppresses the PMD by a factor $\Dbeta/\Omega$ in the long-fiber limit, indicating why the PMD is small in the fast-spin limit $\xi \gg \Delta\beta$.
+
+Indeed, in the fast-spin limit, $\tilde{K}$ in Eq.~\eqref{eq:spinframe} points almost along $\sigma_y$, so we can approximate it by a circular-retarder generator $\tilde{K} \approx \Ccirc(\Omega)$. (This is equivalent to dropping the second term in square brackets in Eq.~\eqref{eq:dgdexact}.) The lab-frame rotation is itself a circular retarder, $R(\xi L) = \exp[\Ccirc(-2\xi) L]$, and generators along $\sigma_y$ commute, so their arguments add, and we find the Jones matrix to be
+%
+\begin{equation}
+  J(L) \approx \exp\!\left[ \Ccirc\!\left( \Dbeta_c^\mathrm{eff}\right) L \right], \quad
+  \Dbeta_c^\mathrm{eff} = \Omega - 2\xi \approx \frac{\Dbeta^2}{4\xi}.
+  \label{eq:residualcirc_app}
+\end{equation}
+%
+That is, the rotation of the axes nearly cancels the apparent circular birefringence of the co-rotating frame, leaving only a weak circular retarder that turns the polarization opposite to the spin. It is second order in $\Dbeta$, but it accumulates with $L$, while the discarded linear part stays bounded. For this weak circular retarder, the DGD is $L\partial_\omega \Dbeta_c^\mathrm{eff} = L (\Dbeta/\Omega) \partial_\omega \Dbeta$, which is what Eq.~\eqref{eq:dgdexact} reduces to in this limit. Ref.~\cite{bibkey:laming1989a} derived this residual exactly for spun high-birefringence fiber: at $\Omega L=2\pi m$, the linear part vanishes and the remaining rotation opposes the spin, and their elliptical beat length $L'_p$ satisfies $2\pi/L'_p=\Omega-2\xi$. Ref.~\cite{bibkey:barlow1981a}, which introduced spun fiber, took the DGD to be the frequency derivative of the eigenmode splitting, $L\,\partial_\omega\Omega = L(\Dbeta/\Omega)\,\partial_\omega\Dbeta$. This is the growing term of Eq.~\eqref{eq:dgdexact}, and its fast-spin limit $(\Dbeta/2\xi) L \partial_\omega \Dbeta$ is their Eq.~(21).
+
+The mathematical argument for the DGD above also predicts how spin interacts with the environment. Eq.~\eqref{eqn:tauVec} holds for a derivative with respect to any parameter $p$, not only $\omega$: $J^\dagger\partial_p J = \tfrac{i}{2} \bm\tau_p \cdot \bm\sigma$ defines a vector whose length is the largest rate, over input polarizations, at which the output polarization moves on the Poincar\'e sphere as $p$ changes. Take $p=T$, the temperature. Heating stretches the fiber, but the spin is frozen and stretches with it, so the number of spin turns $\xi L$ is conserved (Sec.~\ref{sec:model:spin}). Since $\tilde K L = \tfrac{i}{2} (\Dbeta L\,\sigma_z + 2\xi L\,\sigma_y)$, $J(L)$ then depends on $T$ only through $\Dbeta L$; $R(\xi L)$ again drops out, and the derivation of Eq.~\eqref{eq:dgdexact} holds with $\partial_\omega\Dbeta$ replaced by $\partial_T(\Dbeta L)/L$. Spinning therefore suppresses thermal polarization drift by exactly the factor $L_\mathrm{eff}/L$ by which it suppresses DGD.
+
+Last, we note an analytical limit of the DGD for a sinusoidal spin profile. Let $\xi(s) = A\sin ps$ be a fiber's spin profile, giving a modulation period $\Lambda = 2\pi/p$. At $s$, the spin phase is $\phi_\mathrm{spin}(s) = \int_0^s \xi(s)\,ds = (A/p)(1-\cos ps)$, which oscillates between zero and $2A/p$ rather than growing indefinitely with $s$. When the modulation is fast compared to the intrinsic birefringence, $p \gg \Dbeta$, the Jones matrix changes little over one spin period, so to leading order in $\Dbeta/p$, it is generated by the average of $K(s) = \Lret(\Dbeta, \phi_\mathrm{spin}(s))$ over one spin period. Averaging Eq.~\eqref{eq:retarders} over the sinusoidal spin rate yields $\langle \cos 2\phi_\mathrm{spin}(s) \rangle = J_0(2A/p)\cos(2A/p)$ and similarly for $\langle \sin 2\phi_\mathrm{spin}(s) \rangle$, where $J_0$ is the Bessel
+function of order zero, so the average is a fixed-axis linear retarder
+%
+\begin{equation}
+  \langle K \rangle = \Lret \!\left(\Dbeta \, J_0(2A/p), \, A/p \right).
+  \label{eq:sinavg}
+\end{equation}
+%
+$A$ and $p$ do not depend on $\omega$, so the DGD grows at the reduced rate $\rho\approx|J_0(2A/p)|$. Spin suppresses PMD most when the swing $2A/p$ sits at a zero of $J_0$: 2.405, 5.520, and so on.
+
+The same DGD suppression rate found by analysis of Eq.~\eqref{eq:sinavg} also follows from the first order of a more direct calculation of the DGD of a spun fiber, $\tau(L) \approx \partial_\omega \Dbeta \bigl|\int_0^L e^{2i \phi_\mathrm{spin}(s)} \,ds \bigr|$, which Refs.~\cite{bibkey:pizzinat2003a,bibkey:sadik2019a} derive from coupled-mode theory for any spin profile that is fast compared with the birefringence: over each period of sinusoidal spin, the integrand averages to $J_0(2A/p)$ times a constant phase. For birefringence whose axis does not wander along the fiber, the spin-induced reduction factor of Ref.~\cite{bibkey:galtarossa2008a} for sinusoidal spin is likewise $|J_0(2A/p)|$. That work also shows that sinusoidal spin induces no deterministic circular birefringence, unlike the constant spin of Eq.~\eqref{eq:residualcirc}. The DGD reduction factor that Ref.~\cite{bibkey:sadik2019a} computes, for a 1-m spin period and $L_B=10$~m, has its minima at zeros of these period averages. Their sinusoidal optimum, 2.76~turns/m, puts $2A/p=5.52$ at the second zero of $J_0$. For their amplitude-modulated profile $\xi(s) = A\cos(ps)\cos(qs)$ with $q \ll p$, averaging over the slow modulation as well gives $\rho \approx J_0(A/p)^2$, whose first zero, $A/2\pi = 2.405$~turns/m, is within 1\% of their optimum of 2.38~turns/m. In short, \bifjl{}'s calculations agree well with the analysis of sinusoidal spin profiles of previous work. 

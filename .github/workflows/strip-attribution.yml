@@ -1,0 +1,70 @@
+name: Strip attribution
+
+# Removes attribution lines from issue and pull-request bodies and from comments, the text
+# a git hook cannot reach, by the rules of tools/ai-mention-rules.txt. It edits a text only
+# when a line is removed, and fails if the title or the body still names an AI: an issue
+# cannot be refused, so the failed run is the signal. An edit by the workflow token starts
+# no other run.
+
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  pull_request:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  strip:
+    # The token of a pull request from a fork cannot write. The ai-mentions check reports
+    # what such a pull request's text names.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # The detector and its rules as the default branch holds them.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Strip attribution lines, then check the title and body
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          event=$GITHUB_EVENT_PATH
+          case "$GITHUB_EVENT_NAME" in
+              issues)
+                  item=.issue
+                  endpoint=issues/$(jq -r .issue.number "$event") ;;
+              pull_request)
+                  item=.pull_request
+                  endpoint=pulls/$(jq -r .pull_request.number "$event") ;;
+              issue_comment)
+                  item=.comment
+                  endpoint=issues/comments/$(jq -r .comment.id "$event") ;;
+              *) echo "unexpected event $GITHUB_EVENT_NAME" >&2; exit 2 ;;
+          esac
+          text=$RUNNER_TEMP/text
+          mkdir -p "$text"
+          jq -j "$item.body // \"\"" "$event" >"$text/body"
+          cp "$text/body" "$text/received"
+          status=0
+          tools/check-ai-mentions.py --text "$text/body" --strip || status=$?
+          if ! cmp -s "$text/body" "$text/received"; then
+              jq -n --rawfile body "$text/body" '{body: $body}' >"$text/payload.json"
+              gh api --method PATCH "repos/$GITHUB_REPOSITORY/$endpoint" \
+                  --input "$text/payload.json" >/dev/null
+          fi
+          if [ "$item" != .comment ]; then
+              jq -j "$item.title" "$event" >"$text/title"
+              title=0
+              tools/check-ai-mentions.py --text "$text/title" || title=$?
+              [ "$title" -le "$status" ] || status=$title
+          fi
+          exit "$status"

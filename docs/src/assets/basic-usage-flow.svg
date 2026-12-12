@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 500" width="830" height="500"
+     role="img" aria-labelledby="title desc">
+  <title id="title">The objects of a Bifrost calculation and the calls that make them</title>
+  <desc id="desc">A column of five objects, each made from the one above it: a PathModel,
+    a FiberModel, a Fiber, a PropagationProblem, and a PropagationSolution. A cross section
+    enters at the FiberModel. A ParticleGroup supplies sampled values to the path and a
+    draw to the solve that makes the Fiber.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7"
+            markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3b4252"/>
+    </marker>
+    <style>
+      .object { fill: #e8eef7; stroke: #3b6ea5; stroke-width: 1.5; }
+      .input { fill: #f4efe6; stroke: #a5773b; stroke-width: 1.5; }
+      .name { font: 600 15px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+              fill: #1f2937; text-anchor: middle; }
+      .call { font: 13px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+              fill: #1f2937; }
+      .note { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #4b5563; }
+      .flow { stroke: #3b4252; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+      .side { stroke: #a5773b; stroke-width: 1.5; fill: none; marker-end: url(#arrow);
+              stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="830" height="500" rx="10" fill="#ffffff"/>
+
+  <!-- The main column: one object from the next. -->
+  <rect class="object" x="270" y="24" width="220" height="44" rx="8"/>
+  <text class="name" x="380" y="52">PathModel</text>
+  <rect class="object" x="270" y="128" width="220" height="44" rx="8"/>
+  <text class="name" x="380" y="156">FiberModel</text>
+  <rect class="object" x="270" y="232" width="220" height="44" rx="8"/>
+  <text class="name" x="380" y="260">Fiber</text>
+  <rect class="object" x="270" y="336" width="220" height="44" rx="8"/>
+  <text class="name" x="380" y="364">PropagationProblem</text>
+  <rect class="object" x="270" y="440" width="220" height="44" rx="8"/>
+  <text class="name" x="380" y="468">PropagationSolution</text>
+
+  <path class="flow" d="M 380 68 L 380 126"/>
+  <text class="call" x="394" y="102">FiberModel(path; cross_section, T_ref_K)</text>
+  <path class="flow" d="M 380 172 L 380 230"/>
+  <text class="call" x="394" y="206">solve(model; uncertainty = draw)</text>
+  <path class="flow" d="M 380 276 L 380 334"/>
+  <text class="call" x="394" y="310">PropagationProblem(fiber, wavelength_m; quantities)</text>
+  <path class="flow" d="M 380 380 L 380 438"/>
+  <text class="call" x="394" y="414">solve(problem)</text>
+
+  <!-- The segments appended to the path. -->
+  <path class="flow" d="M 578 46 L 492 46"/>
+  <text class="call" x="586" y="42">straight!, bend!,</text>
+  <text class="call" x="586" y="60">labframe!</text>
+
+  <!-- The cross section enters at the model. -->
+  <rect class="input" x="560" y="128" width="150" height="44" rx="8"/>
+  <text class="name" x="635" y="156">SMF28()</text>
+  <path class="side" d="M 560 150 L 492 150"/>
+
+  <!-- Uncertain inputs. -->
+  <rect class="input" x="24" y="24" width="170" height="44" rx="8"/>
+  <text class="name" x="109" y="52">ParticleGroup</text>
+  <path class="side" d="M 109 68 L 109 126"/>
+  <text class="call" x="24" y="102">solve(group; nsamples)</text>
+  <rect class="input" x="24" y="128" width="170" height="60" rx="8"/>
+  <text class="name" x="109" y="153">draw,</text>
+  <text class="name" x="109" y="174">sampled values</text>
+  <path class="side" d="M 194 140 C 232 140, 232 46, 268 46"/>
+  <path class="side" d="M 194 176 C 236 176, 236 200, 376 200"/>
+  <text class="note" x="24" y="212">The sampled values are given</text>
+  <text class="note" x="24" y="230">to the path. The draw is given</text>
+  <text class="note" x="24" y="248">to the solve that makes the fiber.</text>
+
+  <text class="note" x="560" y="468">solution.J, solution.dgd</text>
+  <path class="flow" d="M 492 462 L 552 462"/>
+</svg>

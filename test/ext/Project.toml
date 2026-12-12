@@ -1,0 +1,13 @@
+# Extension tests: Bifrost with the trigger packages of its extensions.
+[deps]
+Bifrost = "94b252b5-e259-4c09-a257-2d20bce7d594"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Markdown = "d6f4376e-aef5-505a-96c1-9c027394607a"
+MonteCarloMeasurements = "0987c9cc-fe09-11e8-30f0-b96dd679fdca"
+PlotlyBase = "a03496cd-edff-5a9b-9e67-9cda94a718b5"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+RecipesBase = "3cdcf5f2-1ef4-517c-9805-6587b60abb01"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[sources]
+Bifrost = {path = "../.."}

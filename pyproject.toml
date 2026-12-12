@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bifrost"
+version = "0.1.0"
+description = "Python access to Bifrost, a Julia toolkit for polarization in optical fibers, through juliacall. Runs from a checkout of this repository."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "juliacall>=0.9.34",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pypolar>=1.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.0.0",
+    "pytest>=8.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["bifrost_py"]
+
+[tool.setuptools.package-data]
+bifrost_py = ["*.pyi", "py.typed"]

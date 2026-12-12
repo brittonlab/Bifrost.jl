@@ -1,0 +1,20 @@
+name: Manifest guard
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  no-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Fail if Manifest.toml is tracked
+        run: |
+          if git ls-files | grep -qx 'Manifest.toml'; then
+            echo "::error::Manifest.toml must not be committed during development." \
+                 "It is only snapshotted on tagged releases."
+            exit 1
+          fi

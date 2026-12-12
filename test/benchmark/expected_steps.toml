@@ -1,0 +1,107 @@
+# Accepted/rejected adaptive steps per harness case family. The step gate allows a
+# case's total to move by STEP_TOLERANCE (harness.jl). Rewrite deliberately with
+# `run_benchmarks.jl record-steps <tier>` and state the reason in the commit.
+
+["A.bend"]
+accepted = 34
+rejected = 0
+
+["A.helix"]
+accepted = 369
+rejected = 23
+
+["A.manyseg"]
+accepted = 283
+rejected = 43
+
+["A.straight"]
+accepted = 28
+rejected = 0
+
+["L.transit1050m"]
+accepted = 116
+rejected = 10
+
+["L.transit105m"]
+accepted = 25
+rejected = 1
+
+["N.long.shift.n1"]
+accepted = 2619
+rejected = 26
+
+["N.long.shift.n10"]
+accepted = 3227
+rejected = 20
+
+["N.long.shift.n100"]
+accepted = 9521
+rejected = 17
+
+["N.route1km.radius.n1"]
+accepted = 244
+rejected = 16
+
+["N.route1km.radius.n10"]
+accepted = 469
+rejected = 22
+
+["N.route1km.radius.n100"]
+accepted = 820
+rejected = 19
+
+["N.route1km.thermal.n1"]
+accepted = 248
+rejected = 15
+
+["N.route1km.thermal.n10"]
+accepted = 368
+rejected = 15
+
+["N.route1km.thermal.n100"]
+accepted = 1448
+rejected = 15
+
+["N.sample.radius.n100"]
+accepted = 451
+rejected = 2
+
+["N.sample.thermal.n100"]
+accepted = 1262
+rejected = 3
+
+["N.sample.thermal.n100.sens"]
+accepted = 1361
+rejected = 10
+
+["P.route1km.l20"]
+accepted = 4768
+rejected = 295
+
+["P.sample.n100.l20"]
+accepted = 25239
+rejected = 60
+
+["R.route10km.J"]
+accepted = 891
+rejected = 96
+
+["R.route1km.J"]
+accepted = 235
+rejected = 14
+
+["R.route1km.sens"]
+accepted = 934
+rejected = 38
+
+["W.route1km.l1"]
+accepted = 235
+rejected = 14
+
+["W.route1km.l20"]
+accepted = 4768
+rejected = 295
+
+["W.route1km.l5"]
+accepted = 1191
+rejected = 74

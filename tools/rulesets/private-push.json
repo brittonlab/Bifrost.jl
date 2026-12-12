@@ -1,0 +1,13 @@
+{
+  "name": "private-push",
+  "target": "push",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "rules": [
+    {
+      "type": "file_extension_restriction",
+      "parameters": {"restricted_file_extensions": ["*.pdf"]}
+    },
+    {"type": "max_file_size", "parameters": {"max_file_size": 1}}
+  ]
+}

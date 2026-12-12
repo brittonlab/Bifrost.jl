@@ -1,0 +1,62 @@
+name: AI mentions
+
+# A pull request names no AI in what it would publish: the tree it would merge, the
+# lines, paths, messages and identities its commits introduce, its title and body, and
+# its branch name, by the rules of tools/ai-mention-rules.txt. It reruns when the pull
+# request is edited, which the other guards need not, and works with the read-only token
+# of a fork's pull request.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  ai-mentions:
+    name: ai-mentions
+    runs-on: ubuntu-latest
+    steps:
+      # HEAD is the pull request's merge commit, HEAD^1 the base and HEAD^2 its head.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test the detector
+        id: detector
+        run: tools/test-ai-mentions.sh
+      # Each check runs whether or not an earlier one failed, so that one run reports every
+      # violation, and the job fails if any did.
+      - name: Check the tree the pull request would merge
+        if: ${{ !cancelled() && steps.detector.outcome == 'success' }}
+        run: tools/check-ai-mentions.py --tree HEAD
+      - name: Check what the pull request's commits introduce
+        if: ${{ !cancelled() && steps.detector.outcome == 'success' }}
+        run: tools/check-ai-mentions.py --introduced HEAD^2 --not HEAD^1
+      - name: Check the pull request's title, body and branch name
+        if: ${{ !cancelled() && steps.detector.outcome == 'success' }}
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          text=$RUNNER_TEMP/text
+          mkdir -p "$text"
+          printf '%s' "$TITLE" >"$text/title"
+          printf '%s' "$BODY" >"$text/body"
+          # The strip workflow removes attribution lines from the body of a pull request
+          # from this repository, so only what it leaves counts. Nothing strips a fork's.
+          strip=--strip
+          [ "$FORK" = false ] || strip=
+          status=0
+          check() {
+              local code=0
+              tools/check-ai-mentions.py "$@" || code=$?
+              [ "$code" -le "$status" ] || status=$code
+          }
+          check --text "$text/title"
+          check --text "$text/body" $strip
+          check --branch "$BRANCH"
+          exit "$status"

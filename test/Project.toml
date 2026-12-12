@@ -1,0 +1,29 @@
+# Test environment. Every package a file under `test/` loads directly must be
+# listed here — Julia resolves `using X` against this project alone, so a
+# package being an indirect dependency of Bifrost is not enough. A missing
+# entry does not fail loudly at one call site: the whole test file errors at
+# its first `using`, and `runtests.jl` reports it as a single errored file.
+[deps]
+Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+Bifrost = "94b252b5-e259-4c09-a257-2d20bce7d594"
+CommonSolve = "38540f10-b2f7-11e9-35d8-d573e4eb0ff2"
+Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+Markdown = "d6f4376e-aef5-505a-96c1-9c027394607a"
+MonteCarloMeasurements = "0987c9cc-fe09-11e8-30f0-b96dd679fdca"
+Pkg = "44cfe95a-1eb2-52ea-b672-e2afdf69b78f"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+PythonCall = "6099a3de-0909-46bc-b1f4-468b9a2dfc0d"
+QuadGK = "1fd47b50-473d-5c70-9696-f719f8f3bcdc"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+TruncatedDistributions = "77af390e-3af4-4cd8-bbfa-7ab7569c172d"
+UUIDs = "cf7118a7-6976-5b1a-9a39-7adc72f591a4"
+Unicode = "4ec0a83e-493e-50e2-b9ac-8f72acf5a8f5"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+
+[sources]
+Bifrost = {path = ".."}

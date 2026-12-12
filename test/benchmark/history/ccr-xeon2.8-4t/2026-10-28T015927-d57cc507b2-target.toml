@@ -1,0 +1,63 @@
+[[case]]
+J_digest = "0a1a5b4e"
+accepted = 26479
+allocs = 163288863
+bytes = 9670781408
+gc_s = 2.064995241
+group = "T"
+length_m = 10237.77056774318
+mode = "jones"
+n_lambda = 20
+n_particles = 100
+name = "T.route10km.thermal.n100.l20"
+ns_per_lane_step = 3164.8133061962913
+procs = 0
+rejected = 53
+rtol = 1.0e-9
+steps_per_m = 0.1293201475105778
+threads = 4
+tier = "target"
+wall_s = 8.396882664
+
+    [[case.audit]]
+    budget_deg = 0.25000069547391185
+    lambda_m = 1.5e-6
+    lane = 100
+    sop_error_deg = 7.653869827482766e-8
+[[case]]
+J_digest = "3787dead"
+accepted = 41510
+allocs = 253255167
+bytes = 14897551968
+gc_s = 2.350395076
+group = "T"
+length_m = 10237.77056774318
+mode = "jones"
+n_lambda = 20
+n_particles = 100
+name = "T.route10km.radius.n100.l20"
+ns_per_lane_step = 3070.7156641513952
+procs = 0
+rejected = 235
+rtol = 1.0e-9
+steps_per_m = 0.20272968477525907
+threads = 4
+tier = "target"
+wall_s = 12.81870254
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 100
+    sop_error_deg = 8.575329603331035e-8
+
+[host]
+arch = "x86_64"
+commit = "d57cc507b2"
+cpu = "Intel(R) Xeon(R) Processor @ 2.80GHz"
+cpu_threads = 4
+date = "2026-10-28T01:59:27.396"
+dirty = false
+host = "ccr-xeon2.8-4t"
+julia = "1.12.7"
+threads = 4

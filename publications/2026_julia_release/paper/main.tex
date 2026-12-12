@@ -1,0 +1,117 @@
+% Bifrost.jl release paper — draft for Physical Review Applied.
+% Build: paper/tools/render.sh, with LuaLaTeX (see README.md).
+%
+% Framing (decided 2026-10-21):
+%   spine      = physical spin replaces the random-rotator stand-in, and fixing it
+%                forces the continuous-generator / 3D-path / transported-frame design;
+%   body       = authoring real fiber setups as geometry, shown through demonstrations;
+%   validation = closed-form limits, literature, cross-code, numerics.
+% Nonlinear scattering and quantum-network applications are left to companion papers.
+
+\documentclass[aps,prapplied,twocolumn,superscriptaddress,longbibliography,floatfix]{revtex4-2}
+
+\usepackage{fontspec}
+\setmonofont{texgyrecursor}[Extension = .otf, UprightFont = *-regular, BoldFont = *-bold,
+  ItalicFont = *-italic, BoldItalicFont = *-bolditalic, Scale = MatchLowercase]
+
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage[newfloat]{minted}
+% Listings are Julia files in paper/listings, which figures/listings.jl runs.
+\setminted[julia]{linenos, numbersep = 4pt, fontsize = \footnotesize, breaklines,
+  frame = single, framerule = 0.3pt, formatcom = \codeflushleft}
+% Inside a float REVTeX centers every parbox, and minted sets each code line in one.
+\makeatletter\newcommand{\codeflushleft}{\appdef\@parboxrestore{\raggedright}}\makeatother
+\usepackage{booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{enumitem}
+\usepackage{float}
+
+% ---------------------------------------------------------------- draft helpers
+\newcommand{\todo}[1]{{\color{red}[TODO: #1]}}
+\newcommand{\note}[1]{{\color{blue}[Note: #1]}}
+\newcommand{\figplaceholder}[2][0.95\columnwidth]{%
+  \fbox{\parbox{#1}{\centering\small\vspace{0.8em}#2\vspace{0.8em}}}}
+
+\newcommand{\patrickdraft}[1]{{\color{orange}{#1}}}
+
+
+% ---------------------------------------------------------------- links
+% The marks that link the annotated edition into the Bifrost manual are those of
+% publications/tools/link-marks.tex, which publications/demo/README.md explains.
+%
+% This file is the one source of both editions. As it stands it builds the annotated
+% edition. The journal edition is the same file with \journaledition defined:
+% tools/render.sh --journal builds it. To build it some other way, uncomment the next line,
+% and comment it again afterwards.
+%\def\journaledition{}
+\input{link-marks}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\That}{\hat{T}}
+\newcommand{\kvec}{\bm{k}}
+\newcommand{\eone}{\bm{e}_1}
+\newcommand{\etwo}{\bm{e}_2}
+\newcommand{\Lret}{\mathcal{L}}
+\newcommand{\Ccirc}{\mathcal{C}}
+\newcommand{\Dbeta}{\Delta\beta}
+\newcommand{\bif}{\textsc{Bifrost}}
+\newcommand{\bifjl}{Bifrost.jl}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title{Modeling polarization in spun, arbitrarily routed optical fiber with Bifrost.jl}
+
+\author{Patrick R. Banner}
+\affiliation{Department of Physics, Swarthmore College, Swarthmore, PA, USA}
+
+\author{Prakriti Shahi}
+\affiliation{Department of Physics, University of Maryland, College Park, MD, USA}
+\affiliation{Joint Quantum Institute, National Institute of Standards and Technology and
+  University of Maryland, College Park, MD, USA}
+
+\author{Joseph W. Britton}
+\email{britton@umd.edu}
+\affiliation{Department of Physics, University of Maryland, College Park, MD, USA}
+\affiliation{CCDC Army Research Laboratory, Adelphi, MD, USA}
+\affiliation{Quantum Technology Center, University of Maryland, College Park, MD, USA}
+
+\date{\today}
+
+\input{sections/abstract}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/model}
+\input{sections/numerics}
+\input{sections/software}
+\input{sections/demonstrations}
+\input{sections/conclusion}
+
+\begin{acknowledgments}
+This work was supported by
+MAQP in partnership with the CCDC Army Research Laboratory (ARL) W911NF2120185. 
+\end{acknowledgments}
+
+\section*{Code availability}
+\bifjl{} is licensed under the MIT License. The source is available at
+\url{https://github.com/brittonlab/Bifrost.jl}, with documentation at
+\url{https://brittonlab.github.io/Bifrost.jl-docs}. \todo{Tag a release, archive it (e.g.\
+Zenodo DOI), and state the version used for every figure. Each figure should have a
+script in the repository that regenerates it.}
+
+\appendix
+\input{sections/appendices}
+
+\bibliography{references}
+
+\end{document}
+
+
+- A plain build of main.tex shows the annotated edition, with the link buttons.
+- The journal edition comes from paper/tools/render.sh --journal, or from uncommenting %\def\journaledition{} in main.tex.

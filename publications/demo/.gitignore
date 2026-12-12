@@ -1,0 +1,5 @@
+# Written by paper/tools/render.sh and the figure notebook.
+paper/build/
+paper/figures/
+paper/link-anchors.tex
+*.log

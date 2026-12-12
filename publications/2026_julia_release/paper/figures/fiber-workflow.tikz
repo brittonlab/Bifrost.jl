@@ -1,0 +1,89 @@
+\usetikzlibrary{arrows.meta,calc,positioning}
+\begin{tikzpicture}[
+  node distance=24pt,
+  stage/.style={
+    draw=stageborder, fill=stagefill, rounded corners=3.5pt, line width=.9pt,
+    minimum width=226pt, minimum height=41pt, inner sep=0pt, align=center,
+    font=\fontsize{8.5}{10}\selectfont
+  },
+  aux/.style={stage, minimum width=150pt, inner xsep=5pt},
+  input/.style={
+    draw=inputborder, fill=inputfill, rounded corners=3.5pt, line width=.9pt,
+    minimum height=20.5pt, inner sep=0pt, align=center,
+    font=\fontsize{8.5}{11}\selectfont\ttfamily\bfseries
+  },
+  flow/.style={draw=ink, line width=.8pt, -{Stealth[length=6.5pt,width=6pt]}},
+  sampled/.style={flow, draw=inputborder, dash pattern=on 2.7pt off 2.4pt},
+  code/.style={font=\fontsize{7.5}{10.5}\selectfont\ttfamily, align=left, inner sep=0pt},
+  call/.style={code, right=7pt},
+  note/.style={font=\fontsize{8.3}{10.3}\selectfont\itshape, text=ink!70, align=left, inner sep=0pt}
+]
+\definecolor{ink}{HTML}{202D38}
+\definecolor{stageborder}{HTML}{587A9B}
+\definecolor{stagefill}{HTML}{E8EEF7}
+\definecolor{inputborder}{HTML}{AE793A}
+\definecolor{inputfill}{HTML}{F6F0E6}
+\tikzset{every node/.style={text=ink}}
+% Five stages in the central column. Each stage sits below its predecessor.
+\node[stage] (path) {\texttt{\doclink{PathModel}{PathModel}}\\[2pt]
+  Specify the route as a sequence of segments,\\
+  each with its own twist, temperature, and tension.};
+\node[stage, below=of path] (model) {\texttt{\doclink[struct]{FiberModel}{FiberModel}}\\[2pt]
+  Combine the path with a cross section, a spin\\
+  profile, and a reference temperature.};
+\node[stage, below=of model] (fiber) {\texttt{\doclink[struct]{Fiber}{Fiber}}\\[2pt]
+  Apply strain, resolve connectors, and compute the\\
+  Bishop frame and the spin and twist phases.};
+\node[stage, below=of fiber] (problem) {
+  \texttt{\doclink{PropagationProblem}{PropagationProblem}(fiber, wavelength\_m; observables)}\\[2pt]
+  Specify the wavelength and the quantities\\to solve for.};
+\node[stage, below=of problem] (solution) {\texttt{\doclink{PropagationSolution}{PropagationSolution}}\\[2pt]
+  Read off fiber observables in the lab frame\\
+  with solver convergence estimates.};
+
+% Label the transitions. Name the midpoint of the solve arrow so the draw
+% can feed that operation directly.
+\draw[flow] (path) -- node[call]
+  {\doclink[path::PathModel]{FiberModel}{FiberModel}(path; cross\_section, T\_ref\_K, spin)} (model);
+\draw[flow] (model) -- coordinate[midway] (realize) node[call]
+  {\doclink[model::FiberModel]{solve}{solve}(fiber; uncertainty = draw1)} (fiber);
+\draw[flow] (fiber) -- node[call]
+  {solve()} (problem);
+\draw[flow] (problem) -- coordinate[midway] (propagate) node[call]
+  {\doclink[problem::PropagationProblem]{solve}{solve}(problem; error\_budgets)} (solution);
+
+% The uncertainty chain sits left of the first two stages. The solution of
+% the group shares its row with FiberModel.
+\node[aux, left=44pt of path] (group) {\texttt{\doclink{ParticleGroup}{ParticleGroup}}\\[2pt]
+  Register distributions for the\\uncertain inputs, jointly if correlated.};
+\node[aux, minimum height=52pt] (samples) at (group |- model)
+  {\texttt{\doclink{ParticleGroupSolution}{ParticleGroupSolution}, Particles}\\[2pt]
+  A record of the draw, and an array\\of samples for each registered input.};
+\draw[flow] (group) --
+  node[code, left=7pt] {draw1, p1, p2 =}
+  node[call] {\doclink[group::ParticleGroup]{solve}{solve}(group; nsamples)} (samples);
+\draw[sampled] ([yshift=12pt]samples.east) to[out=0,in=180] (path.west);
+\draw[sampled] (samples.east) -- (model.west);
+\draw[sampled, shorten >=2pt] ([yshift=-14pt]samples.east) to[out=0,in=180]
+  ($(samples.east |- realize)+(30pt,0)$) -- (realize);
+
+\node[aux] (budgets) at (group |- propagate) {\texttt{OutputBudgets}\\[2pt]
+  Convergence targets for $J$ (rad) and\\
+  $\partial J/\partial\omega$ (s) referenced to the fiber end.};
+\draw[sampled, shorten >=2pt] (budgets.east) -- (propagate);
+
+% Segment constructors and a cross section enter on the right.
+% The solution fields are outputs, so the last arrow points outward.
+\node[code, right=34pt of path] (segments)
+  {\doclink{straight!}{straight!}, \doclink{bend!}{bend!}, \doclink{helix!}{helix!},\\\doclink{catenary!}{catenary!}, \doclink{jumpto!}{jumpto!},\\\doclink{rotator!}{rotator!}, \doclink{labframe!}{labframe!}};
+\draw[flow, shorten <=3pt] (segments.west) -- (path.east);
+\node[aux, right=30pt of model] (section)
+  {\texttt{\doclink{StepIndexCrossSection}{StepIndexCrossSection}}\\[2pt]
+  Specify the core and cladding glasses,\\diameters, and core ellipticity.};
+\draw[sampled] (section.west) -- (model.east);
+\node[input, minimum width=58pt] (smf) at (section |- fiber) {\doclink{SMF28}{SMF28}()};
+\draw[flow] (smf) -- (section);
+\node[code, right=34pt of solution] (fields)
+  {solution.J, solution.J\_dw,\\solution.dgd};
+\draw[flow, shorten >=3pt] (solution.east) -- (fields.west);
+\end{tikzpicture}

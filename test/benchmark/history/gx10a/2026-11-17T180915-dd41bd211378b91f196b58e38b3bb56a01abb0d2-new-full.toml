@@ -1,0 +1,1964 @@
+[[case]]
+J_digest = "fbc9b024"
+J_dw_digest = "03c8eb67"
+accepted = 28
+allocs = 29196
+bytes = 1239568
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "A"
+length_m = 11.000000000000002
+mode = "sensitivity"
+n_lambda = 1
+n_particles = 0
+name = "A.straight"
+ns_per_lane_step = 47453.607142857145
+procs = 0
+realization_bytes = 577552
+realization_wall_samples_s = [0.000432303, 0.000409807, 0.000208015]
+rejected = 0
+requested_quantities = ["J", "J_dw", "dgd"]
+retained_bytes = 651088
+retained_wall_samples_s = [0.001140542, 0.000883806, 0.000696671]
+rtol = 1.0e-9
+steps_per_m = 2.545454545454545
+threads = 20
+tier = "quick"
+timing_scope = "realization+propagation"
+wall_s = 0.001328701
+wall_samples_s = [0.00183158, 0.001328701, 0.001502125, 0.001348925, 0.001351629]
+workload_digest = "fb0c9685"
+
+    [[case.audit]]
+    J_dw_budget_s = 1.0e-16
+    J_dw_error_s = 0.0
+    budget_deg = 0.25
+    dgd_budget_s = 1.0e-16
+    dgd_error_s = 0.0
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 11.000000000000002
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 0.0
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "1a0d5f70"
+J_dw_digest = "66355430"
+accepted = 169
+allocs = 773683
+bytes = 31688728
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "A"
+length_m = 12.145975422804515
+mode = "sensitivity"
+n_lambda = 1
+n_particles = 0
+name = "A.bend"
+ns_per_lane_step = 104672.50251256282
+procs = 0
+realization_bytes = 25599800
+realization_wall_samples_s = [0.015717999, 0.015204287, 0.015170576]
+rejected = 30
+requested_quantities = ["J", "J_dw", "dgd"]
+retained_bytes = 6027552
+retained_wall_samples_s = [0.005025093, 0.004946917, 0.004927414]
+rtol = 1.0e-9
+steps_per_m = 13.91407393124609
+threads = 20
+tier = "quick"
+timing_scope = "realization+propagation"
+wall_s = 0.020829828
+wall_samples_s = [0.020829828, 0.024768315, 0.02254904, 0.025867961, 0.027176471]
+workload_digest = "c3c8376e"
+
+    [[case.audit]]
+    J_dw_budget_s = 1.0e-16
+    J_dw_error_s = 3.5489011886994975e-26
+    budget_deg = 0.25
+    dgd_budget_s = 1.0e-16
+    dgd_error_s = 5.0177124902199474e-26
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 12.145975422804515
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 3.3654057365648685e-9
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "4d2f0434"
+J_dw_digest = "a7773e86"
+accepted = 329
+allocs = 344843
+bytes = 17381976
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "A"
+length_m = 13.01101714629344
+mode = "sensitivity"
+n_lambda = 1
+n_particles = 0
+name = "A.helix"
+ns_per_lane_step = 79049.65056818182
+procs = 0
+realization_bytes = 14828360
+realization_wall_samples_s = [0.023173327, 0.023417214, 0.023072047]
+rejected = 23
+requested_quantities = ["J", "J_dw", "dgd"]
+retained_bytes = 2521072
+retained_wall_samples_s = [0.006128659, 0.006073923, 0.006058932]
+rtol = 1.0e-9
+steps_per_m = 25.28626288788844
+threads = 20
+tier = "quick"
+timing_scope = "realization+propagation"
+wall_s = 0.027825477
+wall_samples_s = [0.031539997, 0.031124446, 0.030664063, 0.032776794, 0.027825477]
+workload_digest = "8fd45eff"
+
+    [[case.audit]]
+    J_dw_budget_s = 1.0e-16
+    J_dw_error_s = 3.8347199615715334e-25
+    budget_deg = 0.25
+    dgd_budget_s = 1.0e-16
+    dgd_error_s = 6.65798604006534e-26
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 13.01101714629344
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.3301167495618438e-9
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "967c1421"
+J_dw_digest = "4adedd14"
+accepted = 845
+allocs = 921688
+bytes = 45416656
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "A"
+length_m = 11.505810688337984
+mode = "sensitivity"
+n_lambda = 1
+n_particles = 0
+name = "A.manyseg"
+ns_per_lane_step = 80464.94967177243
+procs = 0
+realization_bytes = 29908672
+realization_wall_samples_s = [0.053999549, 0.052888064, 0.053197279]
+rejected = 69
+requested_quantities = ["J", "J_dw", "dgd"]
+retained_bytes = 15498592
+retained_wall_samples_s = [0.02357507, 0.021248339, 0.016874668]
+rtol = 1.0e-9
+steps_per_m = 73.44115272611532
+threads = 20
+tier = "quick"
+timing_scope = "realization+propagation"
+wall_s = 0.073544964
+wall_samples_s = [0.07812673, 0.078360761, 0.074176579, 0.075252736, 0.073544964]
+workload_digest = "f9ce857c"
+
+    [[case.audit]]
+    J_dw_budget_s = 1.0e-16
+    J_dw_error_s = 5.6039431078676275e-25
+    budget_deg = 0.25
+    dgd_budget_s = 1.0e-16
+    dgd_error_s = 5.9069904582949364e-27
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 11.505810688337984
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.3215112199233284e-9
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "3129e367"
+accepted = 43
+allocs = 362175
+bytes = 16200272
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "L"
+length_m = 115.00166572470148
+mode = "jones"
+n_lambda = 1
+n_particles = 0
+name = "L.transit105m"
+ns_per_lane_step = 458137.4418604651
+procs = 0
+realization_bytes = 15709232
+realization_wall_samples_s = [0.017884906, 0.017908522, 0.017496826]
+rejected = 0
+requested_quantities = ["J"]
+retained_bytes = 439056
+retained_wall_samples_s = [0.000641166, 0.001408845, 0.000939422]
+rtol = 1.0e-9
+steps_per_m = 0.3739076275898144
+threads = 20
+tier = "quick"
+timing_scope = "realization+propagation"
+wall_s = 0.01969991
+wall_samples_s = [0.019830629, 0.01969991, 0.022777279, 0.022087665, 0.022471952]
+workload_digest = "7b26d976"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 115.00166572470148
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.0485974898542173e-7
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "e7f8848b"
+accepted = 299
+allocs = 397650
+bytes = 18215784
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "L"
+length_m = 1060.0272391284984
+mode = "jones"
+n_lambda = 1
+n_particles = 0
+name = "L.transit1050m"
+ns_per_lane_step = 85123.28666666667
+procs = 0
+realization_bytes = 16744464
+realization_wall_samples_s = [0.021438787, 0.021336898, 0.021125827]
+rejected = 1
+requested_quantities = ["J"]
+retained_bytes = 1415528
+retained_wall_samples_s = [0.00249473, 0.002459019, 0.002429563]
+rtol = 1.0e-9
+steps_per_m = 0.28206822330888676
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.025536986
+wall_samples_s = [0.028672275, 0.026896391, 0.027248518, 0.025536986, 0.025874585]
+workload_digest = "8d9a0dcf"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 1060.0272391284984
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 7.314007162221238e-7
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "7ca279d0"
+accepted = 413
+allocs = 605121
+bytes = 28029464
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "R"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 1
+n_particles = 0
+name = "R.route1km.J"
+ns_per_lane_step = 100946.05035971223
+procs = 0
+realization_bytes = 25762832
+realization_wall_samples_s = [0.034064696, 0.033745384, 0.033632281]
+rejected = 4
+requested_quantities = ["J"]
+retained_bytes = 2204328
+retained_wall_samples_s = [0.004327639, 0.004281734, 0.004248087]
+rtol = 1.0e-9
+steps_per_m = 0.4515603560248371
+threads = 20
+tier = "quick"
+timing_scope = "realization+propagation"
+wall_s = 0.042094503
+wall_samples_s = [0.042094503, 0.044582866, 0.042905636, 0.043121812, 0.043210996]
+workload_digest = "ff3d70f2"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 2.969392571404245e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "40103126"
+J_dw_digest = "76aad799"
+accepted = 978
+allocs = 791967
+bytes = 36237272
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "R"
+length_m = 914.6064185875605
+mode = "sensitivity"
+n_lambda = 1
+n_particles = 0
+name = "R.route1km.sens"
+ns_per_lane_step = 45257.64493480441
+procs = 0
+realization_bytes = 25765040
+realization_wall_samples_s = [0.0342178, 0.03381276, 0.033630728]
+rejected = 19
+requested_quantities = ["J", "J_dw", "dgd"]
+retained_bytes = 10408536
+retained_wall_samples_s = [0.018218233, 0.018502985, 0.017310091]
+rtol = 1.0e-9
+steps_per_m = 1.069312416930486
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.045121872
+wall_samples_s = [0.057482869, 0.05814402, 0.058188533, 0.055512283, 0.045121872]
+workload_digest = "ff3d70f2"
+
+    [[case.audit]]
+    J_dw_budget_s = 1.0e-16
+    J_dw_error_s = 4.231895976130553e-23
+    budget_deg = 0.25
+    dgd_budget_s = 1.0e-16
+    dgd_error_s = 8.56261180963095e-26
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.4259329623187651e-9
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "59b14429"
+accepted = 1577
+allocs = 861066
+bytes = 40763128
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "R"
+length_m = 10278.400429847294
+mode = "jones"
+n_lambda = 1
+n_particles = 0
+name = "R.route10km.J"
+ns_per_lane_step = 46355.86360779384
+procs = 0
+realization_bytes = 32728288
+realization_wall_samples_s = [0.055018043, 0.054368956, 0.054414877]
+rejected = 14
+requested_quantities = ["J"]
+retained_bytes = 7960312
+retained_wall_samples_s = [0.016730685, 0.018151689, 0.015215584]
+rtol = 1.0e-9
+steps_per_m = 0.15342854277408507
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.073752179
+wall_samples_s = [0.076322461, 0.076356701, 0.073752179, 0.07556088, 0.076099871]
+workload_digest = "5d2790a0"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 10278.400429847294
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.5999226868901835e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "b489105d"
+J_dw_digest = "6fe78e8b"
+accepted = 4451
+allocs = 464745106
+bytes = 20357558856
+fixture_version = "physical-v1"
+gc_s = 3.969614621
+group = "N"
+length_m = 17.249893198314496
+mode = "sensitivity"
+n_lambda = 1
+n_particles = 100
+name = "N.sample.thermal.n100.sens"
+ns_per_lane_step = 26563.646300022356
+procs = 0
+realization_bytes = 4210278752
+realization_wall_samples_s = [2.618666667, 2.258367706, 2.333849337]
+rejected = 22
+requested_quantities = ["J", "J_dw", "dgd"]
+retained_bytes = 16147680520
+retained_wall_samples_s = [10.935038593, 10.620197067, 10.470943124]
+rtol = 1.0e-9
+steps_per_m = 258.0305830783295
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 11.88191899
+wall_samples_s = [11.88191899, 12.277794525, 12.915714602]
+workload_digest = "7535968f"
+
+    [[case.audit]]
+    J_dw_budget_s = 1.0e-16
+    J_dw_error_s = 7.6419330316860465e-25
+    budget_deg = 0.25
+    dgd_budget_s = 1.0e-16
+    dgd_error_s = 3.234960800130325e-26
+    lambda_m = 1.55e-6
+    lane = 47
+    length_m = 17.24989299437332
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 2.700799248559968e-9
+    [[case.audit]]
+    J_dw_budget_s = 1.0e-16
+    J_dw_error_s = 7.657615983978863e-25
+    budget_deg = 0.25
+    dgd_budget_s = 1.0e-16
+    dgd_error_s = 3.205930718818192e-26
+    lambda_m = 1.55e-6
+    lane = 51
+    length_m = 17.249904204424514
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 2.725804296188919e-9
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "303e09d6"
+accepted = 4329
+allocs = 283497874
+bytes = 12497495624
+fixture_version = "physical-v1"
+gc_s = 2.578443371
+group = "N"
+length_m = 17.249893198314496
+mode = "jones"
+n_lambda = 1
+n_particles = 100
+name = "N.sample.thermal.n100"
+ns_per_lane_step = 18324.136242787907
+procs = 0
+realization_bytes = 4210163056
+realization_wall_samples_s = [2.789575991, 2.236565073, 2.25274051]
+rejected = 4
+requested_quantities = ["J"]
+retained_bytes = 8287475912
+retained_wall_samples_s = [5.900888572, 5.867214259, 5.906521662]
+rtol = 1.0e-9
+steps_per_m = 250.95807552147573
+threads = 20
+tier = "quick"
+timing_scope = "realization+propagation"
+wall_s = 7.939848234
+wall_samples_s = [8.049945746, 7.939848234, 8.238054012]
+workload_digest = "7535968f"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 73
+    length_m = 17.249876755347305
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.4128264493156354e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "59957d35"
+accepted = 413
+allocs = 1199627
+bytes = 55650328
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "N"
+length_m = 914.6055887007633
+mode = "jones"
+n_lambda = 1
+n_particles = 1
+name = "N.route1km.thermal.n1"
+ns_per_lane_step = 228737.4292565947
+procs = 0
+realization_bytes = 52122216
+realization_wall_samples_s = [0.120448095, 0.10503368, 0.136381997]
+rejected = 4
+requested_quantities = ["J"]
+retained_bytes = 3445792
+retained_wall_samples_s = [0.005744196, 0.008725037, 0.008072895]
+rtol = 1.0e-9
+steps_per_m = 0.45156076575771237
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.095383508
+wall_samples_s = [0.095383508, 0.11502633, 0.108314825, 0.102276694, 0.11422574]
+workload_digest = "d0b9730b"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 914.6055887007633
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 5.4690489045403655e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "864916d3"
+accepted = 413
+allocs = 6622090
+bytes = 313296344
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "N"
+length_m = 914.6059492450614
+mode = "jones"
+n_lambda = 1
+n_particles = 10
+name = "N.route1km.thermal.n10"
+ns_per_lane_step = 44611.50767386091
+procs = 0
+realization_bytes = 289025360
+realization_wall_samples_s = [0.189835675, 0.272502026, 0.163991747]
+rejected = 4
+requested_quantities = ["J"]
+retained_bytes = 24185920
+retained_wall_samples_s = [0.027856117, 0.027477797, 0.026553992]
+rtol = 1.0e-9
+steps_per_m = 0.4515605877491837
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.186029987
+wall_samples_s = [0.252943172, 0.230070869, 0.189934811, 0.186029987, 0.246214451]
+workload_digest = "3463a334"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 7
+    length_m = 914.6043926668067
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 5.188027828378623e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "f3388679"
+accepted = 413
+allocs = 60845479
+bytes = 2890508280
+fixture_version = "physical-v1"
+gc_s = 0.414905771
+group = "N"
+length_m = 914.6062381020382
+mode = "jones"
+n_lambda = 1
+n_particles = 100
+name = "N.route1km.thermal.n100"
+ns_per_lane_step = 28923.489784172663
+procs = 0
+realization_bytes = 2659541920
+realization_wall_samples_s = [1.859034499, 1.155138304, 1.846648685]
+rejected = 4
+requested_quantities = ["J"]
+retained_bytes = 231026712
+retained_wall_samples_s = [0.194487409, 0.19017873, 0.185038694]
+rtol = 1.0e-9
+steps_per_m = 0.4515604451343394
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 1.206109524
+wall_samples_s = [1.607189084, 1.206109524, 1.660081163]
+workload_digest = "54f49987"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 47
+    length_m = 914.6062002651671
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 3.652123201470218e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "33d5f0b6"
+accepted = 4341
+allocs = 284028676
+bytes = 12529819968
+fixture_version = "physical-v1"
+gc_s = 2.538596582
+group = "N"
+length_m = 17.249950209168354
+mode = "jones"
+n_lambda = 1
+n_particles = 100
+name = "N.sample.radius.n100"
+ns_per_lane_step = 18603.28051069703
+procs = 0
+realization_bytes = 4215287000
+realization_wall_samples_s = [2.241088737, 2.228076652, 2.032858381]
+rejected = 6
+requested_quantities = ["J"]
+retained_bytes = 8314482200
+retained_wall_samples_s = [5.814993778, 5.824107822, 5.933219572]
+rtol = 1.0e-9
+steps_per_m = 251.652900290272
+threads = 20
+tier = "quick"
+timing_scope = "realization+propagation"
+wall_s = 8.086846038
+wall_samples_s = [8.217394419, 8.190098059, 8.086846038]
+workload_digest = "60f21e37"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 82
+    length_m = 17.541212954820153
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.853572286021164e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "b8477be5"
+accepted = 457
+allocs = 1782022
+bytes = 89732608
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "N"
+length_m = 915.7198122842916
+mode = "jones"
+n_lambda = 1
+n_particles = 1
+name = "N.route1km.radius.n1"
+ns_per_lane_step = 344035.08387096773
+procs = 0
+realization_bytes = 85122080
+realization_wall_samples_s = [0.153810887, 0.156692018, 0.170791267]
+rejected = 8
+requested_quantities = ["J"]
+retained_bytes = 4496256
+retained_wall_samples_s = [0.010270491, 0.010431145, 0.010495034]
+rtol = 1.0e-9
+steps_per_m = 0.4990609505979774
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.159976314
+wall_samples_s = [0.166321181, 0.185548211, 0.174130092, 0.178270995, 0.159976314]
+workload_digest = "bc441b5f"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 915.7198122842916
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 2.760440083159566e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "6e0d5e4c"
+accepted = 779
+allocs = 9393050
+bytes = 445851648
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "N"
+length_m = 914.9469707147651
+mode = "jones"
+n_lambda = 1
+n_particles = 10
+name = "N.route1km.radius.n10"
+ns_per_lane_step = 38357.68775252525
+procs = 0
+realization_bytes = 371307872
+realization_wall_samples_s = [0.306688177, 0.227403946, 0.335624836]
+rejected = 13
+requested_quantities = ["J"]
+retained_bytes = 74434192
+retained_wall_samples_s = [0.058065396, 0.05168989, 0.051689394]
+rtol = 1.0e-9
+steps_per_m = 0.8514154644300728
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.303792887
+wall_samples_s = [0.397772222, 0.309317212, 0.303792887, 0.308566701, 0.316121613]
+workload_digest = "90e30422"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 2
+    length_m = 2216.625876481391
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.2182455876745407e-5
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "6695219b"
+accepted = 1467
+allocs = 122988950
+bytes = 5619117784
+fixture_version = "physical-v1"
+gc_s = 1.07001877
+group = "N"
+length_m = 914.5577954821251
+mode = "jones"
+n_lambda = 1
+n_particles = 100
+name = "N.route1km.radius.n100"
+ns_per_lane_step = 21485.606631439896
+procs = 0
+realization_bytes = 3495712024
+realization_wall_samples_s = [1.967982916, 1.635366283, 1.618590574]
+rejected = 47
+requested_quantities = ["J"]
+retained_bytes = 2123231216
+retained_wall_samples_s = [2.053889053, 1.650783017, 1.620773178]
+rtol = 1.0e-9
+steps_per_m = 1.6040539015105604
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 3.252920844
+wall_samples_s = [3.506789039, 3.292805032, 3.252920844]
+workload_digest = "013727f3"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 21
+    length_m = 1369.697766453571
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.771550883714096e-5
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "7ca279d0"
+accepted = 413
+allocs = 605121
+bytes = 28034216
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "W"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 1
+n_particles = 0
+name = "W.route1km.l1"
+ns_per_lane_step = 94031.22302158273
+procs = 0
+realization_bytes = 25763152
+realization_wall_samples_s = [0.034713958, 0.034838597, 0.03479431]
+rejected = 4
+requested_quantities = ["J"]
+retained_bytes = 2204328
+retained_wall_samples_s = [0.004239335, 0.004238311, 0.004203015]
+rtol = 1.0e-9
+steps_per_m = 0.4515603560248371
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.03921102
+wall_samples_s = [0.03921102, 0.041283528, 0.039573019, 0.041240056, 0.039913851]
+workload_digest = "ff3d70f2"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.55e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 2.969392571404245e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "3a8543c1"
+accepted = 2070
+allocs = 843059
+bytes = 36936968
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "W"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 5
+n_particles = 0
+name = "W.route1km.l5"
+ns_per_lane_step = 19964.48518164436
+procs = 0
+realization_bytes = 25764976
+realization_wall_samples_s = [0.034473159, 0.033957768, 0.033875784]
+rejected = 22
+requested_quantities = ["J"]
+retained_bytes = 11106504
+retained_wall_samples_s = [0.004880358, 0.027686196, 0.027844981]
+rtol = 1.0e-9
+steps_per_m = 0.4526537225043161
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.041765703
+wall_samples_s = [0.048855656, 0.042258342, 0.042495157, 0.041765703, 0.042398166]
+workload_digest = "102edb53"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.302265518212303e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "5c3fd040"
+accepted = 8274
+allocs = 1731458
+bytes = 70176888
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "W"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 20
+n_particles = 0
+name = "W.route1km.l20"
+ns_per_lane_step = 7539.234118913746
+procs = 0
+realization_bytes = 25765344
+realization_wall_samples_s = [0.034831878, 0.034347431, 0.036601761]
+rejected = 85
+requested_quantities = ["J"]
+retained_bytes = 44343144
+retained_wall_samples_s = [0.0318531, 0.031156206, 0.02885061]
+rtol = 1.0e-9
+steps_per_m = 0.45232571256047244
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.063020458
+wall_samples_s = [0.063778568, 0.063072153, 0.063020458, 0.064531526, 0.0656153]
+workload_digest = "30819c33"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.302265518212303e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "5c3fd040"
+accepted = 8274
+allocs = 1731456
+bytes = 70169768
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "P"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 20
+n_particles = 0
+name = "P.route1km.l20.t1"
+ns_per_lane_step = 7999.050723770786
+procs = 0
+realization_bytes = 25762288
+realization_wall_samples_s = [0.033952647, 0.033689144, 0.033383705]
+rejected = 85
+requested_quantities = ["J"]
+retained_bytes = 44343144
+retained_wall_samples_s = [0.034612582, 0.036238834, 0.033921096]
+rtol = 1.0e-9
+steps_per_m = 0.45232571256047244
+threads = 1
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.066864065
+wall_samples_s = [0.067569232, 0.066897937, 0.067142753, 0.066864065, 0.066896097]
+workload_digest = "30819c33"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.302265518212303e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "d17237f6"
+accepted = 86588
+allocs = 4093452395
+bytes = 169947536096
+fixture_version = "physical-v1"
+gc_s = 13.941855009
+group = "P"
+length_m = 17.249893198314496
+mode = "jones"
+n_lambda = 20
+n_particles = 100
+name = "P.sample.n100.l20.t1"
+ns_per_lane_step = 9298.392001130844
+procs = 0
+realization_bytes = 4209811664
+realization_wall_samples_s = [9.050551964, 8.940776513, 9.090492559]
+rejected = 73
+requested_quantities = ["J"]
+retained_bytes = 165737612928
+retained_wall_samples_s = [87.005277037, 87.83091738, 88.497469139]
+rtol = 1.0e-9
+steps_per_m = 250.98126407084249
+threads = 1
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 80.580794921
+wall_samples_s = [80.580794921, 84.751739364, 87.610396157]
+workload_digest = "0b9d2b29"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5473684210526316e-6
+    lane = 73
+    length_m = 17.249876755347305
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.4472011972850108e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "5c3fd040"
+accepted = 8274
+allocs = 1731458
+bytes = 70161016
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "P"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 20
+n_particles = 0
+name = "P.route1km.l20.t2"
+ns_per_lane_step = 9275.991147266419
+procs = 0
+realization_bytes = 25765024
+realization_wall_samples_s = [0.034158093, 0.033671852, 0.033540876]
+rejected = 85
+requested_quantities = ["J"]
+retained_bytes = 44343144
+retained_wall_samples_s = [0.046373122, 0.039538582, 0.034436446]
+rtol = 1.0e-9
+steps_per_m = 0.45232571256047244
+threads = 2
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.07753801
+wall_samples_s = [0.085825497, 0.07753801, 0.079954559, 0.078703965, 0.079197309]
+workload_digest = "30819c33"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.302265518212303e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "d17237f6"
+accepted = 86588
+allocs = 4093452395
+bytes = 169948716208
+fixture_version = "physical-v1"
+gc_s = 17.660345731
+group = "P"
+length_m = 17.249893198314496
+mode = "jones"
+n_lambda = 20
+n_particles = 100
+name = "P.sample.n100.l20.t2"
+ns_per_lane_step = 6334.298397779855
+procs = 0
+realization_bytes = 4212968880
+realization_wall_samples_s = [6.953673758, 6.856583718, 7.068377831]
+rejected = 73
+requested_quantities = ["J"]
+retained_bytes = 165737612928
+retained_wall_samples_s = [60.659579809, 59.833505575, 58.814896201]
+rtol = 1.0e-9
+steps_per_m = 250.98126407084249
+threads = 2
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 54.893663345
+wall_samples_s = [54.893663345, 59.526907669, 62.540069895]
+workload_digest = "0b9d2b29"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5473684210526316e-6
+    lane = 73
+    length_m = 17.249876755347305
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.4472011972850108e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "5c3fd040"
+accepted = 8274
+allocs = 1731456
+bytes = 70158024
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "P"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 20
+n_particles = 0
+name = "P.route1km.l20.t4"
+ns_per_lane_step = 9027.911711927263
+procs = 0
+realization_bytes = 25762416
+realization_wall_samples_s = [0.034368453, 0.033825844, 0.034789701]
+rejected = 85
+requested_quantities = ["J"]
+retained_bytes = 44343144
+retained_wall_samples_s = [0.043461702, 0.052982167, 0.045292582]
+rtol = 1.0e-9
+steps_per_m = 0.45232571256047244
+threads = 4
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.075464314
+wall_samples_s = [0.075464314, 0.077370314, 0.07810841, 0.084453083, 0.085854507]
+workload_digest = "30819c33"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.302265518212303e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "d17237f6"
+accepted = 86588
+allocs = 4093452395
+bytes = 169950848864
+fixture_version = "physical-v1"
+gc_s = 18.571921397
+group = "P"
+length_m = 17.249893198314496
+mode = "jones"
+n_lambda = 20
+n_particles = 100
+name = "P.sample.n100.l20.t4"
+ns_per_lane_step = 5721.672720831747
+procs = 0
+realization_bytes = 4213941200
+realization_wall_samples_s = [4.349442034, 4.528621163, 4.140066113]
+rejected = 73
+requested_quantities = ["J"]
+retained_bytes = 165737612928
+retained_wall_samples_s = [48.640328535, 47.872073892, 48.97074338]
+rtol = 1.0e-9
+steps_per_m = 250.98126407084249
+threads = 4
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 49.584587966
+wall_samples_s = [49.584587966, 53.115697934, 54.670301573]
+workload_digest = "0b9d2b29"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5473684210526316e-6
+    lane = 73
+    length_m = 17.249876755347305
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.4472011972850108e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "5c3fd040"
+accepted = 8274
+allocs = 1731456
+bytes = 70152360
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "P"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 20
+n_particles = 0
+name = "P.route1km.l20.t10"
+ns_per_lane_step = 7245.84950352913
+procs = 0
+realization_bytes = 25762048
+realization_wall_samples_s = [0.034137714, 0.033782787, 0.033342275]
+rejected = 85
+requested_quantities = ["J"]
+retained_bytes = 44343144
+retained_wall_samples_s = [0.028387877, 0.027411766, 0.027876645]
+rtol = 1.0e-9
+steps_per_m = 0.45232571256047244
+threads = 10
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.060568056
+wall_samples_s = [0.067198918, 0.060568056, 0.066950262, 0.063603671, 0.066638998]
+workload_digest = "30819c33"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.302265518212303e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "d17237f6"
+accepted = 86588
+allocs = 4093452395
+bytes = 169948592240
+fixture_version = "physical-v1"
+gc_s = 32.79761802
+group = "P"
+length_m = 17.249893198314496
+mode = "jones"
+n_lambda = 20
+n_particles = 100
+name = "P.sample.n100.l20.t10"
+ns_per_lane_step = 6044.43635649254
+procs = 0
+realization_bytes = 4211311504
+realization_wall_samples_s = [2.709545651, 2.481111864, 2.50703684]
+rejected = 73
+requested_quantities = ["J"]
+retained_bytes = 165737612928
+retained_wall_samples_s = [47.911414207, 45.428899989, 45.240943457]
+rtol = 1.0e-9
+steps_per_m = 250.98126407084249
+threads = 10
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 52.381689909
+wall_samples_s = [57.398107084, 54.719488731, 52.381689909]
+workload_digest = "0b9d2b29"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5473684210526316e-6
+    lane = 73
+    length_m = 17.249876755347305
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.4472011972850108e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "5c3fd040"
+accepted = 8274
+allocs = 1731458
+bytes = 70159720
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "P"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 20
+n_particles = 0
+name = "P.route1km.l20.t20"
+ns_per_lane_step = 7192.415958846752
+procs = 0
+realization_bytes = 25764560
+realization_wall_samples_s = [0.033959497, 0.033874569, 0.033520746]
+rejected = 85
+requested_quantities = ["J"]
+retained_bytes = 44343144
+retained_wall_samples_s = [0.028219357, 0.027494495, 0.029402713]
+rtol = 1.0e-9
+steps_per_m = 0.45232571256047244
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 0.060121405
+wall_samples_s = [0.069826458, 0.060121405, 0.065915496, 0.060160428, 0.063288641]
+workload_digest = "30819c33"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.302265518212303e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "d17237f6"
+accepted = 86588
+allocs = 4093452395
+bytes = 169947798080
+fixture_version = "physical-v1"
+gc_s = 35.125118881
+group = "P"
+length_m = 17.249893198314496
+mode = "jones"
+n_lambda = 20
+n_particles = 100
+name = "P.sample.n100.l20.t20"
+ns_per_lane_step = 5747.24908713262
+procs = 0
+realization_bytes = 4210054000
+realization_wall_samples_s = [2.757310258, 2.450557879, 2.127870097]
+rejected = 73
+requested_quantities = ["J"]
+retained_bytes = 165737612928
+retained_wall_samples_s = [47.611418751, 45.548350344, 47.933261328]
+rtol = 1.0e-9
+steps_per_m = 250.98126407084249
+threads = 20
+tier = "full"
+timing_scope = "realization+propagation"
+wall_s = 49.806235314
+wall_samples_s = [49.806235314, 52.528655495, 50.602634077]
+workload_digest = "0b9d2b29"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5473684210526316e-6
+    lane = 73
+    length_m = 17.249876755347305
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.4472011972850108e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "5c3fd040"
+accepted = 8274
+allocs = 2277674
+bytes = 95999888
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "P"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 20
+n_particles = 0
+name = "P.route1km.l20.p2"
+ns_per_lane_step = 7050.53917932767
+process_setup_wall_s = 15.613903045654297
+procs = 2
+realization_bytes = 51545392
+realization_wall_samples_s = [0.041382487, 0.052680783, 0.054269276]
+rejected = 85
+requested_quantities = ["J"]
+retained_bytes = 44343376
+retained_wall_samples_s = [0.019940149, 0.039507355, 0.039923051]
+rtol = 1.0e-9
+steps_per_m = 0.45232571256047244
+threads = 1
+tier = "full"
+timing_scope = "warm-process-chunks:realization+propagation"
+wall_s = 0.058935457
+wall_samples_s = [0.070353705, 0.058935457, 0.066655169]
+workload_digest = "30819c33"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.302265518212303e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "d17237f6"
+accepted = 86588
+allocs = 4176410635
+bytes = 174157320264
+fixture_version = "physical-v1"
+gc_s = 7.995045193
+group = "P"
+length_m = 17.249893198314496
+mode = "jones"
+n_lambda = 20
+n_particles = 100
+name = "P.sample.n100.l20.p2"
+ns_per_lane_step = 5380.252560898212
+process_setup_wall_s = 104.62491583824158
+procs = 2
+realization_bytes = 8420559920
+realization_wall_samples_s = [8.697938061, 8.762846977, 8.769842143]
+rejected = 73
+requested_quantities = ["J"]
+retained_bytes = 165737613144
+retained_wall_samples_s = [38.897404382, 43.17581214, 46.767997432]
+rtol = 1.0e-9
+steps_per_m = 250.98126407084249
+threads = 1
+tier = "full"
+timing_scope = "warm-process-chunks:realization+propagation"
+wall_s = 46.625806718
+wall_samples_s = [46.625806718, 50.377915368, 54.406756359]
+workload_digest = "0b9d2b29"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5473684210526316e-6
+    lane = 73
+    length_m = 17.249876755347305
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.4472011972850108e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "5c3fd040"
+accepted = 8274
+allocs = 3370110
+bytes = 147663056
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "P"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 20
+n_particles = 0
+name = "P.route1km.l20.p4"
+ns_per_lane_step = 7818.561311161623
+process_setup_wall_s = 15.632410049438477
+procs = 4
+realization_bytes = 103093392
+realization_wall_samples_s = [0.051486079, 0.060064034, 0.061586032]
+rejected = 85
+requested_quantities = ["J"]
+retained_bytes = 44346304
+retained_wall_samples_s = [0.021616206, 0.021238575, 0.021194399]
+rtol = 1.0e-9
+steps_per_m = 0.45232571256047244
+threads = 1
+tier = "full"
+timing_scope = "warm-process-chunks:realization+propagation"
+wall_s = 0.065355354
+wall_samples_s = [0.167414378, 0.086071209, 0.065355354]
+workload_digest = "30819c33"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.302265518212303e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "d17237f6"
+accepted = 86588
+allocs = 4342327107
+bytes = 182576964216
+fixture_version = "physical-v1"
+gc_s = 4.862516412
+group = "P"
+length_m = 17.249893198314496
+mode = "jones"
+n_lambda = 20
+n_particles = 100
+name = "P.sample.n100.l20.p4"
+ns_per_lane_step = 3252.270332675598
+process_setup_wall_s = 71.39135503768921
+procs = 4
+realization_bytes = 16840571792
+realization_wall_samples_s = [8.815110426, 8.838128579, 8.781055845]
+rejected = 73
+requested_quantities = ["J"]
+retained_bytes = 165737616104
+retained_wall_samples_s = [19.762029752, 22.093291114, 23.974051585]
+rtol = 1.0e-9
+steps_per_m = 250.98126407084249
+threads = 1
+tier = "full"
+timing_scope = "warm-process-chunks:realization+propagation"
+wall_s = 28.18449993
+wall_samples_s = [28.18449993, 29.98436098, 32.582276888]
+workload_digest = "0b9d2b29"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5473684210526316e-6
+    lane = 73
+    length_m = 17.249876755347305
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.4472011972850108e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "5c3fd040"
+accepted = 8274
+allocs = 6647410
+bytes = 302602928
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "P"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 20
+n_particles = 0
+name = "P.route1km.l20.p10"
+ns_per_lane_step = 8768.690393587749
+process_setup_wall_s = 16.559848070144653
+procs = 10
+realization_bytes = 257720096
+realization_wall_samples_s = [0.04652792, 0.065846581, 0.066984563]
+rejected = 85
+requested_quantities = ["J"]
+retained_bytes = 44359120
+retained_wall_samples_s = [0.004725097, 0.009106515, 0.009039844]
+rtol = 1.0e-9
+steps_per_m = 0.45232571256047244
+threads = 1
+tier = "full"
+timing_scope = "warm-process-chunks:realization+propagation"
+wall_s = 0.073297483
+wall_samples_s = [0.088851958, 0.081439632, 0.073297483]
+workload_digest = "30819c33"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.302265518212303e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "d17237f6"
+accepted = 86588
+allocs = 4840076519
+bytes = 207835333560
+fixture_version = "physical-v1"
+gc_s = 3.444802912
+group = "P"
+length_m = 17.249893198314496
+mode = "jones"
+n_lambda = 20
+n_particles = 100
+name = "P.sample.n100.l20.p10"
+ns_per_lane_step = 2683.070226053242
+process_setup_wall_s = 53.57880115509033
+procs = 10
+realization_bytes = 42103434976
+realization_wall_samples_s = [9.024619744, 11.917465969, 8.76099662]
+rejected = 73
+requested_quantities = ["J"]
+retained_bytes = 165737621224
+retained_wall_samples_s = [13.303547352, 15.06850946, 10.48424488]
+rtol = 1.0e-9
+steps_per_m = 250.98126407084249
+threads = 1
+tier = "full"
+timing_scope = "warm-process-chunks:realization+propagation"
+wall_s = 23.251754886
+wall_samples_s = [23.251754886, 24.088687887, 24.777421431]
+workload_digest = "0b9d2b29"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5473684210526316e-6
+    lane = 73
+    length_m = 17.249876755347305
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.4472011972850108e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "5c3fd040"
+accepted = 8274
+allocs = 12109580
+bytes = 560779736
+fixture_version = "physical-v1"
+gc_s = 0.0
+group = "P"
+length_m = 914.6064185875605
+mode = "jones"
+n_lambda = 20
+n_particles = 0
+name = "P.route1km.l20.p20"
+ns_per_lane_step = 16462.391912908242
+process_setup_wall_s = 26.700428009033203
+procs = 20
+realization_bytes = 515421920
+realization_wall_samples_s = [0.052271437, 0.130555176, 0.101655485]
+rejected = 85
+requested_quantities = ["J"]
+retained_bytes = 44367440
+retained_wall_samples_s = [0.01732633, 0.018118345, 0.021575524]
+rtol = 1.0e-9
+steps_per_m = 0.45232571256047244
+threads = 1
+tier = "full"
+timing_scope = "warm-process-chunks:realization+propagation"
+wall_s = 0.137609134
+wall_samples_s = [0.161889183, 0.157560341, 0.137609134]
+workload_digest = "30819c33"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5e-6
+    lane = 1
+    length_m = 914.6064185875605
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 4.302265518212303e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+J_digest = "d17237f6"
+accepted = 86588
+allocs = 5669658859
+bytes = 249938265880
+fixture_version = "physical-v1"
+gc_s = 2.887349428
+group = "P"
+length_m = 17.249893198314496
+mode = "jones"
+n_lambda = 20
+n_particles = 100
+name = "P.sample.n100.l20.p20"
+ns_per_lane_step = 2218.899600166165
+process_setup_wall_s = 70.3897659778595
+procs = 20
+realization_bytes = 84203611200
+realization_wall_samples_s = [13.307866869, 12.537861089, 12.504129049]
+rejected = 73
+requested_quantities = ["J"]
+retained_bytes = 165737629224
+retained_wall_samples_s = [8.745118206, 9.276079796, 9.754333213]
+rtol = 1.0e-9
+steps_per_m = 250.98126407084249
+threads = 1
+tier = "full"
+timing_scope = "warm-process-chunks:realization+propagation"
+wall_s = 19.229205825
+wall_samples_s = [19.229205825, 19.957948716, 20.639265719]
+workload_digest = "0b9d2b29"
+
+    [[case.audit]]
+    budget_deg = 0.25
+    lambda_m = 1.5473684210526316e-6
+    lane = 73
+    length_m = 17.249876755347305
+    reference_atol = 1.0e-14
+    reference_rtol = 1.0e-11
+    sop_error_deg = 1.4472011972850108e-6
+
+    [case.budgets]
+    J_dw_s = 1.0e-16
+    J_rad = 0.004363323129985824
+    dgd_s = 1.0e-16
+[[case]]
+group = "X"
+name = "X.using"
+timing_scope = "load Bifrost and set BLAS=1"
+wall_s = 1.2693970203399658
+[[case]]
+fixture = "A.straight"
+group = "X"
+name = "X.fixture_setup"
+timing_scope = "load fixture code and author model"
+wall_s = 0.7858860492706299
+[[case]]
+fixture = "A.straight"
+group = "X"
+name = "X.first_solve"
+timing_scope = "first realization and propagation"
+wall_s = 1.4090359210968018
+
+[host]
+arch = "aarch64"
+blas_threads = 1
+commit = "dd41bd211378b91f196b58e38b3bb56a01abb0d2"
+cpu = "Cortex-X925 + Cortex-A725"
+cpu_threads = 20
+date = "2026-11-17T18:09:15.742"
+dirty = false
+fixture_sha256 = "4e0e3ab115b68a97cc45146d5d839b3229ae71bf8047f597e4711587cf0a010f"
+host = "gx10a"
+julia = "1.12.7"
+manifest_sha256 = "3c664e1aee6e53f2988b1ffac23452aa9e92593fdf293426f261a22fbe07847e"
+physical_fixture_sha256 = "bc318b820d44bce1c011e74a85188e75c914fbfb4569afb22a4ba637b7bb0071"
+route = "new"
+threads = 20
+
+    [host.packages]
+    ADTypes = "1.24.0"
+    AbstractTrees = "0.4.5"
+    Accessors = "0.1.46"
+    Adapt = "4.8.0"
+    AliasTables = "1.1.3"
+    ArgTools = "1.1.2"
+    ArrayInterface = "7.30.2"
+    ArrayLayouts = "1.16.1"
+    Artifacts = "1.11.0"
+    Base64 = "1.11.0"
+    Bifrost = "0.4.0"
+    BitTwiddlingConvenienceFunctions = "0.1.6"
+    BufferedStreams = "1.2.2"
+    Bzip2_jll = "1.0.9+0"
+    CPUSummary = "0.2.7"
+    CRC32c = "1.11.0"
+    Cairo_jll = "1.18.8+1"
+    Calculus = "0.5.2"
+    CodeTracking = "3.0.2"
+    CodecZlib = "0.7.9"
+    ColorTypes = "0.12.5"
+    Colors = "0.13.4"
+    Combinatorics = "1.1.0"
+    CommonSolve = "0.2.14"
+    CommonSubexpressions = "0.3.1"
+    CommonWorldInvalidations = "1.2.2"
+    Compat = "4.18.1"
+    Compiler = "0.1.1"
+    CompilerSupportLibraries_jll = "1.3.1+2"
+    CompositionsBase = "0.1.2"
+    CondaPkg = "0.2.38"
+    ConstructionBase = "1.6.1"
+    CpuId = "0.3.3"
+    Crayons = "4.2.0"
+    DataAPI = "1.16.0"
+    DataInterpolations = "9.5.0"
+    DataStructures = "0.19.6"
+    DataValueInterfaces = "1.0.0"
+    Dates = "1.11.0"
+    DiffResults = "1.1.0"
+    DiffRules = "1.18.0"
+    DifferentiationInterface = "0.7.22"
+    Distributions = "0.25.134"
+    DocStringExtensions = "0.10.2"
+    Downloads = "1.7.0"
+    EnumX = "1.0.7"
+    Expat_jll = "2.10.0+0"
+    FileIO = "1.20.0"
+    FileWatching = "1.11.0"
+    FillArrays = "1.19.0"
+    FindFirstFunctions = "3.4.1"
+    FiniteDiff = "2.33.0"
+    FixedPointNumbers = "0.8.6"
+    FlameGraphs = "1.2.0"
+    Fontconfig_jll = "2.18.3+0"
+    ForwardDiff = "1.4.8"
+    FreeType2_jll = "2.15.0+0"
+    FriBidi_jll = "1.0.19+0"
+    Future = "1.11.0"
+    Gamma = "1.2.1"
+    GenericSchur = "0.5.9"
+    GettextRuntime_jll = "0.22.4+0"
+    Glib_jll = "2.90.1+0"
+    Graphite2_jll = "1.3.16+0"
+    Graphviz_jll = "15.1.0+0"
+    HCubature = "1.8.0"
+    HarfBuzz_jll = "100.15001.0+0"
+    HostCPUFeatures = "0.1.18"
+    HypergeometricFunctions = "0.3.31"
+    IfElse = "0.1.1"
+    IndirectArrays = "1.0.0"
+    IntegerMathUtils = "0.1.4"
+    InteractiveUtils = "1.11.0"
+    InverseFunctions = "0.1.18"
+    IrrationalConstants = "0.2.7"
+    IteratorInterfaceExtensions = "1.0.0"
+    JET = "0.13.1"
+    JLLWrappers = "1.8.0"
+    JSON = "1.13.4"
+    JuliaInterpreter = "0.12.3"
+    JuliaSyntax = "1.0.2"
+    JuliaSyntaxHighlighting = "1.12.0"
+    LLVMOpenMP_jll = "23.1.1+0"
+    LaTeXStrings = "1.4.1"
+    LayoutPointers = "0.1.17"
+    LazyArtifacts = "1.11.0"
+    LeftChildRightSiblingTrees = "0.3.0"
+    LibCURL = "0.6.4"
+    LibCURL_jll = "8.15.0+0"
+    LibGit2 = "1.11.0"
+    LibGit2_jll = "1.9.0+0"
+    LibSSH2_jll = "1.11.3+1"
+    Libdl = "1.11.0"
+    Libffi_jll = "3.4.7+0"
+    Libiconv_jll = "1.18.0+0"
+    Libmount_jll = "2.42.4+0"
+    Libuuid_jll = "2.42.4+0"
+    LineSearches = "7.8.2"
+    LinearAlgebra = "1.12.0"
+    LogExpFunctions = "1.0.6"
+    Logging = "1.11.0"
+    LoweredCodeUtils = "3.10.2"
+    MacroTools = "0.5.16"
+    ManualMemory = "0.1.8"
+    Markdown = "1.11.0"
+    MatrixFactorizations = "3.2.0"
+    Measurements = "2.14.1"
+    MicroMamba = "0.1.15"
+    Missings = "1.2.1"
+    MonteCarloMeasurements = "1.5.2"
+    MozillaCACerts_jll = "2025.11.4"
+    MvNormalCDF = "0.3.3"
+    NLSolversBase = "8.0.1"
+    NaNMath = "1.1.5"
+    NetworkOptions = "1.3.0"
+    OpenBLAS_jll = "0.3.29+0"
+    OpenLibm_jll = "0.8.7+0"
+    OpenSSL_jll = "3.5.6+0"
+    OpenSpecFun_jll = "0.5.6+0"
+    Optim = "2.3.2"
+    OrderedCollections = "1.8.2"
+    PCRE2_jll = "10.44.0+1"
+    PDMats = "0.11.41"
+    PProf = "3.2.0"
+    Pango_jll = "1.58.2+0"
+    Parameters = "0.13.1"
+    Parsers = "3.0.6"
+    PhysicalConstants = "0.2.5"
+    Pixman_jll = "0.46.4+0"
+    Pkg = "1.12.1"
+    PositiveFactorizations = "0.2.4"
+    PrecompileTools = "1.4.0"
+    Preferences = "1.6.1"
+    PrettyTables = "3.5.1"
+    Primes = "0.5.7"
+    Printf = "1.11.0"
+    Profile = "1.11.0"
+    ProgressMeter = "1.13.0"
+    ProtoBuf = "1.3.0"
+    PtrArrays = "1.4.0"
+    PythonCall = "0.9.37"
+    QuadGK = "2.11.3"
+    REPL = "1.11.0"
+    Random = "1.11.0"
+    RecipesBase = "1.4.0"
+    Reexport = "1.2.2"
+    Requires = "1.3.1"
+    Revise = "3.18.0"
+    Rmath = "0.9.0"
+    Rmath_jll = "0.5.2+0"
+    Roots = "3.0.14"
+    SHA = "0.7.0"
+    SIMDTypes = "0.1.0"
+    SLEEFPirates = "0.6.46"
+    SciMLPublic = "1.3.0"
+    Scratch = "1.3.0"
+    Serialization = "1.11.0"
+    Setfield = "1.2.0"
+    Sockets = "1.11.0"
+    SortingAlgorithms = "1.2.3"
+    SparseArrays = "1.12.0"
+    SpecialFunctions = "2.9.2"
+    Static = "1.4.6"
+    StaticArrayInterface = "1.10.0"
+    StaticArrays = "1.9.25"
+    StaticArraysCore = "1.4.5"
+    Statistics = "1.11.5"
+    StatsAPI = "1.8.0"
+    StatsBase = "0.34.13"
+    StatsFuns = "2.2.1"
+    StringManipulation = "0.6.1"
+    StructUtils = "2.12.1"
+    StyledStrings = "1.11.0"
+    SuiteSparse_jll = "7.8.3+2"
+    TOML = "1.0.3"
+    TableTraits = "1.0.1"
+    Tables = "1.14.0"
+    Tar = "1.10.0"
+    Test = "1.11.0"
+    TranscodingStreams = "0.11.3"
+    TruncatedDistributions = "0.3.0"
+    UUIDs = "1.11.0"
+    UnPack = "1.0.2"
+    Unicode = "1.11.0"
+    Unitful = "1.29.0"
+    UnsafePointers = "1.0.0"
+    VectorizationBase = "0.21.74"
+    Xorg_libX11_jll = "1.8.14+0"
+    Xorg_libXau_jll = "1.0.13+0"
+    Xorg_libXdmcp_jll = "1.1.6+0"
+    Xorg_libXext_jll = "1.3.8+0"
+    Xorg_libXrender_jll = "0.9.13+0"
+    Xorg_libxcb_jll = "1.17.1+0"
+    Xorg_xtrans_jll = "1.6.0+0"
+    Zlib_jll = "1.3.1+2"
+    libblastrampoline_jll = "5.15.0+0"
+    libpng_jll = "1.6.59+1"
+    micromamba_jll = "2.3.1+0"
+    nghttp2_jll = "1.64.0+1"
+    p7zip_jll = "17.7.0+0"
+    pixi_jll = "0.76.2+0"
+    pprof_jll = "2.0.0+0"

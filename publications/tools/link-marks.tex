@@ -1,0 +1,102 @@
+% The marks that link a paper under publications/ to the Bifrost manual. A paper inputs
+% this file in its preamble, after xcolor and hyperref: \input{link-marks}, found through
+% the TEXINPUTS that publications/tools/render.sh sets.
+%
+% \src{name} marks the Bifrost function, type or constant that implements the sentence it
+% closes: it goes last in the sentence, before the period. \eqsrc{name}, placed after a
+% display equation, marks the one that implements the equation. \srclink{name}{text} is
+% for a figure: it links text the figure already shows, and sets just that text in the
+% journal edition. \docapi and \doclink are the same marks as \src and \srclink. Each
+% links the docstring entry of `name` in the manual, whose "source" link opens the
+% definition. A mark may name several definitions, separated by commas with no spaces;
+% \src[hint]{name} picks one documented method.
+% \docsec[label]{name}, or \eqdocsec[label]{name} under an equation, links the manual
+% section with Documenter label `label'; `name' is the definition it describes.
+% \srctest[title]{file.jl} marks the test that checks the clause it follows: file.jl under
+% Bifrost's test/, and part of the title of one testset in it. \srcdemo{file.jl}, at the
+% end of a demonstration's last paragraph, adds a sentence that links the rendered figure
+% notebook. The buttons of \docsec and \srctest read "docs" and "test"; adjacent inline
+% marks share one pair of brackets.
+%
+% Every link is the base URL \linkbase of the table link-anchors.tex beside main.tex,
+% followed by a site-relative address. publications/tools/link-anchors.py writes that
+% table; publications/demo/README.md explains the marks.
+%
+% With \journaledition defined ahead of main.tex, as render.sh --journal does, every mark
+% vanishes and the table is not read: the journal edition sets exactly what it would
+% without marks.
+\makeatletter
+\ifdefined\journaledition
+  % Expandable, with no assignment, so that a mark between a letter and its period leaves
+  % the kern between them.
+  \def\src#1#{\@gobble}
+  \def\eqsrc#1#{\link@skip}
+  \def\link@skip#1{\ignorespaces}
+  \def\srclink#1#{\@secondoftwo}
+  \def\srctest#1#{\@gobble}
+  \let\srcdemo\@gobble
+  \def\docapi#1#{\@gobble}
+  \def\doclink#1#{\@secondoftwo}
+  \def\docsec#1#{\@gobble}
+  \def\eqdocsec#1#{\link@skip}
+\else
+  \@ifpackageloaded{hyperref}{}{\PackageError{paper links}{link-marks.tex needs
+    hyperref}{Load hyperref before \string\input{link-marks}.}}
+  \@ifpackageloaded{xcolor}{}{\PackageError{paper links}{link-marks.tex needs
+    xcolor}{Load xcolor before \string\input{link-marks}.}}
+  \definecolor{srcink}{HTML}{0F6E6E}
+  \definecolor{srcbg}{HTML}{DDF1EF}
+  % A button is the name on a tinted ground; the brackets around it are plain text.
+  % \srcpiece sets one unbreakable piece of a name, and \srcbreak allows a line break
+  % between pieces, at a cost, so that a line breaks between two names before it breaks
+  % inside one.
+  \newcommand{\srcbreak}{\penalty100 }
+  \newcommand{\link@ground}[1]{{\color{srcbg}\vrule height .78em depth .28em width #1}}
+  \newcommand{\srcpiece}[1]{\setbox\z@\hbox{#1}\rlap{\link@ground{\wd\z@}}\box\z@}
+  % The table: \linkbase{url}, then \linkanchor[qualifier]{kind}{name}{shown}{address}
+  % for each mark, where kind is api (qualifier: the hint), sec (name: the label), test
+  % (name: the file; qualifier: the title fragment) or demo (name: the notebook).
+  \newcommand{\linkbase}[1]{\gdef\link@base{#1}}
+  \newcommand{\linkanchor}[5][]{%
+    \expandafter\gdef\csname link@#2@#3@#1\endcsname{#5}%
+    \expandafter\gdef\csname linkshown@#2@#3@#1\endcsname{#4}}
+  \input{link-anchors}
+  % \link@to{kind}{name}{qualifier}{content}: content, in the link colour, linked.
+  \newcommand{\link@to}[4]{%
+    \@ifundefined{link@#1@#2@#3}{\PackageError{paper links}{No link anchor for
+      \detokenize{#2} [\detokenize{#3}]}{Run the paper's paper/tools/render.sh.}}{%
+    \href{\link@base\csname link@#1@#2@#3\endcsname}{%
+      \begingroup\color{srcink}#4\endgroup}}}
+  \newcommand{\link@button}[3]{\link@gap\link@to{#1}{#2}{#3}{\link@ground{.15em}%
+    \csname linkshown@#1@#2@#3\endcsname\link@ground{.15em}}\def\link@gap{, }}
+  \newcommand{\link@named}[2]{\link@button{api}{#1}{#2}}
+  \newcommand{\link@apibuttons}[2]{\@for\link@name:=#2\do{%
+    \expandafter\link@named\expandafter{\link@name}{#1}}}
+  \newcommand{\link@open}{\begingroup\footnotesize\def\link@gap{}[}
+  \newcommand{\link@close}{]\endgroup}
+  % An inline mark looks ahead: a \src, \docapi or \docsec after it joins its brackets.
+  \newcommand{\link@next}{\@ifnextchar\src{\link@joinapi}{\@ifnextchar\docapi{%
+    \link@joinapi}{\@ifnextchar\docsec{\link@joinsec}{\link@close}}}}
+  \newcommand{\link@joinapi}[1]{\link@moreapi}
+  \newcommand{\link@moreapi}[2][]{\link@apibuttons{#1}{#2}\link@next}
+  \newcommand{\link@joinsec}[1]{\link@moresec}
+  \newcommand{\link@moresec}[2][]{\link@button{sec}{#1}{}\link@next}
+  \newcommand{\src}[2][]{\unskip\ \link@open\link@apibuttons{#1}{#2}\link@next}
+  \let\docapi\src
+  \newcommand{\docsec}[2][]{\unskip\ \link@open\link@button{sec}{#1}{}\link@next}
+  \newcommand{\srctest}[2][]{\unskip\ \link@open\link@button{test}{#2}{#1}\link@next}
+  % The ground behind linked figure text has no size of its own, so the figure's layout
+  % is the same in both editions.
+  \newcommand{\srclink}[3][]{\link@to{api}{#2}{#1}{\setbox\z@\hbox{#3}%
+    \rlap{\smash{\link@ground{\wd\z@}}}\box\z@}}
+  \let\doclink\srclink
+  \newcommand{\link@demo}[1]{\link@button{demo}{#1}{}}
+  \newcommand{\srcdemo}[1]{\unskip\ The demonstration source is \link@open
+    \@for\link@name:=#1\do{\expandafter\link@demo\expandafter{\link@name}}\link@close.}
+  \newcommand{\link@display}[1]{\par\nobreak\vskip-\belowdisplayskip\vskip1pt
+    {\raggedleft\noindent\link@open#1\link@close\par}%
+    \nobreak\vskip3pt\noindent\ignorespaces}
+  \newcommand{\eqsrc}[2][]{\link@display{\link@apibuttons{#1}{#2}}}
+  \newcommand{\eqdocsec}[2][]{\link@display{\link@button{sec}{#1}{}}}
+\fi
+\makeatother
