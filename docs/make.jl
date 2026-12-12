@@ -72,6 +72,7 @@ const NOTEBOOKS = [
     "worked-examples/macrobend-design-chart.jl",
     "worked-examples/why-fiber-is-spun.jl",
     "worked-examples/raman-noise-coexistence.jl",
+    "worked-examples/polarized-raman-gain.jl",
 ]
 
 # Papers under publications/ whose pages the build writes.
@@ -104,6 +105,7 @@ const PAGES = [
         "Coiling a fiber" => "worked-examples/macrobend-design-chart.md",
         "Why fiber is spun" => "worked-examples/why-fiber-is-spun.md",
         "Raman noise" => "worked-examples/raman-noise-coexistence.md",
+        "Polarized Raman gain" => "worked-examples/polarized-raman-gain.md",
     ],
     "Theory" => [
         "The propagation equation" => "propagation-equation.md",
