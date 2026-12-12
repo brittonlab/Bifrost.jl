@@ -21,12 +21,14 @@ To preview the PDF and check its [links](../publications/demo/README.md#the-mark
 ## Publishing the manual
 
 Publishing updates the [live manual](https://brittonlab.github.io/Bifrost.jl-docs/)
-and **every paper’s annotated PDF**. You need a clean checkout, a commit pushed to
-`origin`, the [paper build tools](../publications/README.md#render-a-paper), and write
-access to [Bifrost.jl-docs](https://github.com/brittonlab/Bifrost.jl-docs).
+and **every paper’s annotated PDF**. Start from a clean checkout of a commit pushed
+to `brittonlab/Bifrost.jl` on `origin`. You need the
+[paper build tools](../publications/README.md#render-a-paper) and write access to
+[Bifrost.jl-docs](https://github.com/brittonlab/Bifrost.jl-docs).
 
 ```sh
 julia --project=docs docs/make.jl publish
 ```
 
-To rerun all calculations before publishing, append `--rebuild`.
+The build checks the pages, PDFs, and source links before pushing. Append `--rebuild`
+to rerun all calculations first.

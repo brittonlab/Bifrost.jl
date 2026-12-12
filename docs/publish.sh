@@ -19,9 +19,8 @@
 #      posted.toml records them, into the folders this publish rewrites, against
 #      docs/build.
 #   5. docs/publish-push.jl puts each PDF into docs/build, beside the paper's page,
-#      rewrites the AI name in the messages of Pluto's frontend, checks the site and the
-#      commit message with tools/check-ai-mentions.py, and pushes docs/build to
-#      BIFROST_DOCS_REMOTE.
+#      rewrites the AI name in the messages of Pluto's frontend, checks the site, commit
+#      message and links, and pushes docs/build to BIFROST_DOCS_REMOTE.
 #
 # Then check-posted-pdfs.py network opens every other link of the posted PDFs. A link
 # that fails is listed and makes the publish exit non-zero; the push stands.
@@ -84,8 +83,8 @@ if ! step_say "check-posted-pdfs.py manual" "${posted[@]}" manual \
   exit 1
 fi
 
-phase "Publishing" 1
-step_run "docs/publish-push.jl: each PDF into docs/build, then the push" "$log" \
+phase "Checking the assembled site and publishing" 1
+step_build "docs/publish-push.jl" "$log" \
   "${julia[@]}" --startup-file=no --project=docs "$root/docs/publish-push.jl"
 tail -n 1 "$log"
 

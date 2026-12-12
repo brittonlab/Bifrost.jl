@@ -194,8 +194,9 @@ function _paper_page(paper, root, manifest, floats, commit; published::Bool)
     println(io, "## [Abstract](@id ", paper, "-abstract)\n\n",
             _tex_markdown(paper, abstract[1], macros), "\n")
     println(io, "## [Figures and tables](@id ", paper, "-figures)\n")
-    println(io, "Each source is the file that makes the figure or table, at the commit ",
-            "this documentation was built from. A notebook links to its rendered page.\n")
+    println(io, "Source links open the files at the commit used to build this manual. ",
+            "You need access to Bifrost.jl on GitHub to open them. ",
+            "Rendered notebooks open here in the manual.\n")
     println(io, "| | Shows | Source | Notebook |")
     println(io, "| :-- | :-- | :-- | :-- |")
     for (label, number) in floats
@@ -302,11 +303,13 @@ paper. With `reuse = true`, a notebook whose static page is current is not run a
 """
 function publication_pages(papers; served::Bool, published::Bool, reuse::Bool = true)
     commit = readchomp(`git -C $(PUBLICATIONS_DIR) rev-parse HEAD`)
-    # Pluto's frontend, served beside the static notebooks; its notes are not pages.
+    # Static notebooks need Pluto's assets. Its own pages require a running server.
     rm(PLUTO_FRONTEND_DIR; force = true, recursive = true)
     if served
         cp(joinpath(pkgdir(Pluto), "frontend-dist"), PLUTO_FRONTEND_DIR)
-        foreach(rm, filter(endswith(".md"), readdir(PLUTO_FRONTEND_DIR; join = true)))
+        for path in readdir(PLUTO_FRONTEND_DIR; join = true)
+            last(splitext(path)) in (".md", ".html") && rm(path)
+        end
     end
     nav = Pair[]
     for paper in papers
@@ -355,13 +358,19 @@ function publication_pages(papers; served::Bool, published::Bool, reuse::Bool = 
             static_notebook(root, joinpath(root, source), html,
                             joinpath(PUBLICATION_KEPT_DIR, paper), products; served, reuse)
         end
-        write(joinpath(pages, "index.md"),
-              _paper_page(paper, root, manifest, floats, commit; published))
-        write(joinpath(pages, "notebooks", "index.md"),
-              _notebooks_page(paper, root, manifest, floats, commit, notebooks))
+        # Documenter's source button must open a tracked input of each generated page.
+        function write_page(page, source, text)
+            path = joinpath(pages, page)
+            input = relpath(joinpath(root, source), dirname(path))
+            write(path, "```@meta\nEditURL = ", repr(input), "\n```\n\n", text)
+        end
+        write_page("index.md", "paper/main.tex",
+                   _paper_page(paper, root, manifest, floats, commit; published))
+        write_page("notebooks/index.md", "docs-pages.toml",
+                   _notebooks_page(paper, root, manifest, floats, commit, notebooks))
         rm(joinpath(pages, "tests.md"); force = true)
         isempty(tests) ||
-            write(joinpath(pages, "tests.md"), _tests_page(paper, tests, commit))
+            write_page("tests.md", "paper/main.tex", _tests_page(paper, tests, commit))
         push!(nav, manifest["nav"] => [
             "Paper" => "publications/$paper/index.md",
             "Figure notebooks" => "publications/$paper/notebooks/index.md",

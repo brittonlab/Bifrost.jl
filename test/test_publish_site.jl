@@ -98,3 +98,7 @@ end
     @test refusal isa String && occursin("the commit message fails the check", refusal) &&
           occursin("ai-name", refusal) && !occursin("the site fails", refusal)
 end
+
+@testset "staged HTML, source and PDF links (T-GUARDRAIL)" begin
+    @test success(`python3 $(joinpath(@__DIR__, "test_publish_links.py"))`)
+end
