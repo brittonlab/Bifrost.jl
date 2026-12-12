@@ -179,6 +179,8 @@ end
 
 # ╔═╡ 9ad8059d-2458-4c0e-a2bd-0721a839cc02
 begin
+    # Draw every figure without opening a window, whatever the shell sets.
+    include(joinpath(@__DIR__, "..", "..", "..", "publications", "tools", "headless.jl"))
     import Pkg
     Pkg.activate(joinpath(@__DIR__, "..", ".."))
     Pkg.instantiate()
