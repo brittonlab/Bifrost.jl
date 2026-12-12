@@ -32,3 +32,19 @@ julia --project=docs docs/make.jl publish
 
 The build checks the pages, PDFs, and source links before pushing. Append `--rebuild`
 to rerun all calculations first.
+
+## Tags and manual revisions
+
+Pushing a Git tag alone does not update the site. Run the publish command above
+from the commit you want to document.
+
+- Without a `vMAJOR.MINOR.PATCH` tag, each publish replaces `draft/`.
+- A release tag such as `v1.0.2` puts the manual and annotated PDFs in `v1.0.2/`.
+  The PDFs link to `v1.0/`, which follows the newest published patch in that series.
+
+To revise the released manual, publish the next patch, for example `v1.0.3`.
+This updates `v1.0/` and preserves `v1.0.2/`. Keep the anchors that earlier PDFs
+link to. Publishing `v1.1.0` leaves `v1.0/` unchanged.
+
+The site opens `stable/`, the newest published release, or `draft/` before the first
+release.
