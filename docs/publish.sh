@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Publish the manual with the annotated PDF of every paper under publications/, each a
-# folder that holds a docs-pages.toml. `docs/make.jl publish [reuse-notebooks]` runs this
+# folder that holds a docs-pages.toml. `docs/make.jl publish [--rebuild]` runs this
 # script with its argument, and a paper's `paper/tools/render.sh --publish` runs that.
 #
-# Usage: docs/publish.sh [reuse-notebooks]
+# Usage: docs/publish.sh [--rebuild]
 #
 # In order; a step that fails stops the publish, and nothing is pushed:
 #
 #   1. The commit must be publishable (docs/manual-version.jl publishable).
 #   2. docs/make.jl publish-build builds the manual into docs/build as it is published,
-#      with the notebooks' pages reused when reuse-notebooks is given.
+#      with the notebooks refreshed on --rebuild.
 #   3. Each paper's paper/tools/render.sh, through its internal entry
 #      BIFROST_PUBLISH_RENDER, makes again each of the paper's generated inputs that is
-#      stale, or every one unless reuse-notebooks is given; resolves its marks at the
+#      stale, using the figures written by the manual; resolves its marks at the
 #      published address of this commit's manual; runs LaTeX; and checks every link of
 #      the PDF against docs/build.
 #   4. check-posted-pdfs.py manual checks each link of every posted PDF, as each paper's
@@ -31,14 +31,12 @@
 # its own logs.
 set -euo pipefail
 
-if [[ $# -gt 1 || ( $# -eq 1 && $1 != reuse-notebooks ) ]]; then
-  echo "publish: the one argument is reuse-notebooks; got $*" >&2
+if [[ $# -gt 1 || ( $# == 1 && $1 != --rebuild && $1 != reuse-notebooks ) ]]; then
+  echo "usage: docs/publish.sh [--rebuild]" >&2
   exit 2
 fi
-reuse=("$@")
-# Without reuse-notebooks, every notebook of the papers runs again, as of the manual.
-figures=(--figures)
-[[ ${#reuse[@]} -eq 0 ]] || figures=()
+flags=()
+[[ ${1:-} != --rebuild ]] || flags+=(--rebuild)
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$root/publications/tools/render-progress.sh"
 progress_prefixes=("$root/")
@@ -54,17 +52,17 @@ step_say "docs/manual-version.jl publishable" \
 _build_manual() {
   (cd "$root" &&
      "${julia[@]}" --project=docs -e 'using Pkg; Pkg.instantiate()' &&
-     "${julia[@]}" --project=docs docs/make.jl publish-build "${reuse[@]}")
+     "${julia[@]}" --project=docs docs/make.jl publish-build "${flags[@]}")
 }
 phase "Building the manual as it is published" 1
-step_run "docs/make.jl publish-build${reuse[*]:+ ${reuse[*]}}" "$log" _build_manual
+step_build "docs/make.jl publish-build${flags[*]:+ ${flags[*]}}" "$log" _build_manual
 
 # The same papers as publication_papers in docs/publication-pdf.jl; docs/publish-push.jl
 # refuses a paper with no PDF rendered here.
 papers=("$root"/publications/*/docs-pages.toml)
 papers=("${papers[@]%/docs-pages.toml}")
 for publication in "${papers[@]}"; do
-  if ! BIFROST_PUBLISH_RENDER=1 "$publication/paper/tools/render.sh" "${figures[@]}"; then
+  if ! BIFROST_PUBLISH_RENDER=1 "$publication/paper/tools/render.sh" "${flags[@]}"; then
     echo "publish: the PDF of publications/${publication##*/} failed; nothing is" \
          "published" >&2
     exit 1

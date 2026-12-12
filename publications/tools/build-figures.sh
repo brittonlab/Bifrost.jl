@@ -2,7 +2,7 @@
 # Regenerate the figure files of a paper's paper/figures folder that are built from other
 # files in it.
 #
-# Usage: publications/tools/build-figures.sh FIGURES
+# Usage: publications/tools/build-figures.sh FIGURES [--rebuild]
 #
 #   *.tikz -> *.svg   The paper inputs a TikZ figure directly. Its .svg is a copy for use
 #                     outside LaTeX.
@@ -12,14 +12,18 @@
 # The first step needs tectonic and pdftocairo (poppler). The second needs rsvg-convert
 # (librsvg) and TeX Live's tex-gyre fonts. Both need xmllint.
 set -euo pipefail
-shopt -s nullglob
 tools=$(cd "$(dirname "$0")" && pwd)
+if [[ $# == 1 || ( $# == 2 && $2 == --rebuild ) ]]; then
+    exec "${JULIA_BIN:-julia}" --startup-file=no "$tools/figure-cache.jl" convert "$@"
+fi
+[[ $# == 3 && $2 == --convert ]] || exit 2
 cd "${1:?usage: build-figures.sh FIGURES, the paper/figures folder of a paper}"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cp "$tools/link-marks.tex" "$work/"
-for tikz in *.tikz; do
+if [[ $3 == *.tikz ]]; then
+    tikz=$3
     stem=${tikz%.tikz}
     cp "$tikz" "$work/"
     # The paper's text fonts: Latin Modern in the T1 encoding. Outside the paper a link
@@ -35,7 +39,8 @@ for tikz in *.tikz; do
     pdftocairo -svg "$work/$stem.pdf" "$stem.svg"
     xmllint --noout "$stem.svg"                  # SVGs must be well-formed XML
     echo "built $stem.svg"
-done
+    exit 0
+fi
 
 # Let librsvg find the TeX fonts even when Fontconfig has no system entry for them.
 font=$(kpsewhich texgyreheros-regular.otf)
@@ -47,10 +52,8 @@ cat > "$work/fonts.conf" <<'XML'
 </fontconfig>
 XML
 
-for svg in *.svg; do
-    [ ! -e "${svg%.svg}.tikz" ] || continue      # built above from TikZ, not a source
-    xmllint --noout "$svg"
-    XDG_CACHE_HOME="$work/cache" FONTCONFIG_FILE="$work/fonts.conf" \
-        rsvg-convert -f pdf -o "${svg%.svg}.pdf" "$svg"
-    echo "built ${svg%.svg}.pdf"
-done
+svg=$3
+xmllint --noout "$svg"
+XDG_CACHE_HOME="$work/cache" FONTCONFIG_FILE="$work/fonts.conf" \
+    rsvg-convert -f pdf -o "${svg%.svg}.pdf" "$svg"
+echo "built ${svg%.svg}.pdf"

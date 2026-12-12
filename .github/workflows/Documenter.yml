@@ -18,5 +18,7 @@ jobs:
       - uses: julia-actions/cache@d10a6fd8f31b12404a54613ebad242900567f2b9 # v2.1.0
       - name: Instantiate docs environment
         run: julia --startup-file=no --project=docs -e 'using Pkg; Pkg.instantiate()'
+      - name: Check example reuse
+        run: julia --startup-file=no --project=docs docs/test-example-cache.jl
       - name: Build docs
         run: julia --startup-file=no --project=docs docs/make.jl

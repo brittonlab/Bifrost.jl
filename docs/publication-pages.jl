@@ -21,7 +21,6 @@
 # `run_notebook`, and `publication-pdf.jl`.
 
 import Pluto
-using SHA: sha256
 using TOML
 
 include("publication-labels.jl")
@@ -128,36 +127,8 @@ function _paper_floats(paper, body)
     return sort(floats; by = float -> startswith(last(float), "Table"))
 end
 
-# The tracked files of the Bifrost a paper's environment takes from the checkout by path;
-# none for a paper that pins Bifrost in its Manifest.toml.
-function _bifrost_source_files(root)
-    source = get(get(TOML.parsefile(joinpath(root, "Project.toml")), "sources", Dict()),
-                 "Bifrost", Dict())
-    haskey(source, "path") || return String[]
-    top = normpath(root, source["path"])
-    files = readlines(`git -C $top ls-files -- src ext Project.toml`)
-    return filter(isfile, joinpath.(top, files))
-end
-
-# A notebook's kept page is reused only while the notebook, the files it includes, the
-# paper's environment, and the Bifrost source a checkout supplies are unchanged; the hash
-# also tells a served page from a local one.
-function _notebook_hash(root, path, served)
-    # The page names the files of Pluto's frontend, which change with its version.
-    inputs = [path; joinpath(root, "Manifest.toml"); joinpath(pkgdir(Pluto), "Project.toml");
-              sort(filter(f -> endswith(f, ".jl") && f != path &&
-                               !startswith(read(f, String), PLUTO_HEADER),
-                          readdir(dirname(path); join = true)));
-              _bifrost_source_files(root)]
-    kind = served ? "served" : "local"
-    return bytes2hex(sha256(join([bytes2hex.(sha256.(read.(inputs))); kind])))
-end
-
-const _HASH_META = "<meta name=\"bifrost-notebook-sha256\" content=\""
-
-# Pluto's static export `page`, made to load its frontend as a page of its kind does,
-# and marked with `hash`.
-function _static_page(page, hash; served::Bool)
+# A served page loads Pluto from the site and a local page carries it inline.
+function _static_page(page; served::Bool)
     occursin("<head>", page) || error("Pluto's static page has no <head>")
     if served
         occursin(PLUTO_CDN_ROOT, page) ||
@@ -169,43 +140,30 @@ function _static_page(page, hash; served::Bool)
         occursin(r"<(script|link)[^>]*(src|href)=\"https?://", page) &&
             error("Pluto's offline page loads its frontend from the network")
     end
-    return replace(page, "<head>" => "<head>\n" * _HASH_META * hash * "\">")
+    return page
 end
 
-"""
-    static_notebook(root, path, html, kept; served, reuse = false) -> String
-
-Write to `html` Pluto's static export of the notebook at `path`, in the paper folder
-`root`: a page that shows the notebook and its results without a Julia process. With
-`served = true` the page loads Pluto's frontend from the site's copy; with
-`served = false` it carries the frontend inline and opens as a local file. The notebook
-is run once for both kinds, and the two pages are kept in the folder `kept`. With
-`reuse = true`, a kept page of the kind asked for, written from the same inputs, is used
-and the notebook is not run. The return value is `html`. Throws a `NotebookPageError`
-when a cell fails.
-"""
-function static_notebook(root, path, html, kept; served::Bool, reuse::Bool = false)
-    stem = first(splitext(basename(path)))
-    page(kind) = joinpath(kept, stem * (kind ? ".served.html" : ".local.html"))
-    hash = _notebook_hash(root, path, served)
-    if reuse && isfile(page(served)) &&
-       occursin(_HASH_META * hash, read(page(served), String))
-        @info "static notebook reused" notebook = path
-    else
-        exports = run_notebook(path) do notebook
-            # A Binder session cannot reach the paper's environment, so the page offers
-            # none.
-            map((true, false)) do kind
-                Pluto.generate_html(notebook; binder_url_js = "undefined",
-                                    offline_bundle = !kind)
+function static_notebook(root, path, html, kept, products; served, reuse = true)
+    name = BuildCache.stem(path)
+    page(kind) = joinpath(kept, name * (kind ? ".served.html" : ".local.html"))
+    artifact = joinpath("paper-notebooks", basename(root), name)
+    outputs() = relpath.([page(true), page(false)], REPO_ROOT)
+    inputs() = merge(BuildCache.paper_inputs(root, name),
+                     BuildCache.hashes(REPO_ROOT, [BuildCache.PLUTO;
+                                                   "docs/publication-pages.jl"]))
+    BuildCache.cached(artifact, inputs, outputs; reuse) do
+        exports = BuildCache.generate(root, name, products[name]) do
+            run_notebook(path) do notebook
+                map((true, false)) do kind
+                    Pluto.generate_html(notebook; binder_url_js = "undefined",
+                                        offline_bundle = !kind)
+                end
             end
         end
         mkpath(kept)
         for (kind, text) in zip((true, false), exports)
-            write(page(kind),
-                  _static_page(text, _notebook_hash(root, path, kind); served = kind))
+            write(page(kind), _static_page(text; served = kind))
         end
-        @info "static notebook written" notebook = path html
     end
     cp(page(served), html; force = true)
     return html
@@ -334,7 +292,7 @@ function _tests_page(paper, entries, commit)
 end
 
 """
-    publication_pages(papers; served, published, reuse = false) -> Vector{Pair}
+    publication_pages(papers; served, published, reuse = true) -> Vector{Pair}
 
 Write the pages of each paper in `papers`, named by its folder under `publications/`,
 and render its figure notebooks, for a served site or, with `served = false`, to open as
@@ -342,7 +300,7 @@ local files. With `published = true`, each paper's page links the PDF that the p
 puts beside it. The return value is the navigation of the pages, one entry for each
 paper. With `reuse = true`, a notebook whose static page is current is not run again.
 """
-function publication_pages(papers; served::Bool, published::Bool, reuse::Bool = false)
+function publication_pages(papers; served::Bool, published::Bool, reuse::Bool = true)
     commit = readchomp(`git -C $(PUBLICATIONS_DIR) rev-parse HEAD`)
     # Pluto's frontend, served beside the static notebooks; its notes are not pages.
     rm(PLUTO_FRONTEND_DIR; force = true, recursive = true)
@@ -388,12 +346,14 @@ function publication_pages(papers; served::Bool, published::Bool, reuse::Bool = 
                 rm(joinpath(pages, "notebooks", file))
         end
         # The paper's environment is set up once, before its notebooks run side by side.
+        products = BuildCache.products(root)
+        BuildCache.progress("Preparing $paper ($(length(notebooks)) notebooks)")
         setup = "using Pkg; Pkg.instantiate(); Pkg.precompile()"
         run(`$(Base.julia_cmd()) --startup-file=no --project=$root -e $setup`)
         asyncmap(notebooks; ntasks = 4) do source
             html = joinpath(pages, "notebooks", first(splitext(basename(source))) * ".html")
             static_notebook(root, joinpath(root, source), html,
-                            joinpath(PUBLICATION_KEPT_DIR, paper); served, reuse)
+                            joinpath(PUBLICATION_KEPT_DIR, paper), products; served, reuse)
         end
         write(joinpath(pages, "index.md"),
               _paper_page(paper, root, manifest, floats, commit; published))

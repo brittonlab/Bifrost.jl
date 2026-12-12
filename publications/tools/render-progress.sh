@@ -142,3 +142,18 @@ step_say() {
   output=$(_progress_short "${output##*$'\n'}")
   step "$text${output:+: $output}"
 }
+
+# The manual reports its own steps. Forward those lines while keeping the whole log.
+step_build() {
+  local text=$1 log=$2 start=$SECONDS status=0
+  shift 2
+  printf '(%d/%d) %s...\n' "$((progress_done + 1))" "$progress_total" "$text"
+  "$@" 2>&1 | tee -a "$log" |
+    awk '/^:: |^\[ Info: [A-Z][a-zA-Z]+:/ {print; fflush()}' || status=$?
+  if [[ $status -ne 0 ]]; then
+    tail -n 40 "$log" >&2
+    echo "render: $text failed; the full log is $log" >&2
+    return "$status"
+  fi
+  step "$text done in $(_progress_time $((SECONDS - start)))"
+}

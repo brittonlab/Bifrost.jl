@@ -9,14 +9,10 @@
 # Style of a notebook page: `.claude/skills/bifrost-docs/references/style/diataxis.md`.
 
 import Pluto
-using SHA: sha256
+include("build-cache.jl")
 
 # Keeps GR from opening a window for each figure the build draws.
 include(joinpath(@__DIR__, "..", "publications", "tools", "headless.jl"))
-
-# The hash of the notebook a page was written from is kept on the second line of the page,
-# as a comment inside its `@meta` block, where Documenter does not render it.
-const _NOTEBOOK_HASH_PREFIX = "# notebook sha256: "
 
 """
     NotebookPageError(notebook, cell, reason)
@@ -167,16 +163,18 @@ function run_notebook(f, path)
     end
 end
 
-function run_notebook(path)
-    run_notebook(Returns(nothing), path)
-    @info "notebook checked" notebook = path
+function check_notebook(path; reuse = true)
+    BuildCache.cached(BuildCache.stem(path), () -> BuildCache.worked(path),
+                      () -> String[]; reuse) do
+        run_notebook(Returns(nothing), path)
+    end
 end
 
 # The generated page for the notebook at `path`, which Pluto has run as `notebook`.
-function _page_markdown(path, notebook, hash, next_figure!)
+function _page_markdown(path, notebook, next_figure!)
     name = basename(path)
     io = IOBuffer()
-    println(io, "```@meta\n", _NOTEBOOK_HASH_PREFIX, hash)
+    println(io, "```@meta")
     println(io, "EditURL = \"", name, "\"\n```\n")
     titled = false
     for cell in notebook.cells
@@ -217,48 +215,47 @@ function _page_markdown(path, notebook, hash, next_figure!)
 end
 
 """
-    notebook_page(path; reuse = false) -> String
+    notebook_page(path; reuse = true) -> String
 
 Run the Pluto notebook at `path` and write its documentation page beside it, with the same
 name and the extension `.md`. The return value is the page's path. Figures are written
 beside the page as `<name>-<k>.svg`.
 
 Throws a `NotebookPageError` when a cell fails, or shows something a page cannot
-hold. With `reuse = true`, a page already written from the same notebook file is kept and
-the notebook is not run.
+hold. With `reuse = true`, a current page and its figures are kept.
 """
-function notebook_page(path::AbstractString; reuse::Bool = false)
+function notebook_page(path::AbstractString; reuse::Bool = true)
     path = abspath(path)
     stem = first(splitext(path))
     page = stem * ".md"
-    hash = bytes2hex(sha256(read(path)))
-    if reuse && isfile(page) &&
-       startswith(get(readlines(page), 2, ""), _NOTEBOOK_HASH_PREFIX * hash)
-        @info "notebook page reused" notebook = path
-        return page
+    function figures()
+        filter(readdir(dirname(path); join = true)) do file
+            startswith(file, stem * "-") && endswith(file, ".svg")
+        end
     end
-    for stale in filter(startswith(basename(stem) * "-"), readdir(dirname(path)))
-        endswith(stale, ".svg") && rm(joinpath(dirname(path), stale))
+    outputs() = relpath.([page; figures()], REPO_ROOT)
+    artifact = joinpath("docs-notebooks", basename(stem))
+    BuildCache.cached(artifact, () -> BuildCache.worked(path), outputs; reuse) do
+        foreach(rm, figures())
+        count = 0
+        function next_figure!(bytes)
+            count += 1
+            file = string(basename(stem), "-", count, ".svg")
+            write(joinpath(dirname(path), file), bytes)
+            return file
+        end
+        markdown = run_notebook(path) do notebook
+            _page_markdown(path, notebook, next_figure!)
+        end
+        write(page, markdown)
     end
-    figures = 0
-    function next_figure!(bytes)
-        figures += 1
-        file = string(basename(stem), "-", figures, ".svg")
-        write(joinpath(dirname(path), file), bytes)
-        return file
-    end
-    markdown = run_notebook(path) do notebook
-        _page_markdown(path, notebook, hash, next_figure!)
-    end
-    write(page, markdown)
-    @info "notebook page written" notebook = path figures
     return page
 end
 
 """
-    notebook_pages(paths; reuse = false) -> Vector{String}
+    notebook_pages(paths; reuse = true) -> Vector{String}
 
 Run `notebook_page` on each notebook in `paths`, several at a time.
 """
-notebook_pages(paths; reuse::Bool = false) =
+notebook_pages(paths; reuse::Bool = true) =
     asyncmap(path -> notebook_page(path; reuse), paths; ntasks = 4)

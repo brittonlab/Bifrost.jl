@@ -13,15 +13,14 @@ cd publications/2026_julia_release
 paper/tools/render.sh
 ```
 
-By default, the render makes each figure and the SMF-28 table if it is missing or older
-than its notebook, builds the manual into `docs/build` at the repository root if that
+By default, the render reuses each current figure and the SMF-28 table, builds the
+manual into `docs/build` at the repository root if that
 manual is stale, and always builds the annotated edition, `paper/build/main.pdf`, linked
 to the manual in `docs/build`. An option changes that:
 
 - `--journal` builds the journal edition, with no links, and no manual.
-- `--figures` rebuilds every figure and the table, and every notebook of the manual.
-- `--publish` also rebuilds a figure or the table if it is older than Bifrost's source,
-  and publishes the manual with the PDF of every paper, this one's linked to the
+- `--rebuild` or `--figures` runs every calculation.
+- `--publish` publishes the manual with the PDF of every paper, each linked to the
   published manual.
 
 [Render a paper](../README.md#render-a-paper) says what each does in full, and

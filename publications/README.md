@@ -11,11 +11,10 @@ to every paper. Each command runs from the paper's folder, `publications/<paper>
 `paper/tools/render.sh` renders `paper/main.tex` to `paper/build/main.pdf` with LuaLaTeX,
 through `latexmk`. With no option, it does everything locally:
 
-1. It makes each generated input, a figure or a table, that is missing or older than the
-   notebook that makes it. Of the others, it counts those older than Bifrost's source,
-   `src/` and `ext/`, and says how many there are, without rebuilding them.
+1. It checks the [cached calculations](../docs/README.md#reuse-calculations) and
+   regenerates figures and tables with missing or changed inputs or outputs.
 2. It builds the manual into `docs/build` at the repository root, with
-   `docs/make.jl reuse-notebooks`, when that manual is stale, and says in one line why it
+   `docs/make.jl`, when that manual is stale, and says in one line why it
    built it or did not. The manual is stale when it was built to be served, when a file it
    is built from changed since its build, or when a mark of the paper does not resolve in
    it. `docs/manual-record.jl` lists the files the manual is built from. A paper's own
@@ -32,13 +31,11 @@ follows:
 
 - `--journal` builds the journal edition, the same `main.tex` with every mark off, and no
   manual.
-- `--figures` rebuilds every generated input, and builds the manual with every notebook
-  rendered again. It may accompany either of the others.
-- `--publish` also makes again each generated input older than Bifrost's source. It
-  builds the manual as the site serves it, keeping the pages of unchanged notebooks, and
-  publishes it with the annotated edition of every paper, by
-  `docs/make.jl publish reuse-notebooks`, to `BIFROST_DOCS_REMOTE`, by default the public
-  Bifrost.jl-docs. Each PDF links to the published manual,
+- `--rebuild` runs every calculation, including the manual's notebooks when building
+  the manual. `--figures` has the same effect. Either may accompany another option.
+- `--publish` builds the manual as the site serves it and publishes it with the annotated
+  edition of every paper by `docs/make.jl publish`, to `BIFROST_DOCS_REMOTE`, by default
+  the public Bifrost.jl-docs. Each PDF links to the published manual,
   `https://brittonlab.github.io/Bifrost.jl-docs/vX.Y/` on a commit tagged `vX.Y.Z` and
   `…/draft/` otherwise, has each link checked against the build, and is published beside
   its paper's page, as [Publishing the manual](../docs/README.md#publishing-the-manual)

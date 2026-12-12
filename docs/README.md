@@ -15,12 +15,34 @@ julia --project=docs docs/make.jl
 The site is written to `docs/build`. The build stops on a broken example, a notebook cell
 that fails, a citation with no entry in the registry, an HTML comment that a page shows as
 text, and a `[[[TODO` marker left on a page. A plain `(TODO: …)` note, tracked by an
-issue, passes and shows on the page. `docs/make.jl reuse-notebooks` keeps the page of each
-notebook that has not changed since its page was written. A local build names each page
-by its file, `api/fiber-path.html`, so that it opens from `docs/build`; a published build,
-or one with `CI=true`, has the site's URLs, `api/fiber-path/`. A build ends by writing
-`docs/build/manual-record.txt`, the files it was built from as `docs/manual-record.jl`
-lists them, from which a paper's render tells whether the manual is stale.
+issue, passes and shows on the page. A local build names each page by its file,
+`api/fiber-path.html`, so that it opens from `docs/build`. A published build, or one with
+`CI=true`, has the site's URLs, `api/fiber-path/`. A build ends by writing
+`docs/build/manual-record.txt`, from which a paper's render tells whether the manual is
+stale.
+
+### Reuse calculations
+
+The manual and the papers reuse calculations by default. To run every notebook and
+example, append `--rebuild` to the build or publish command. Each step reports a cache
+hit or the reason for running again.
+
+Git ignores `.build-cache/` at the repository root. Each TOML record names the inputs
+and outputs of one calculation and their SHA-256 hashes. A missing or changed output
+makes that calculation stale. A paper notebook also writes the figures or table for
+LaTeX, so the PDF build can use them directly. Editing a paper's prose leaves those
+calculations current.
+
+The inline examples of a manual page share a record because one block can use a
+variable from another. The record covers the code and block options. Prose, links,
+and citations are processed on every manual build. The cache stores the displayed
+results, so an example that needs a side effect on every build belongs outside it.
+
+`docs/build-cache.jl` lists the Bifrost layers, helper files, data, and Julia environments
+a notebook uses. `docs/example-cache.jl` selects the layers for inline examples. Update
+these declarations when a calculation gains a dependency. A change anywhere in a
+selected layer reruns its consumers. For a release check or an input outside these
+declarations, use `--rebuild`.
 
 ## Notebook pages
 
@@ -64,9 +86,6 @@ Pluto's frontend inside it, so that it opens from `docs/build` as a file; a publ
 CI build writes it with one copy of the frontend beside the pages, so that the site alone
 serves it. A notebook that runs writes its export in both forms into
 `docs/build-notebooks`, so a local build and a served one each find theirs.
-`reuse-notebooks` takes from there the export of a notebook whose file, the helper files
-beside it, the paper's `Manifest.toml`, the Bifrost source of a paper that takes Bifrost
-from the checkout, and the Pluto version are unchanged.
 
 ## Publishing the manual
 
@@ -101,11 +120,9 @@ before anything is pushed:
 Last, it opens every other link of the posted PDFs over the network. It lists a link that
 fails and exits non-zero, and the push stands.
 
-With `publish`, the build runs every notebook again, and each paper makes every
-generated input again. `publish reuse-notebooks`, which a paper's `render.sh --publish`
-runs, keeps the page of each unchanged notebook, and makes again only a paper's
-generated input that is missing, older than its notebook, or older than Bifrost's source,
-`src/` and `ext/`. Each step reports itself as it runs; what the tools print goes to
+To run all calculations before pushing, use
+`julia --project=docs docs/make.jl publish --rebuild`. Each step reports itself as it runs.
+What the tools print goes to
 `docs/publish.log` and to each paper's own logs. A publish needs, besides the manual's
 environment, what each paper's render needs: TeX Live 2024 or later, Python 3.11 or
 later, poppler, and the tools its README names; and, once a PDF is posted, access to
@@ -158,8 +175,7 @@ rules.
 
 [Physics demos](physics-demos.jl) contains seven runnable experiments on fiber
 polarization, material composition, timing, differential group delay, and Raman noise.
-Every documentation build runs its cells in Pluto, including builds with
-`reuse-notebooks`.
+The build records a successful Pluto run and checks its inputs on later builds.
 From the repository root, open the notebook in Pluto:
 
 ```bash

@@ -7,12 +7,8 @@
 #                                counts to number its steps:
 #                                `render_notebook NAME PRODUCT...` runs the notebook
 #                                figures/NAME.jl when a product, relative to paper/, is
-#                                missing or older than it, or rebuild_figures is true.
-#                                A product older than Bifrost's source is counted, or,
-#                                with rebuild_older_than_source true, made again;
-#                                `build_figures` runs build-figures.sh on paper/figures
-#                                when a figure there is older than its TikZ or SVG source,
-#                                or rebuild_figures is true
+#                                missing or stale. build_figures converts the SVG
+#                                and TikZ files. Both honor rebuild_figures.
 #   paper_bibliography DIR REG   optional; writes DIR/references.bib from REG, the
 #                                citation registry refs.bib of the revision rendered
 #   extra_texinputs              optional; folders TeX also searches, separated by ":"
@@ -31,93 +27,55 @@ inputs_log="$build/inputs.log"
 # No figure opens a window, whatever the shell sets.
 julia=(env -u DISPLAY -u WAYLAND_DISPLAY "${JULIA_BIN:-julia}")
 rebuild_figures=false
-rebuild_older_than_source=false
+rebuild_conversions=false
 source "$tools/render-progress.sh"
 # A step names a file of the paper from the paper's folder, and docs/build from the root.
 progress_prefixes=("file://$root/" "$publication/" "$root/")
 source "$paper/tools/hooks.sh"
 
-# The newest file of Bifrost's source, src/ and ext/, once render_notebook has looked;
-# and the number of generated inputs older than it that the render left as they were.
-source_newest=
-older_than_source=0
+figure_cache=("${julia[@]}" --startup-file=no "$tools/figure-cache.jl")
 
-# render_notebook NAME PRODUCT...: run figures/NAME.jl when a product is stale.
 render_notebook() {
-  local name=$1 product file
-  local source="$publication/figures/$name.jl"
-  shift
-  if [[ $rebuild_figures == false ]]; then
-    local rebuild=false
-    for product in "$@"; do
-      if [[ ! -s "$paper/$product" || "$source" -nt "$paper/$product" ]]; then
-        rebuild=true
-      fi
-    done
-    if [[ $rebuild == false ]]; then
-      if [[ -z $source_newest ]]; then
-        while IFS= read -r -d '' file; do
-          if [[ -z $source_newest || "$root/$file" -nt $source_newest ]]; then
-            source_newest=$root/$file
-          fi
-        done < <(git -C "$root" ls-files -z -- src ext)
-      fi
-      local older=0
-      for product in "$@"; do
-        if [[ $source_newest -nt "$paper/$product" ]]; then
-          older=$((older + 1))
-        fi
-      done
-      if [[ $older -eq 0 || $rebuild_older_than_source == false ]]; then
-        older_than_source=$((older_than_source + older))
-        step "$name.jl is up to date"
-        return 0
-      fi
-    fi
+  local name=$1 why=${plan[$1]:?missing notebook in cache plan}
+  if [[ $why == cached ]]; then
+    step "$name.jl cached"
+  else
+    step_run "building $name.jl ($why)" "$inputs_log" \
+      "${figure_cache[@]}" build "$publication" "$name"
   fi
-  step_run "building $name.jl" "$inputs_log" "${julia[@]}" -t 1 "$source"
 }
 
-# build_figures: convert the figures of paper/figures when one is stale.
 build_figures() {
-  local figures="$paper/figures" convert=$rebuild_figures file
-  for file in "$figures"/*.tikz; do
-    [[ -e $file ]] || continue
-    [[ -s ${file%.tikz}.svg && ! $file -nt ${file%.tikz}.svg ]] || convert=true
-  done
-  for file in "$figures"/*.svg; do
-    [[ -e $file && ! -f ${file%.svg}.tikz ]] || continue
-    [[ -s ${file%.svg}.pdf && ! $file -nt ${file%.svg}.pdf ]] || convert=true
-  done
-  if [[ $convert == true ]]; then
-    step_run "converting the figures" "$inputs_log" \
-      "$tools/build-figures.sh" "$figures"
-  else
-    step "the figures are converted"
-  fi
+  local flags=()
+  [[ $rebuild_conversions == false ]] || flags+=(--rebuild)
+  step_build "converting the figures" "$inputs_log" \
+    "$tools/build-figures.sh" "$paper/figures" "${flags[@]}"
 }
 
 # make_inputs: set up the paper's environment and make its generated inputs.
 make_inputs() {
-  local steps=0
+  local progress_done progress_total
+  local steps=0 rows name why
+  local -A plan=()
   if declare -F paper_inputs > /dev/null; then
     steps=$(declare -f paper_inputs |
               grep -cE '^[[:space:]]*(render_notebook|build_figures)([[:space:];]|$)')
   fi
   mkdir -p "$build"
   : > "$inputs_log"
-  phase "Making the generated inputs" $((steps + 1))
+  phase "Making the generated inputs" $((steps + 2))
   step_run "setting up the environment" "$inputs_log" "${julia[@]}" \
     --startup-file=no --project="$publication" -e 'using Pkg; Pkg.instantiate()'
+  rows=$("${figure_cache[@]}" plan "$publication")
+  if [[ -n $rows ]]; then
+    while IFS=$'\t' read -r name why; do
+      [[ $rebuild_figures == false ]] || why=forced
+      plan[$name]=$why
+    done <<< "$rows"
+  fi
+  step "checked notebook inputs and products"
   if declare -F paper_inputs > /dev/null; then
     paper_inputs
-  fi
-  if [[ $older_than_source -eq 1 ]]; then
-    echo "1 generated input is older than Bifrost's source; render.sh --figures" \
-         "rebuilds it"
-  elif [[ $older_than_source -gt 1 ]]; then
-    echo "$older_than_source generated inputs are older than Bifrost's source;" \
-         "render.sh --figures rebuilds them"
   fi
 }
 
