@@ -416,39 +416,145 @@ comparison uses the measured receiver efficiencies, while the allocation of arm 
 the input-power reference, and the cross-polarized contribution affect the absolute
 count prediction. A measurement at this single offset cannot establish the spectral
 shape.
+"""
 
-A second experiment swept the quantum wavelength with a 1550 nm pump and 25 km of
-SMF-28. Its Fig. 1(a) reports counts per unit wavelength. At 1310 and 1290 nm the
-digitized curve gives a ratio of about 6.6, using linear interpolation between
-neighboring points [bibkey:thomas2023a](@cite). To compare like units, integrate each
-channel over the same 0.25 nm filter width and convert the power to a photon rate.
-A common receiver efficiency cancels from the ratio.
+# ╔═╡ e001a860-fec6-4122-ba9c-66bb5f7fd4fa
+md"""
+## How steep is the anti-Stokes tail?
+
+Two measurements sweep the receiver wavelength with a pump near 1550 nm. The
+1310 nm and 1290 nm channels probe frequency shifts of about 35.4 and 39.0 THz.
+To compare spectral shape, divide each trace by its own value at 1310 nm.
+
+- Fig. 1(a) of [bibkey:thomas2023a](@cite) gives photon counts per second per mW
+  of launch power per nm of filter bandwidth. The 1550 nm pump enters 25 km of
+  SMF-28 at 2.05 dBm. We integrate a 0.25 nm band and divide the received power
+  by the photon energy at its center. The common bandwidth and launch power
+  cancel in the ratio.
+- The inset of Fig. 4 of [bibkey:aleksic2015a](@cite) gives received optical power
+  in dBm per 0.1 nm resolution band. The solid blue trace is the measurement,
+  with a 1550.12 nm source at 3.5 dBm and 14 km of standard single-mode fiber.
+  We convert the measured dBm to linear power before normalizing.
+
+Both calculations use forward collection, the SMF-28 attenuation fit at each
+wavelength, 297.15 K, and a rectangular band with the reported width. The comparison
+below covers 1286–1320 nm, inside the 40 THz range of the Hollenbeck–Cantrell response.
 """
 
 # ╔═╡ 764e084e-4645-4198-b74c-2b5055a5ffc1
-begin
-    quantum_pair_wavelengths_m = [1290e-9, 1310e-9]
-    pair_noise_photons_s = map(quantum_pair_wavelengths_m) do λ_m
-        f_p = u.c / 1550e-9
-        f_q = u.c / λ_m
-        offset = f_p - f_q
-        bandwidth = u.c * 0.25e-9 / λ_m^2
-        I_p = 1e-3 / mode_area_eff(fiber.cross_section, 1550e-9, T_ref_K)
-        dBc = nl_intensity(
-            :raman, fiber, f_p, offset, :forward, length_m, I_p; model = :hc,
-            channel = (offset - bandwidth / 2, offset + bandwidth / 2)
-        )
-        1e-3 * 10^(dBc / 10) / (u.ħ * 2π * f_q)
+function tail_band_powers(wavelengths_nm, spool_length_m, pump_nm, pump_dBm, width_nm)
+    p = PathModel()
+    straight!(p; length = spool_length_m)
+    spool = solve(FiberModel(p; cross_section = SMF28(), T_ref_K = T_ref_K))
+    f_p = u.c / (pump_nm * 1e-9)
+    P = 1e-3 * 10^(pump_dBm / 10)
+    I_p = P / mode_area_eff(spool.cross_section, pump_nm * 1e-9, T_ref_K)
+    return map(wavelengths_nm) do λ_nm
+        offset = f_p - u.c / (λ_nm * 1e-9)
+        band = (f_p - u.c / ((λ_nm - width_nm / 2) * 1e-9),
+                f_p - u.c / ((λ_nm + width_nm / 2) * 1e-9))
+        dBc = nl_intensity(:raman, spool, f_p, offset, :forward, spool_length_m, I_p;
+                           model = :hc, channel = band)
+        P * 10^(dBc / 10)
     end
-    pair_ratio = pair_noise_photons_s[2] / pair_noise_photons_s[1]
-    Text("1310 nm / 1290 nm photon rate: $(round(pair_ratio; digits = 2))")
 end
+
+# ╔═╡ c9808cc5-ea88-42e5-b588-7fb1f16b64f8
+begin
+    tail_grid_nm = 1286:1320
+    thomas_power = tail_band_powers(tail_grid_nm, 25e3, 1550, 2.05, 0.25)
+    thomas_photons = thomas_power ./ (2π * u.ħ * u.c ./ (tail_grid_nm .* 1e-9))
+    aleksic_power = tail_band_powers(tail_grid_nm, 14e3, 1550.12, 3.5, 0.1)
+    data_dir = joinpath(@__DIR__, "..", "..", "data", "raman-noise-coexistence")
+    thomas_trace = readdlm(joinpath(data_dir, "thomas2023-fig1a-1550nm.csv"),
+                           ',', Float64; skipstart = 1)
+    aleksic_trace = readdlm(joinpath(data_dir, "aleksic2015-fig4-inset.csv"),
+                            ',', Float64; skipstart = 1)
+    nothing
+end
+
+# ╔═╡ fc1c41aa-d85c-4279-8f9a-5beee4c6eb71
+begin
+    # Linear interpolation between the two adjacent digitized wavelengths.
+    function thomas_reading(λ_nm)
+        i = searchsortedfirst(view(thomas_trace, :, 1), λ_nm)
+        λ1, y1 = thomas_trace[i - 1, :]
+        λ2, y2 = thomas_trace[i, :]
+        rate = y1 + (y2 - y1) * (λ_nm - λ1) / (λ2 - λ1)
+        return (; rate, low = min(y1, y2), high = max(y1, y2))
+    end
+    thomas_1290, thomas_1310 = thomas_reading.((1290, 1310))
+    thomas_ratio = thomas_1310.rate / thomas_1290.rate
+    thomas_lo = thomas_1310.low / thomas_1290.high
+    thomas_hi = thomas_1310.high / thomas_1290.low
+    aleksic_nm = view(aleksic_trace, :, 1)
+    i1290 = findfirst(==(1290), aleksic_nm)
+    i1310 = findfirst(==(1310), aleksic_nm)
+    dbm_1290, dbm_1310 = aleksic_trace[i1290, 2], aleksic_trace[i1310, 2]
+    db_ratio(level_dBm, reference_dBm) = 10^((level_dBm - reference_dBm) / 10)
+    aleksic_ratio = db_ratio(dbm_1310, dbm_1290)
+    aleksic_lo = db_ratio(aleksic_trace[i1310, 3], aleksic_trace[i1290, 4])
+    aleksic_hi = db_ratio(aleksic_trace[i1310, 4], aleksic_trace[i1290, 3])
+    i_short = findfirst(==(1290), tail_grid_nm)
+    i_ref = findfirst(==(1310), tail_grid_nm)
+    thomas_model_ratio = thomas_photons[i_ref] / thomas_photons[i_short]
+    aleksic_model_ratio = aleksic_power[i_ref] / aleksic_power[i_short]
+    md"""
+    | 1310 nm / 1290 nm | Digitized measurement | Hollenbeck–Cantrell |
+    |:---|---:|---:|
+    | Photon count rate, 25 km | $(round(thomas_ratio; digits = 2)) | $(round(thomas_model_ratio; digits = 2)) |
+    | Optical power, 14 km | $(round(aleksic_ratio; digits = 1)) | $(round(aleksic_model_ratio; digits = 2)) |
+    """
+end
+
+# ╔═╡ e34d09df-14d4-4235-b885-56fa825e82b7
+let
+    counts = plot(tail_grid_nm, thomas_photons ./ thomas_photons[i_ref];
+                  label = "Hollenbeck–Cantrell", ylabel = "Relative photon rate",
+                  title = "25 km · 0.25 nm band")
+    in_view = first(tail_grid_nm) .<= thomas_trace[:, 1] .<= last(tail_grid_nm)
+    scatter!(counts, thomas_trace[in_view, 1], thomas_trace[in_view, 2] ./ thomas_1310.rate;
+             label = "Thomas, Fig. 1(a)", markersize = 3, markerstrokewidth = 0)
+    power = plot(tail_grid_nm, aleksic_power ./ aleksic_power[i_ref];
+                 label = "Hollenbeck–Cantrell", ylabel = "Relative optical power",
+                 xlabel = "Receiver wavelength (nm)", title = "14 km · 0.1 nm band")
+    in_view = first(tail_grid_nm) .<= aleksic_trace[:, 1] .<= last(tail_grid_nm)
+    scatter!(power, aleksic_trace[in_view, 1], db_ratio.(aleksic_trace[in_view, 2], dbm_1310);
+             label = "Aleksić, Fig. 4", markersize = 3, markerstrokewidth = 0)
+    for (panel, ratio, lo, hi) in ((counts, thomas_ratio, thomas_lo, thomas_hi),
+                                    (power, aleksic_ratio, aleksic_lo, aleksic_hi))
+        scatter!(panel, [1290], [1 / ratio]; label = "Figure reading at 1290 nm",
+                 yerror = ([1 / ratio - 1 / hi], [1 / lo - 1 / ratio]),
+                 color = :black, markersize = 2)
+    end
+    plot(counts, power; layout = (2, 1), link = :x, xlims = extrema(tail_grid_nm),
+         legend = :topleft, right_margin = 5 * Plots.mm, size = (690, 580))
+end
+
+# ╔═╡ 84de6ab0-a807-4f86-8fd7-3e1fc21811ff
+Markdown.parse("""
+In the 25 km trace, linear interpolation gives $(round(thomas_1290.rate; digits = 2)) and
+$(round(thomas_1310.rate; digits = 2)) kilo-counts/(s·mW·nm) at 1290 and 1310 nm.
+Choosing either neighboring digitized point at each wavelength gives ratios of
+$(round(thomas_lo; digits = 2))–$(round(thomas_hi; digits = 2)). In the 14 km trace, the two
+readings are $(round(dbm_1290; digits = 1)) and $(round(dbm_1310; digits = 1)) dBm. The trace thickness and axis-reading allowance
+give a ratio range of $(round(aleksic_lo; digits = 1))–$(round(aleksic_hi; digits = 1)).
+These ranges describe reading the figures. Neither paper gives an experimental
+uncertainty for this ratio.
+
+With each model curve matched at 1310 nm, its 1290 nm prediction is
+$(round(thomas_ratio / thomas_model_ratio; digits = 1)) times the measured photon count
+in the 25 km experiment and $(round(aleksic_ratio / aleksic_model_ratio; digits = 1))
+times the measured optical power in the 14 km experiment.
+""")
 
 # ╔═╡ c931128c-069a-4290-b669-c5e6fea45acc
 md"""
-The model and measurement both put the lower noise at 1290 nm. The measured decrease
-is steeper than the model gives. A wavelength-dependent filter transmission or detector
-efficiency can also change the measured ratio.
+Normalizing at 1310 nm cancels a common efficiency. Fiber loss,
+filter transmission, detector response, and the proportion of cross-polarized light
+can still vary with wavelength. Fig. 4 gives no separate background trace for the
+14 km measurement. An independent gain measurement near 39 THz would help distinguish
+a material response from these receiver and propagation effects.
 
 ## What the example shows
 
@@ -472,6 +578,7 @@ begin
     Pkg.activate(joinpath(@__DIR__, "..", ".."))
     Pkg.instantiate()
     using Bifrost
+    using DelimitedFiles: readdlm
     using Plots
     using PlutoUI
     using Distributions
@@ -509,6 +616,11 @@ end
 # ╟─6080baa0-f8e1-41b0-8add-d4f9ab830c87
 # ╠═c399a66f-1349-467f-8813-31003814b5e8
 # ╟─1ddc572c-371d-4e12-925d-57af646f992e
+# ╟─e001a860-fec6-4122-ba9c-66bb5f7fd4fa
 # ╠═764e084e-4645-4198-b74c-2b5055a5ffc1
+# ╟─c9808cc5-ea88-42e5-b588-7fb1f16b64f8
+# ╟─fc1c41aa-d85c-4279-8f9a-5beee4c6eb71
+# ╟─e34d09df-14d4-4235-b885-56fa825e82b7
+# ╟─84de6ab0-a807-4f86-8fd7-3e1fc21811ff
 # ╟─c931128c-069a-4290-b669-c5e6fea45acc
 # ╟─73289fbd-a1a0-4a48-9e7d-74b9d62b2656
