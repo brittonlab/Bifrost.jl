@@ -1,12 +1,12 @@
 # Render a paper under publications/ with LuaLaTeX (latexmk) to paper/build/main.pdf.
 #
-# Usage: paper/tools/render.sh [--journal] [--figures] [--publish]
+# Usage: paper/tools/render.sh [--journal] [--rebuild] [--publish]
 #
-# --figures may accompany either of the others; --publish takes no --journal.
+# --rebuild may accompany either of the others; --publish takes no --journal.
 #
-#   (no option)   everything local. Makes the generated inputs that are missing or older
-#                 than their notebook, builds the manual into docs/build if it is stale
-#                 (docs/make.jl reuse-notebooks), and always builds the PDF from main.tex
+#   (no option)   everything local. Refreshes stale figures and tables, builds the
+#                 manual into docs/build if it is stale
+#                 (docs/make.jl), and always builds the PDF from main.tex
 #                 as it stands: the annotated edition, linked to the manual in docs/build
 #                 by file:// URLs, unless the journal switch in main.tex is on. The manual
 #                 is stale when docs/manual-record.jl says so, or a mark of the paper does
@@ -15,13 +15,12 @@
 #                 the paper may lag.
 #   --journal     the journal edition, whatever the switch says: the same main.tex with
 #                 the links off. Builds no manual.
-#   --figures     rebuilds every generated input, and builds the manual with every
-#                 notebook rendered again.
+#   --rebuild     rebuilds every generated input, and builds the manual with every
+#                 notebook rendered again. --figures has the same effect.
 #   --publish     publishes the manual with the annotated PDF of every paper
-#                 (docs/make.jl publish reuse-notebooks, which runs docs/publish.sh). The
+#                 (docs/make.jl publish, which runs docs/publish.sh). The
 #                 manual is built as it is served, keeping the pages of unchanged
-#                 notebooks, and each paper's generated inputs older than Bifrost's source
-#                 are made again; each PDF links to the published manual at the path of
+#                 notebooks and their products. Each PDF links to the manual at the path of
 #                 this commit, v1.0 for a release tag v1.0.x, else draft. This paper's
 #                 paper/build/main.pdf is then the PDF published. Needs a checkout with no
 #                 uncommitted changes, and write access to BIFROST_DOCS_REMOTE.
@@ -37,12 +36,8 @@
 # After LaTeX, check-pdf-links.py opens every link of the annotated edition in docs/build.
 #
 # Internal entry, which a user does not type: with BIFROST_PUBLISH_RENDER set, and no
-# option or --figures alone, a publish renders a paper against the manual it has built
-# into docs/build. The render makes again each generated input that is missing, older
-# than its notebook or older than Bifrost's source, or with --figures every one; resolves
-# the marks at the published address of this commit's manual; checks every link against
-# docs/build; and names the paper in each phase line. It builds no manual.
-#
+# option or --rebuild, the manual has already run the requested notebooks. Only
+# conversion and the PDF build remain for a paper whose products are current.
 # A paper's paper/tools/render.sh sets `paper`, the paper/ folder, and sources this
 # script, which takes the paper's own steps from paper/tools/hooks.sh (render-steps.sh
 # beside it describes them). journal-compare.sh beside it compares the journal edition
@@ -56,7 +51,7 @@ publish=false
 while [ $# -gt 0 ]; do
   case "$1" in
     --journal) edition=journal ;;
-    --figures) rebuild_figures=true ;;
+    --figures|--rebuild) rebuild_figures=true; rebuild_conversions=true ;;
     --publish) publish=true ;;
     -h|--help) sed -n '1,/^[^#]/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
     *) echo "render: unknown argument $1" >&2; exit 2 ;;
@@ -71,20 +66,18 @@ fi
 publishing=false
 if [[ -n ${BIFROST_PUBLISH_RENDER:-} ]]; then
   if [[ $edition == journal || $publish == true ]]; then
-    echo "render: BIFROST_PUBLISH_RENDER takes no option but --figures" >&2
+    echo "render: BIFROST_PUBLISH_RENDER takes no option but --rebuild" >&2
     exit 2
   fi
   publishing=true
-  # What a publish makes again of the paper's generated inputs, besides what is missing
-  # or older than its notebook; --figures makes every one again.
-  rebuild_older_than_source=true
+  rebuild_figures=false
   progress_subject=$(basename "$publication")
 fi
 
 # A publish, of the manual with every paper's PDF, is the manual's own (docs/publish.sh).
 if [[ $publish == true ]]; then
   args=(publish)
-  [[ $rebuild_figures == true ]] || args+=(reuse-notebooks)
+  [[ $rebuild_figures == false ]] || args+=(--rebuild)
   cd "$root"
   exec "${julia[@]}" --startup-file=no --project=docs docs/make.jl "${args[@]}"
 fi
@@ -100,7 +93,7 @@ if [[ $publishing == true && $annotated == false ]]; then
   exit 1
 fi
 
-make_inputs
+inputs_ready=false
 
 # _build_manual ARG...: docs/make.jl ARG..., which writes docs/build for local files,
 # whatever CI says.
@@ -112,7 +105,7 @@ _build_manual() {
 
 # The manual the annotated edition links to: at a publish, the one docs/publish.sh has
 # built into docs/build; otherwise a local build, with file-friendly URLs, which keeps the
-# pages of unchanged notebooks unless --figures asks for every notebook again.
+# pages of unchanged notebooks unless --rebuild asks for every notebook again.
 if [[ $annotated == true ]]; then
   link=$("${julia[@]}" --startup-file=no "$root/docs/manual-version.jl" link)
   resolve=(python3 "$tools/link-anchors.py" "$publication"
@@ -128,7 +121,7 @@ if [[ $annotated == true ]]; then
              "$root/docs/build")/
     phase "Checking the manual in docs/build" 2
     if [[ $rebuild_figures == true ]]; then
-      reason="--figures renders every notebook again"
+      reason="--rebuild renders every notebook again"
       step "it is to be built: $reason"
     else
       reason=$("${julia[@]}" --startup-file=no "$root/docs/manual-record.jl" stale)
@@ -140,26 +133,38 @@ if [[ $annotated == true ]]; then
     fi
     if [[ -n $reason ]]; then
       step "the marks are resolved after the build"
-    elif output=$("${resolve[@]}" --base "$base" 2>&1); then
-      resolved=true
-      step "every mark resolves in it: $(_progress_short "${output##*$'\n'}")"
     else
-      reason=$(printf '%s\n' "$output" | head -n 2 | sed 's/^ *//' | paste -sd ' ')
-      step "it is stale: $reason"
+      # A generated table can contain marks. Resolve against the current table.
+      make_inputs
+      inputs_ready=true
+      if output=$("${resolve[@]}" --base "$base" 2>&1); then
+        resolved=true
+        step "every mark resolves in it: $(_progress_short "${output##*$'\n'}")"
+      else
+        reason=$(printf '%s\n' "$output" | head -n 2 | sed 's/^ *//' | paste -sd ' ')
+        step "it is stale: $reason"
+      fi
     fi
     if [[ -n $reason ]]; then
       phase "Building the manual into docs/build" 1
       : > "$paper/docs-build.log"
-      args=(reuse-notebooks)
-      [[ $rebuild_figures == true ]] && args=()
-      step_run "docs/make.jl${args[*]:+ ${args[*]}}" "$paper/docs-build.log" \
+      args=()
+      [[ $rebuild_figures == false ]] || args+=(--rebuild)
+      step_build "docs/make.jl${args[*]:+ ${args[*]}}" "$paper/docs-build.log" \
         _build_manual "${args[@]}"
+      inputs_ready=false
+      rebuild_figures=false
     fi
+  fi
+  if [[ $inputs_ready == false ]]; then
+    make_inputs
   fi
   if [[ $resolved == false ]]; then
     phase "Resolving the marks" 1
     step_say "link-anchors.py" "${resolve[@]}" --base "$base"
   fi
+else
+  make_inputs
 fi
 
 steps=1

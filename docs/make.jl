@@ -1,19 +1,9 @@
 # Build the documentation website into docs/build, and publish it on request.
 #
-#   julia --project=docs docs/make.jl                   # run every notebook
-#   julia --project=docs docs/make.jl reuse-notebooks   # keep the pages of unchanged
-#                                                       # notebooks
-#   julia --project=docs docs/make.jl publish           # publish, with every paper's PDF
-#   julia --project=docs docs/make.jl publish reuse-notebooks
+#   julia --project=docs docs/make.jl [publish] [--rebuild]
 #
-# The build fails on a broken example, a notebook cell that fails, a citation with no
-# entry in the registry, and a `[[[TODO` marker left on a page.
-#
-# `publish` runs docs/publish.sh, which says what a publish does; with `reuse-notebooks`,
-# it keeps the pages of unchanged notebooks, and of the papers' generated inputs makes
-# again only those that are stale.
-# That script builds the manual through the internal entry `publish-build`, which a user
-# does not type: the manual as it is published, its paper pages linking their PDFs.
+# Unchanged calculations are reused unless --rebuild is given. A publish runs
+# docs/publish.sh, which calls the internal publish-build entry to link the PDFs.
 #
 # The build ends by writing docs/build/manual-record.txt, the files it was built from
 # (docs/manual-record.jl), which a paper's render reads to decide whether to build again.
@@ -23,21 +13,24 @@ include("manual-record.jl")
 include("publication-pdf.jl")
 
 const REPO_ROOT = dirname(@__DIR__)
-unknown = setdiff(ARGS, ["publish", "publish-build", "reuse-notebooks"])
+unknown = setdiff(ARGS, ["publish", "publish-build", "reuse-notebooks", "--rebuild"])
 isempty(unknown) || error("docs/make.jl: unknown arguments $unknown")
+"--rebuild" in ARGS && "reuse-notebooks" in ARGS &&
+    error("give only one of --rebuild and reuse-notebooks")
 if "publish" in ARGS
     "publish-build" in ARGS && error("docs/make.jl: give one of `publish` and " *
                                      "`publish-build`")
     # A publish renders every paper against the manual it builds, before it pushes.
-    reuse = filter(==("reuse-notebooks"), ARGS)
-    exit(run(ignorestatus(`bash $(joinpath(@__DIR__, "publish.sh")) $reuse`)).exitcode)
+    flags = filter(==("--rebuild"), ARGS)
+    exit(run(ignorestatus(`bash $(joinpath(@__DIR__, "publish.sh")) $flags`)).exitcode)
 end
 const PUBLISH = "publish-build" in ARGS
-const REUSE_NOTEBOOKS = "reuse-notebooks" in ARGS
+const REUSE_NOTEBOOKS = "--rebuild" ∉ ARGS
 # A site that is served, published or built by CI, has pretty URLs and serves Pluto's
 # frontend once; a local build opens from docs/build as files.
 const SERVED = PUBLISH || get(ENV, "CI", "false") == "true"
 
+println(stderr, ":: Loading Documenter and Bifrost")
 using Documenter
 using Documenter.Remotes: GitHub
 using DocumenterCitations
@@ -45,6 +38,8 @@ using Bifrost
 
 include("pluto-pages.jl")  # also keeps GR from opening a window for each figure
 include("citation-style.jl")  # the `:bibkeys` citation style
+include("example-cache.jl")
+ExampleCache.REUSE[] = REUSE_NOTEBOOKS
 include("publication-pages.jl")  # the papers' pages and rendered figure notebooks
 
 const MODULES = [
@@ -62,8 +57,7 @@ const MODULES = [
     Bifrost.Plots,
 ]
 
-# Pluto notebooks that are pages, relative to docs/src. Each is run, and its page written
-# beside it, before Documenter reads the sources.
+# Pluto pages, relative to docs/src. Documenter reads their Markdown beside them.
 const NOTEBOOKS = [
     "worked-examples/paddle-polarization-control.jl",
     "worked-examples/doping-from-a-spec-sheet.jl",
@@ -77,8 +71,6 @@ const NOTEBOOKS = [
 # Papers under publications/ whose pages the build writes.
 const PUBLICATIONS = publication_papers(REPO_ROOT)
 
-# The navigation, in reading order, sorted by kind of documentation as the bifrost-docs
-# skill's outline lays it out.
 const PUBLICATION_NAV = publication_pages(PUBLICATIONS; served = SERVED,
                                           published = PUBLISH, reuse = REUSE_NOTEBOOKS)
 const PAGES = [
@@ -189,9 +181,10 @@ const BIBLIOGRAPHY =
     CitationBibliography(refs_bib_abbreviated(REFS_BIB, REFS_ABBREVIATIONS);
                          style = :bibkeys, show_backlinks = false)
 
-run_notebook(joinpath(@__DIR__, "physics-demos.jl"))
+check_notebook(joinpath(@__DIR__, "physics-demos.jl"); reuse = REUSE_NOTEBOOKS)
 notebook_pages(joinpath.(@__DIR__, "src", NOTEBOOKS); reuse = REUSE_NOTEBOOKS)
 
+BuildCache.progress("Building the manual with Documenter")
 makedocs(;
     sitename = "Bifrost",
     authors = "Britton",
@@ -199,6 +192,7 @@ makedocs(;
     modules = MODULES,
     format = Documenter.HTML(;
         prettyurls = SERVED,
+        edit_link = :commit,
         # One `@autodocs` page for all of PathGeometry; exempt from both HTML size limits.
         size_threshold_ignore = ["api/path-geometry.md"],
     ),
@@ -211,6 +205,7 @@ makedocs(;
 
 # Documenter renders an HTML comment in a page's source as text. A marker that must stay
 # out of sight belongs in a `@raw html` block or in a comment inside a `@meta` block.
+BuildCache.progress("Checking rendered pages")
 shown = built_lines(joinpath(@__DIR__, "build"), "&lt;!")
 isempty(shown) || error("an HTML comment shows as text on built pages:\n  " *
                         join(shown, "\n  "))
@@ -218,6 +213,8 @@ isempty(shown) || error("an HTML comment shows as text on built pages:\n  " *
 markers = built_lines(joinpath(@__DIR__, "build"), "[[[TODO")
 isempty(markers) || error("unresolved [[[TODO markers on built pages:\n  " *
                           join(markers, "\n  "))
+
+ExampleCache.finish()
 
 # Last: a build that stops after Documenter has emptied docs/build leaves no record. No
 # published site holds one: docs/publish-push.jl sets it aside while it pushes.

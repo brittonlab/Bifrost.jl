@@ -132,3 +132,11 @@ end
     rm(joinpath(build, MANUAL_RECORD))
     @test manual_stale(root, build) == "docs/build holds no record of a finished build"
 end
+
+@testset "restored files with old timestamps (T-GUARDRAIL)" begin
+    root, build = _mr_repo()
+    file = "src/Bifrost.jl"
+    write(joinpath(root, file), "different contents")
+    _mr_mtime!(joinpath(root, file), _mr_T0)
+    @test manual_stale(root, build) == "$file changed since the last build"
+end

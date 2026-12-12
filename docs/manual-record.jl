@@ -8,7 +8,9 @@
 #   julia --startup-file=no docs/manual-record.jl stale   # prints why docs/build is
 #                                                          # stale, or nothing
 #
-# test/test_manual_record.jl includes this file. It loads no package.
+# test/test_manual_record.jl includes this file.
+
+using SHA: sha256
 
 # The files the manual is built from, as git pathspecs from the repository root: what
 # docs/make.jl, docs/pluto-pages.jl and docs/publication-pages.jl read. Git's ignore rules
@@ -57,7 +59,9 @@ function manual_record_write(build, root; served::Bool, started::Real)
     open(joinpath(build, MANUAL_RECORD), "w") do io
         println(io, "served ", served)
         println(io, "started ", Float64(started))
-        foreach(file -> println(io, file), manual_inputs(root))
+        for file in manual_inputs(root)
+            println(io, bytes2hex(open(sha256, joinpath(root, file))), " ", file)
+        end
     end
     return nothing
 end
@@ -77,12 +81,20 @@ function manual_stale(root, build)
     parse(Bool, last(split(lines[1]))) &&
         return "$(relpath(build, root)) was built to be served"
     started = parse(Float64, last(split(lines[2])))
-    recorded, current = lines[3:end], manual_inputs(root)
+    entries = split.(lines[3:end], ' '; limit = 2)
+    all(e -> length(e) == 2 && length(first(e)) == 64, entries) ||
+        return "manual record has no content hashes"
+    digests = Dict(last(e) => first(e) for e in entries)
+    recorded, current = last.(entries), manual_inputs(root)
     added = setdiff(current, recorded)
     isempty(added) || return "$(first(added)) is new since the last build"
     removed = setdiff(recorded, current)
     isempty(removed) || return "$(first(removed)) is gone since the last build"
-    changed = filter(file -> mtime(joinpath(root, file)) > started, current)
+    # A restored source file can predate the build even when its contents changed.
+    changed = filter(current) do file
+        path = joinpath(root, file)
+        mtime(path) > started || bytes2hex(open(sha256, path)) != digests[file]
+    end
     isempty(changed) && return nothing
     newest = argmax(file -> mtime(joinpath(root, file)), changed)
     others = length(changed) - 1

@@ -34,8 +34,12 @@ _ps_read(site, path) = read(joinpath(site, path), String)
 
 @testset "the frontend's messages are rewritten, and the site passes (T-GUARDRAIL)" begin
     site = _ps_site()
+    # Pluto's bundled assets can retain their read-only package permissions.
+    editor = joinpath(site, "publications/pluto-frontend/editor.js")
+    chmod(editor, 0o444)
     @test publish_site_refusal(site, _ps_MESSAGE) isa String
     @test pluto_frontend_rewrite!(site) == 2
+    @test filemode(editor) & 0o777 == 0o444
     @test _ps_read(site, "publications/pluto-frontend/editor.js") ==
           "$_ps_PROBE;\nwarn(\"Unable to access AI provider domain.\");\n"
     @test _ps_read(site, "publications/pluto-frontend/frontend.js") ==
@@ -93,4 +97,8 @@ end
     refusal = publish_site_refusal(site, "build based on 0a1b2c3, with Claude")
     @test refusal isa String && occursin("the commit message fails the check", refusal) &&
           occursin("ai-name", refusal) && !occursin("the site fails", refusal)
+end
+
+@testset "staged HTML, source and PDF links (T-GUARDRAIL)" begin
+    @test success(`python3 $(joinpath(@__DIR__, "test_publish_links.py"))`)
 end

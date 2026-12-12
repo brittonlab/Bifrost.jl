@@ -1,0 +1,75 @@
+"""T-GUARDRAIL for the links of the assembled site, without network or LaTeX."""
+
+import contextlib
+import importlib.util
+import io
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+root = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("links", root / "docs/check-links.py")
+links = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(links)
+
+
+class PublishedLinks(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.site = Path(tmp.name)
+        self.pdf = Path("publications/demo/demo.pdf")
+        self.page = self.site / self.pdf.parent / "index.html"
+        self.page.parent.mkdir(parents=True)
+        (self.site / self.pdf).write_bytes(b"demo")
+        (self.site / "index.html").write_text('<h2 id="a-b">Anchor</h2>')
+        self.commit = links.git("rev-parse", "HEAD").decode().strip()
+        self.source = f"{links.SOURCE}/blob/{self.commit}/publications/demo/"
+        self.html = ('<meta rel="pluto-cdn-root" href="assets/">'
+                     f'<a href="{self.source}figures/hello.jl">Source</a>'
+                     '<a href="demo.pdf">PDF</a><iframe src="../../#a%2Db"></iframe>')
+
+    def check(self, html, *, pdf_target="#a-b", network=None):
+        self.page.write_text(html)
+        uri = f"{links.posted.SITE}/v1.2/{pdf_target}"
+        errors = io.StringIO()
+        annotations = {uri: [1]} if pdf_target else {}
+        with (patch.object(links.posted.pdf_links, "links", return_value=annotations),
+              patch.object(links.posted, "network_opener", return_value=lambda _: network),
+              contextlib.redirect_stderr(errors),
+              contextlib.redirect_stdout(io.StringIO())):
+            passed = links.check(self.site, ["v1.2.3", "v1.2"], [self.pdf])
+        return passed, errors.getvalue()
+
+    def test_required_links_and_targets(self):
+        self.assertEqual(self.check(self.html), (True, ""))
+        for html, missing in [
+            (self.html.replace('href="demo.pdf"', ''), "missing link to demo.pdf"),
+            (self.html.replace(self.commit, "old"), "expected a source link"),
+            (self.html + f'<a href="{self.source}missing.jl">x</a>', "is absent"),
+            (self.html + f'<a href="{self.source}figures/hello.jl#L999999">x</a>',
+             "invalid line range"),
+            (self.html.replace("a%2Db", "absent"), "no element with that id"),
+            (self.html + '<img src="missing.svg">', "missing file"),
+            (self.html + '<script src="assets/missing.js"></script>', "missing file"),
+        ]:
+            with self.subTest(missing=missing):
+                passed, errors = self.check(html)
+                self.assertFalse(passed)
+                self.assertIn(missing, errors)
+        self.assertFalse(self.check(self.html, pdf_target="#gone")[0])
+        self.assertIn("no annotations", self.check(self.html, pdf_target="")[1])
+        (self.site / self.pdf).unlink()
+        self.assertIn("missing annotated PDF", self.check(self.html)[1])
+
+    def test_external_references(self):
+        html = self.html + '<a href="https://example.org/">reference</a>'
+        self.assertFalse(self.check(html, network="status 404")[0])
+        passed, errors = self.check(html, network="status 403")
+        self.assertTrue(passed)
+        self.assertIn("unverified external reference", errors)
+
+
+if __name__ == "__main__":
+    unittest.main()

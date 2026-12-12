@@ -1,4 +1,2 @@
-# The annotated PDFs of this paper that are posted, one [[posted]] entry each, recorded as
-# the last step of posting one: Post the annotated edition on arXiv, in
-# publications/README.md. publications/tools/check-posted-pdfs.py checks every link of
-# each, and its docstring gives the form of an entry.
+# Record each posted PDF in a separate [[posted]] entry. See the example in
+# publications/tools/check-posted-pdfs.py.

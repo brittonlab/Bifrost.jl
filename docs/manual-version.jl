@@ -17,6 +17,12 @@ const MANUAL_RELEASE_TAG = r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)
 const MANUAL_DRAFT = "draft"
 const MANUAL_REMOTE_DEFAULT = "git@github.com:brittonlab/Bifrost.jl-docs.git"
 
+function github_repository(url)
+    pattern = r"^(?:https://|ssh://git@|git@)github\.com[/:]([^/]+/[^/]+?)(?:\.git)?/?$"i
+    name = match(pattern, url)
+    return isnothing(name) ? nothing : lowercase(name[1])
+end
+
 """
     manual_remote() -> String
 
@@ -91,10 +97,13 @@ function manual_publish_refusal(root, remote)
     changes = readchomp(`git -C $root status --porcelain`)
     isempty(changes) || return "uncommitted changes in $root; every published manual " *
                                "traces to a commit:\n" * changes
-    remote == MANUAL_REMOTE_DEFAULT || return nothing
+    github_repository(remote) == github_repository(MANUAL_REMOTE_DEFAULT) || return nothing
+    origin = readchomp(`git -C $root remote get-url origin`)
+    github_repository(origin) == "brittonlab/bifrost.jl" ||
+        return "source links require origin to point to brittonlab/Bifrost.jl on GitHub"
     # The commits of origin's branches and tags that this clone holds. HEAD is published
     # only if one of them reaches it.
-    tips = first.(split.(readlines(`git -C $root ls-remote origin`)))
+    tips = first.(split.(readlines(`git -C $root ls-remote --heads --tags origin`)))
     check = "--batch-check=%(objecttype) %(objectname)"
     typed = readlines(pipeline(`git -C $root cat-file $check`;
                                stdin = IOBuffer(join(tips, "\n"))))

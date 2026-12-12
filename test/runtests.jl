@@ -79,6 +79,7 @@ end
     _run_test_file(joinpath(@__DIR__, "test_workspace.jl"))
     _run_test_file(joinpath(@__DIR__, "test_manual_version.jl"))
     _run_test_file(joinpath(@__DIR__, "test_manual_record.jl"))
+    _run_test_file(joinpath(@__DIR__, "test_build_cache.jl"))
     _run_test_file(joinpath(@__DIR__, "test_link_anchors.jl"))
     _run_test_file(joinpath(@__DIR__, "test_posted_pdfs.jl"))
     _run_test_file(joinpath(@__DIR__, "test_paper_render.jl"))

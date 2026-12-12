@@ -58,6 +58,14 @@ end
     root = _mv_repo(String[])
     remote = joinpath(mktempdir(), "site.git")
     @test manual_publish_refusal(root, remote) === nothing
+    # A pushed commit in a different repository cannot satisfy a GitHub source link.
+    run(`git -C $root remote add origin https://github.com/other/Bifrost.jl.git`)
+    for site in (MANUAL_REMOTE_DEFAULT, "https://github.com/brittonlab/Bifrost.jl-docs")
+        @test occursin("brittonlab/Bifrost.jl", manual_publish_refusal(root, site))
+    end
+    @test github_repository("git@github.com:brittonlab/Bifrost.jl.git") ==
+          github_repository("https://github.com/brittonlab/Bifrost.jl") ==
+          "brittonlab/bifrost.jl"
     write(joinpath(root, "untracked.txt"), "x")
     refusal = manual_publish_refusal(root, remote)
     @test startswith(refusal, "uncommitted changes in $root")

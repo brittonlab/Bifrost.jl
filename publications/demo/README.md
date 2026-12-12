@@ -21,8 +21,7 @@ PDF. Each mark is a button, a name in teal on a light ground, such as `[generato
 under the equation. Click it, and the manual opens at the docstring of that method: the
 first hop. The docstring's "source" link then opens the definition on GitHub:
 the second hop. `paper/tools/render.sh --journal` renders the same file with no buttons,
-as a journal prints it. [Render a paper](../README.md#render-a-paper) gives the four
-commands: the default, `--journal`, `--figures`, and `--publish`.
+as a journal prints it. See [Render a paper](../README.md#render-a-paper) for options.
 
 ## The mechanism
 
