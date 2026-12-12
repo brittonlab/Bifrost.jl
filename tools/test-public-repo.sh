@@ -164,9 +164,9 @@ state = {
     "repo": {
         "full_name": "lab/pkg", "visibility": "private", "private": True,
         "permissions": everyone, "has_wiki": True, "has_projects": True,
-        "allow_forking": True, "allow_squash_merge": True, "allow_merge_commit": True,
-        "allow_rebase_merge": True, "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
-        "squash_merge_commit_message": "COMMIT_MESSAGES", "delete_branch_on_merge": False,
+        "allow_forking": True, "allow_squash_merge": True, "allow_merge_commit": False,
+        "allow_rebase_merge": True, "merge_commit_title": "MERGE_MESSAGE",
+        "merge_commit_message": "PR_TITLE", "delete_branch_on_merge": False,
         "security_and_analysis": {
             "secret_scanning": {"status": "disabled"},
             "secret_scanning_push_protection": {"status": "disabled"},
@@ -491,11 +491,17 @@ mismatch private "a team that writes" 's["teams"][0]["permissions"]["push"] = Tr
     "writers, teams: readers (pull) may write"
 mismatch private "the wiki on" 's["repo"]["has_wiki"] = True' \
     "features and merging: has_wiki: true, expected false"
-mismatch private "merge commits allowed" 's["repo"]["allow_merge_commit"] = True' \
-    "features and merging: allow_merge_commit"
-mismatch private "the squash message" \
-    's["repo"]["squash_merge_commit_message"] = "COMMIT_MESSAGES"' \
-    "features and merging: squash_merge_commit_message"
+mismatch private "merge commits disabled" 's["repo"]["allow_merge_commit"] = False' \
+    "features and merging: allow_merge_commit: false, expected true"
+mismatch public "squash allowed after going public" \
+    's["repo"]["allow_squash_merge"] = True' \
+    "features and merging: allow_squash_merge: true, expected false" --flip
+mismatch private "rebase allowed" 's["repo"]["allow_rebase_merge"] = True' \
+    "features and merging: allow_rebase_merge: true, expected false"
+mismatch private "the merge title" 's["repo"]["merge_commit_title"] = "MERGE_MESSAGE"' \
+    "features and merging: merge_commit_title"
+mismatch private "the merge message" 's["repo"]["merge_commit_message"] = "PR_TITLE"' \
+    "features and merging: merge_commit_message"
 mismatch private "forking while private" 's["repo"]["allow_forking"] = True' \
     "forking, private: allow_forking: true, expected false"
 mismatch private "selected actions while private" \
