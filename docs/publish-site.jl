@@ -37,7 +37,13 @@ function pluto_frontend_rewrite!(site)
         isvalid(text) || continue
         found = count(PLUTO_AI_WORD, text)
         found == 0 && continue
-        write(path, replace(text, PLUTO_AI_WORD => PLUTO_AI_NEUTRAL))
+        # The copy of Pluto's asset can be read-only. Replace only the staged copy.
+        mktemp(dir) do tmp, io
+            write(io, replace(text, PLUTO_AI_WORD => PLUTO_AI_NEUTRAL))
+            close(io)
+            chmod(tmp, filemode(path) & 0o777)
+            Base.Filesystem.rename(tmp, path)
+        end
         replaced += found
     end
     return replaced
