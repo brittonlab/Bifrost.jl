@@ -1,6 +1,6 @@
 # Build the documentation website into docs/build, and publish it on request.
 #
-#   docs/render.sh [publish] [--rebuild]
+#   docs/render.sh [--publish] [--rebuild | --reuse-notebooks]
 #
 # Unchanged calculations are reused unless --rebuild is given. A publish runs
 # docs/publish.sh, which calls the internal publish-build entry to link the PDFs.
@@ -16,7 +16,7 @@ const REPO_ROOT = dirname(@__DIR__)
 unknown = setdiff(ARGS, ["publish", "publish-build", "reuse-notebooks", "--rebuild"])
 isempty(unknown) || error("docs/make.jl: unknown arguments $unknown")
 "--rebuild" in ARGS && "reuse-notebooks" in ARGS &&
-    error("give only one of --rebuild and reuse-notebooks")
+    error("give only one of --rebuild and --reuse-notebooks")
 if "publish" in ARGS
     "publish-build" in ARGS && error("docs/make.jl: give one of `publish` and " *
                                      "`publish-build`")

@@ -3,7 +3,7 @@ name: Documentation
 on:
   workflow_dispatch:
 
-# Builds the manual as a check; publishing is `docs/render.sh publish`, run by a person.
+# Builds the manual as a check; publishing is `docs/render.sh --publish`, run by a person.
 permissions:
   contents: read
 
