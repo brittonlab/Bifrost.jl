@@ -31,7 +31,10 @@ end
 const _la_ENTRIES = [
     "Bifrost.FiberPath.generator_K-Tuple{Fiber, Real}",
     "Bifrost.FiberPath.generator_K-Tuple{Fiber, StepIndexCrossSection, Real}",
+    "Bifrost.FiberPath.generator_K-Tuple{Fiber, StepIndexCrossSection, Real}-api-observables",
     "Bifrost.FiberPath.generator_Kω-Tuple{Fiber, Real}",
+    "Bifrost.FiberPath.temperature",
+    "Bifrost.FiberPath.temperature-api-observables",
     "Bifrost.FiberCS.StepIndexCrossSection",
     "Bifrost.FiberCS.StepIndexCrossSection-Tuple{Real}",
     "Bifrost.PathIntegral.solve-Tuple{FiberModel, Real}",
@@ -51,6 +54,8 @@ _la_resolved(name, hint = "") = _la_python("""
     """, join(_la_ENTRIES, "|"), name, hint)
 
 @testset "a hint picks one documented method (T-GUARDRAIL)" begin
+    # A cross-listing also has an inventory entry, for both bindings and methods.
+    @test _la_resolved("temperature") == "Bifrost.FiberPath.temperature"
     # Catches an unhinted name with several methods resolved to one of them.
     @test _la_resolved("generator_K") ==
           "paper/main.tex:1: \\src{generator_K}: 2 of 2 docstrings match"
