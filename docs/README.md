@@ -6,10 +6,11 @@ From the repository root, use Julia 1.12 to set up the environment and build the
 
 ```sh
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'  # first build only
-julia --project=docs docs/make.jl
+docs/render.sh
 ```
 
-Open `docs/build/index.html` in a browser. After edits, rerun the second command.
+The last line of a local build gives the full path to the manual root. Open
+`index.html` there in a browser. After edits, rerun `docs/render.sh`.
 Unchanged notebooks and examples are reused. Add `--rebuild` to run them all again.
 
 ## Publication pages
@@ -27,7 +28,7 @@ to `brittonlab/Bifrost.jl` on `origin`. You need the
 [Bifrost.jl-docs](https://github.com/brittonlab/Bifrost.jl-docs).
 
 ```sh
-julia --project=docs docs/make.jl publish
+docs/render.sh publish
 ```
 
 The build checks the pages, PDFs, and source links before pushing. Append `--rebuild`

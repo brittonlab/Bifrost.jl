@@ -1,6 +1,6 @@
 # Build the documentation website into docs/build, and publish it on request.
 #
-#   julia --project=docs docs/make.jl [publish] [--rebuild]
+#   docs/render.sh [publish] [--rebuild]
 #
 # Unchanged calculations are reused unless --rebuild is given. A publish runs
 # docs/publish.sh, which calls the internal publish-build entry to link the PDFs.
@@ -222,3 +222,4 @@ ExampleCache.finish()
 # published site holds one: docs/publish-push.jl sets it aside while it pushes.
 manual_record_write(joinpath(@__DIR__, "build"), REPO_ROOT; served = SERVED,
                     started = BUILD_STARTED)
+SERVED || println(joinpath(@__DIR__, "build"))

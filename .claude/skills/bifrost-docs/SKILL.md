@@ -301,7 +301,7 @@ share its mechanics.
   link. A page written for users speaks only of the public API.
 - **The name is "Bifrost"**, never "Bifrost.jl".
 - **The build is the check.** Build the documentation with
-  `$JULIA_BIN --project=docs docs/make.jl` and read what it reports. An unresolved
+  `docs/render.sh` and read what it reports. An unresolved
   reference, a docstring that reaches no page, and a failing example are each a failure
   to fix, whether the build reports them as errors or as warnings. Build as often as the
   work needs. What the build writes stays out of git, and publishing the documentation is
