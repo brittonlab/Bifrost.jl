@@ -2,6 +2,10 @@
 
 ## Build
 
+The tutorial uses the paper’s TikZ figure. Building it needs LuaLaTeX with TikZ,
+`standalone`, and the TeX Gyre fonts, plus `pdftocairo` and qpdf 11 or later for
+its SVG links.
+
 From the repository root, use Julia 1.12 to set up the environment and build the manual.
 
 ```sh

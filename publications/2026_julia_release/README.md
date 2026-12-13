@@ -113,7 +113,7 @@ below say `<the copied table>`. Run them from this folder in the release checkou
    ```sh
    bundle=paper/build/arxiv
    rm -rf $bundle && mkdir -p $bundle/figures $bundle/paper/figures
-   cp paper/main.tex paper/build/main.bbl ../tools/link-marks.tex $bundle/
+   cp paper/main.tex paper/fonts.tex paper/build/main.bbl ../tools/link-marks.tex $bundle/
    cp <the copied table> $bundle/link-anchors.tex
    cp -r paper/sections paper/listings paper/build/_minted $bundle/
    cp paper/figures/fiber-workflow.tikz $bundle/figures/

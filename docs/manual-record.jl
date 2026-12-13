@@ -24,6 +24,10 @@ const MANUAL_INPUTS = [
     ":(glob)docs/**",  # the pages, the worked-example notebooks, and the build's scripts
     ":(glob)test/*.jl",  # the files a paper's Tests page cites
     ":(glob)test/human/test_helper.jl",  # docs/physics-demos.jl includes it
+    "publications/2026_julia_release/paper/figures/fiber-workflow.tikz",
+    "publications/2026_julia_release/paper/fonts.tex",
+    "publications/tools/link-marks.tex",
+    "publications/tools/link-anchors.py",
     ":(glob)publications/tools/headless.jl",  # every notebook includes it
     ":(glob)publications/*/Project.toml",  # each paper's environment
     ":(glob)publications/*/Manifest.toml",
