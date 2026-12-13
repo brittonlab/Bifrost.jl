@@ -40,6 +40,7 @@ include("pluto-pages.jl")  # also keeps GR from opening a window for each figure
 include("citation-style.jl")  # the `:bibkeys` citation style
 include("example-cache.jl")
 ExampleCache.REUSE[] = REUSE_NOTEBOOKS
+include("example-figures.jl")
 include("publication-pages.jl")  # the papers' pages and rendered figure notebooks
 
 const MODULES = [
@@ -193,6 +194,7 @@ makedocs(;
     format = Documenter.HTML(;
         prettyurls = SERVED,
         edit_link = :commit,
+        search_size_threshold_warn = 1024^2,  # 1 MiB
         # One `@autodocs` page for all of PathGeometry; exempt from both HTML size limits.
         size_threshold_ignore = ["api/path-geometry.md"],
     ),
