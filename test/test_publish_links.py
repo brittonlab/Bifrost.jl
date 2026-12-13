@@ -22,12 +22,16 @@ class PublishedLinks(unittest.TestCase):
         self.pdf = Path("publications/demo/demo.pdf")
         self.page = self.site / self.pdf.parent / "index.html"
         self.page.parent.mkdir(parents=True)
+        self.notebook = self.page.parent / "notebooks/hello.html"
+        self.notebook.parent.mkdir()
+        self.notebook.write_text("<html>Hello</html>")
         (self.site / self.pdf).write_bytes(b"demo")
         (self.site / "index.html").write_text('<h2 id="a-b">Anchor</h2>')
         self.commit = links.git("rev-parse", "HEAD").decode().strip()
         self.source = f"{links.SOURCE}/blob/{self.commit}/publications/demo/"
         self.html = ('<meta rel="pluto-cdn-root" href="assets/">'
                      f'<a href="{self.source}figures/hello.jl">Source</a>'
+                     '<a href="notebooks/hello.html">rendered</a>'
                      '<a href="demo.pdf">PDF</a><iframe src="../../#a%2Db"></iframe>')
 
     def check(self, html, *, pdf_target="#a-b", network=None):
@@ -62,6 +66,17 @@ class PublishedLinks(unittest.TestCase):
         self.assertIn("no annotations", self.check(self.html, pdf_target="")[1])
         (self.site / self.pdf).unlink()
         self.assertIn("missing annotated PDF", self.check(self.html)[1])
+
+    def test_notebook_links(self):
+        # A working link to an index can hide a missing link to the notebook itself.
+        gallery = self.notebook.parent / "index.html"
+        gallery.write_text('<h2 id="demo-hello">Hello</h2>')
+        indirect = self.html.replace("notebooks/hello.html", "notebooks/#demo-hello")
+        self.assertIn("missing link to notebooks/hello.html", self.check(indirect)[1])
+        self.assertIn("notebooks/index.html", self.check(self.html)[1])
+        gallery.unlink()
+        self.notebook.unlink()
+        self.assertIn("notebooks/hello.html: missing file", self.check(self.html)[1])
 
     def test_external_references(self):
         html = self.html + '<a href="https://example.org/">reference</a>'

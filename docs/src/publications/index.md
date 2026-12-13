@@ -36,8 +36,8 @@ Any input may be uncertain. The demonstrations reproduce closed-form results and
 measurements, among them the differential group delay of spun fiber and the geometric
 phase of helically wound fiber.
 
-- [The paper](@ref 2026_julia_release): its abstract and its figures.
-- [The figure notebooks](@ref 2026_julia_release-notebooks), rendered by Pluto.
+- [Read the abstract](@ref 2026_julia_release).
+- [Browse the figures, tables and rendered notebooks](@ref 2026_julia_release-figures).
 
 ## Nonlinear scattering
 
@@ -54,5 +54,5 @@ Brillouin scattering, which the Julia release leaves to it. They are the module
 *Linking a paper to the Bifrost manual* is not a paper: it is the worked example, in
 Bifrost's repository, of how a paper's PDF links to this manual.
 
-- [The demo](@ref demo), its abstract and its figure.
-- [Its figure notebook](@ref demo-notebooks) and [the test it cites](@ref demo-tests).
+- [Read the demo](@ref demo).
+- [Open the figure notebook](demo/notebooks/hello.html) or [see the test](@ref demo-tests).

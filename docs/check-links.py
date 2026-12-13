@@ -111,7 +111,15 @@ def check(site, folders, pdfs):
         manifest = tomllib.loads((ROOT / pdf.parent / "docs-pages.toml").read_text())
         expected = {pdf.name}
         for entry in manifest["float"]:
-            expected.add(f"{SOURCE}/blob/{commit}/{pdf.parent}/{entry['source']}")
+            source = pdf.parent / entry["source"]
+            expected.add(f"{SOURCE}/blob/{commit}/{source}")
+            if source.suffix == ".jl":
+                with (ROOT / source).open() as file:
+                    if file.readline().startswith("### A Pluto.jl notebook ###"):
+                        expected.add(f"notebooks/{source.stem}.html")
+        gallery = "notebooks/index.html"
+        if gallery not in expected and site / pdf.parent / gallery in pages:
+            errors.append(f"{pdf.parent / gallery}: unexpected notebook index")
         for missing in sorted(expected - pages[site / index].anchors):
             errors.append(f"{index}: missing link to {missing}")
         if not (site / pdf).is_file():
