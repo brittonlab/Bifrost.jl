@@ -11,11 +11,13 @@ A solved [`Fiber`](@ref) holds its built path in `fiber.path`.
 ## Authoring
 
 Use a [`PathModel`](@ref) to specify the route of a fiber. To build the geometry
-directly, append segments to a [`PathBuilder`](@ref) and call [`build`](@ref).
+directly, append segments to a [`PathBuilder`](@ref) and call [`build`](@ref). On a
+builder, [`spin!`](@ref) sets the material spin for the segments appended next.
 
 ```@docs
 PathModel
 PathBuilder
+spin!(::PathBuilder)
 build(::PathBuilder)
 ```
 
@@ -35,7 +37,7 @@ The calls below accept a `PathModel`. All except [`labframe!`](@ref) also accept
 | [`straight!`](@ref) | a straight segment |
 
 For these four segment shapes, [Meta](@ref path-segment-meta) can modify the following
-properties.
+properties. [`TwistRate`](@ref) describes the mechanical twist supplied to a segment.
 
 | Segment | Properties |
 | :--- | :--- |
@@ -59,15 +61,6 @@ rotator!(::PathBuilder, ::PolOperator)
 RotatorSegment
 straight!(::PathBuilder)
 StraightSegment
-```
-
-### Spin and twist
-
-[`spin!`](@ref) opens a material-spin run on a builder.
-[`TwistRate`](@ref) describes the mechanical twist supplied to an individual segment.
-
-```@docs
-spin!(::PathBuilder)
 TwistRate
 ```
 
