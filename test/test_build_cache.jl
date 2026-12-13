@@ -42,6 +42,12 @@ end
     covered = keys(BuildCache.snapshot(BuildCache.ALL, String[]))
     @test setdiff(sources, covered) == ["src/python-boundary.jl", "src/python-rules.jl"]
     paper = joinpath(root, "publications", "2026_julia_release")
+    # Editing the surrounding page keeps a notebook, changing its exporter reruns it.
+    notebook = BuildCache.paper_notebook_inputs(paper, "route-frame")
+    @test !haskey(notebook, "docs/publication-pages.jl")
+    @test haskey(notebook, "docs/publication-notebooks.jl")
+    @test haskey(notebook, "docs/pluto-pages.jl")
+    @test issubset(BuildCache.paper_inputs(paper, "route-frame"), notebook)
     plans = BuildCache.products(paper)
     @test length(plans["berry"]) == 3
     for (name, products) in plans

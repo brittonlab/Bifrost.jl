@@ -1,32 +1,27 @@
 # Developing
 
-This page is the source of authority for contributor workflow, extension recipes, and
-the Monte Carlo Measurements (MCM) compatibility contract. Repository-root files such as
-`AGENTS.md` and `ARCHITECTURE.md` summarize the hard invariants for agent tooling and
-cross-reference this page.
+This guide shows how to set up a checkout, test and extend Bifrost, and keep new
+calculations compatible with Monte Carlo Measurements (MCM).
 
 ## Development setup
 
-Install Julia and instantiate the project environment as described in the repository
-`README.md` (Installation section).
+Follow the installation instructions in the repository’s `README.md` to clone Bifrost
+and set up Julia and Python. Run the commands below from the repository root.
 
 ### Development environments
 
-Bifrost is not registered in any Julia registry — the root `Project.toml` *is* the
-package, so `julia --project=. -e 'using Pkg; Pkg.instantiate()'` works directly there.
-Everything under `docs/` uses `docs/Project.toml`. The human-review notebooks, in
-`test/human/` and under `test/reference-data/`, use `test/human/Project.toml`:
+Start Julia with `julia --project=.` to use the package in your checkout. The manual
+uses `docs/Project.toml` and the test suite uses `test/Project.toml`. For the notebooks
+in `test/human/` and `test/reference-data/`, set up the human review environment.
 
 ```bash
 julia --project=test/human -e 'using Pkg; Pkg.instantiate()'
 ```
 
-Both resolve Bifrost to this checkout through a `[sources]` entry, so they instantiate
-from a fresh clone. Each Pluto notebook activates its own environment. The test suite
-uses `test/Project.toml`.
+Each Pluto notebook activates its own environment.
 
-Documentation of every kind, including docstrings and comments in the source, follows the
-`bifrost-docs` skill in `.claude/skills/bifrost-docs/`.
+For pages, docstrings and source comments, follow the repository’s `bifrost-docs`
+style guide.
 
 ### Git hooks (required after cloning)
 
@@ -67,23 +62,18 @@ path must add or extend an MCM test — see [Testing MCM changes](@ref) below.
 
 ## Building the documentation
 
-Documentation is built with [Documenter.jl](https://documenter.juliadocs.org). Source
-markdown lives under `docs/src/`; `docs/make.jl` defines the build and navigation. A
-GitHub Actions workflow (`.github/workflows/Documenter.yml`) rebuilds and deploys the
-site to GitHub Pages when manually dispatched:
-
-```bash
-gh workflow run Documenter.yml --repo brittonlab/Bifrost.jl --ref main
-```
-
-Build the docs locally, from the repository root:
+Edit the Markdown pages in `docs/src/` and the navigation in `docs/make.jl`. Build
+the manual with [Documenter.jl](https://documenter.juliadocs.org) from the repository
+root.
 
 ```bash
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'
 julia --project=docs docs/make.jl
 ```
 
-The rendered site is written to `docs/build/` (open `docs/build/index.html`).
+Open `docs/build/index.html` to preview the manual. The Documentation workflow on
+GitHub checks the build. To publish the manual and annotated PDFs, follow
+`docs/README.md` in the repository.
 
 ## Code organization
 

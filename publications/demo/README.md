@@ -1,11 +1,9 @@
 # Linking a paper to the Bifrost manual
 
-This is not a paper. It is the worked example of how a paper under `publications/` links
-to the Bifrost manual: one figure, and one mark of each kind, each on a sentence that is
-true. Read it to learn how the links work. It is also the acceptance test of
-`publications/tools/` and of a paper's `paper/tools/render.sh`, so render it after
-changing either. [publications/README.md](../README.md) holds the procedures common to
-every paper.
+This worked example shows how to link equations, text and figures in a PDF to the
+Bifrost manual. It includes one figure and one example of each type of link.
+Render it after changing `publications/tools/` or a paper’s `paper/tools/render.sh`
+to check that the links work.
 
 ## See it work
 
@@ -58,9 +56,10 @@ journal edition (`render.sh --journal`) sets no mark and reads no generated tabl
 
 ## The checks
 
-A local render links to `file://…/docs/build/…`. A published one, `render.sh --publish`,
-links to `https://brittonlab.github.io/Bifrost.jl-docs/<path>/…`, where the path is
-`v1.0` for a commit tagged `v1.0.x` and `draft` otherwise (`docs/manual-version.jl`).
+A local PDF links to `file://…/docs/build/…`.
+[Publishing the manual](../../docs/README.md#publishing-the-manual) builds a PDF that
+links to the [online revision](../../docs/README.md#tags-and-manual-revisions).
+
 After LaTeX, `publications/tools/check-pdf-links.py` opens every link in the PDF into the
 manual and fails the render on one that does not land on its anchor, on a row of
 `paper/link-anchors.tex` the PDF does not link to, and on a link to Bifrost's source on
