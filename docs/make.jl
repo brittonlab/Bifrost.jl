@@ -187,6 +187,7 @@ notebook_pages(joinpath.(@__DIR__, "src", NOTEBOOKS); reuse = REUSE_NOTEBOOKS)
 
 BuildCache.progress("Building the manual with Documenter")
 makedocs(;
+    meta = Dict(:CollapsedDocStrings => true),
     sitename = "Bifrost",
     authors = "Britton",
     repo = GitHub("brittonlab", "Bifrost.jl"),
