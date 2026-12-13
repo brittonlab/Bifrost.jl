@@ -106,18 +106,21 @@ function _la_paper(body)
         % \\src{commented_out}.
         \\end{document}
         """)
-    entries = [_la_ENTRIES; "paper-x-hello;std:label"]
+    write(joinpath(root, "docs-pages.toml"), """
+        [[float]]
+        source = "figures/hello.jl"
+        """)
     _la_python("""
         import zlib
         lines = []
-        for entry in sys.argv[3].split("|"):
-            name, _, role = entry.partition(";")
-            lines.append(f"{name} {role or 'jl:method'} 1 api.html#\$ -")
+        for name in sys.argv[3].split("|"):
+            lines.append(f"{name} jl:method 1 api.html#\$ -")
+        lines.append("paper-x-figures std:label -1 publications/paper-x/index.html#\$ -")
         with open(sys.argv[2], "wb") as f:
             f.write(b"# Sphinx inventory version 2\\n# Project: Bifrost\\n"
                     b"# Version: 1.0.2\\n# The remainder of this file is compressed.\\n")
             f.write(zlib.compress("\\n".join(lines).encode()))
-        """, joinpath(root, "objects.inv"), join(entries, "|"))
+        """, joinpath(root, "objects.inv"), join(_la_ENTRIES, "|"))
     return root
 end
 
@@ -149,8 +152,8 @@ end
                    "StepIndexCrossSection, Real}", err)
     @test occursin("paper/main.tex:6: \\src[Fiber, Real]{generator_K}: an inline mark " *
                    "closes its sentence", err)
-    @test occursin("paper/main.tex:7: \\srcdemo{absent.jl}: 0 sections labelled " *
-                   "'paper-x-absent'", err)
+    @test occursin("paper/main.tex:7: \\srcdemo{absent.jl}: " *
+                   "0 sources named 'absent.jl' in docs-pages.toml", err)
     @test !occursin("not_a_mark", err) && !occursin("commented_out", err)
 
     root = _la_paper("""
@@ -168,10 +171,32 @@ end
         "\\linkanchor[xs::StepIndexCrossSection]{api}{generator_K}" *
         "{\\srcpiece{generator\\_}\\srcbreak\\srcpiece{K}}{api.html\\#Bifrost.FiberPath." *
         "generator_K-Tuple\\%7BFiber\\%2C\\%20StepIndexCrossSection\\%2C\\%20Real\\%7D}",
-        "\\linkanchor{demo}{hello.jl}{\\srcpiece{hello.jl}}{api.html\\#paper-x-hello}",
+        "\\linkanchor{demo}{hello.jl}{\\srcpiece{hello.jl}}" *
+        "{publications/paper-x/notebooks/hello.html}",
     ]
     # Catches a table checked against an inventory of another minor version.
     @test first(_la_run(root, "--check", "--release-line", "v1.0"))
     ok, err = _la_run(root, "--check", "--release-line", "v1.1")
     @test !ok && occursin("is of version 1.0.2, not of the v1.1 line", err)
+end
+
+@testset "a notebook link must open its HTML file (T-GUARDRAIL)" begin
+    root = _la_paper("\\srcdemo{hello.jl}")
+    site = mktempdir()
+    dir = mkpath(joinpath(site, "publications", "paper-x", "notebooks"))
+    write(joinpath(dir, "index.html"), "<h2 id=\"paper-x-hello\">Hello</h2>")
+    ok, err = _la_run(root, "--html", site)
+    @test !ok
+    @test occursin("demo hello.jl [] -> publications/paper-x/notebooks/hello.html", err)
+    @test !isfile(joinpath(root, "paper", "link-anchors.tex"))
+    write(joinpath(dir, "hello.html"), "<html>Hello</html>")
+    @test first(_la_run(root, "--html", site))
+    # Two figures can share a notebook. Two notebooks cannot share a target.
+    manifest = joinpath(root, "docs-pages.toml")
+    entry = read(manifest, String)
+    write(manifest, entry, entry)
+    @test first(_la_run(root, "--html", site))
+    write(manifest, entry, replace(entry, "figures/" => "other/"))
+    ok, err = _la_run(root, "--html", site)
+    @test !ok && occursin("2 sources named 'hello.jl' in docs-pages.toml", err)
 end

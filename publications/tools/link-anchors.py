@@ -15,7 +15,8 @@ the manual's objects.inv:
         the entry of the paper's Tests page for the one @testset of test/file.jl whose
         title holds `fragment`, labelled <paper>-test-<file stem>-<slug of fragment>
     \srcdemo{name.jl}
-        the notebook's section of the paper's notebooks page, labelled <paper>-<name>
+        the notebook named in docs-pages.toml, at notebooks/<name>.html relative to
+        the paper's figure list
 
 The slug of a fragment is the fragment in lowercase, with every run of characters other
 than a-z and 0-9 replaced by one "-", and "-" trimmed from both ends. The docs build
@@ -39,8 +40,7 @@ file and line, and leaves no table.
 
 PAPER is the paper's folder, publications/<paper>. INV is the path or URL of the
 objects.inv, and URL the address of the manual it describes, ending in "/". `--html`
-also opens each linked page under SITE, the built manual, and fails unless it holds an
-element with the anchor's id: a second route, independent of the inventory.
+checks that each linked page exists under SITE and holds the requested fragment, if any.
 `--release-line` stops unless the inventory is of that minor version. `--removed-since`
 lists the marks the paper had at git revision REV and has lost, and fails if there are
 any: a mark is removed only by a person.
@@ -52,6 +52,7 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 import urllib.parse
 import urllib.request
 import zlib
@@ -293,6 +294,16 @@ def resolve_label(entries, mark, label):
     return found[0]
 
 
+def resolve_notebook(paper, entries, sources, mark):
+    """Locate a figure notebook beside the paper page in a served or local manual."""
+    figures = resolve_label(entries, mark, f"{paper}-figures")
+    count = sum(path.name == mark.name for path in sources)
+    if count != 1:
+        raise MarkError(mark, f"{count} sources named {mark.name!r} "
+                              "in docs-pages.toml")
+    return urllib.parse.urljoin(figures, f"notebooks/{Path(mark.name).stem}.html")
+
+
 def unbound(root, names):
     """Return the names, of `names`, that no definition of Bifrost carries."""
     if not names:
@@ -311,6 +322,9 @@ def resolve(root, entries, marks):
     paper = root.name
     names = {n for m in marks if m.kind in SECTION_MARKS for n in m.name.split(",")}
     missing = unbound(root, names)
+    if any(mark.kind == "srcdemo" for mark in marks):
+        manifest = tomllib.loads((root / "docs-pages.toml").read_text())
+        sources = {Path(row["source"]) for row in manifest["float"]}
     rows, errors = [], []
     for mark in marks:
         try:
@@ -329,9 +343,8 @@ def resolve(root, entries, marks):
                 rows.append(("test", mark.name, mark.key, "\\srcpiece{test}",
                              resolve_label(entries, mark, label)))
             else:
-                label = f"{paper}-{Path(mark.name).stem}"
                 rows.append(("demo", mark.name, "", shown(mark, mark.name),
-                             resolve_label(entries, mark, label)))
+                             resolve_notebook(paper, entries, sources, mark)))
         except MarkError as error:
             errors.append(error)
     return sorted(set(rows)), errors
@@ -363,17 +376,22 @@ class Ids(html.parser.HTMLParser):
 
 
 def check_html(site, rows):
-    """Return the rows whose page under `site` lacks an element with the anchor's id."""
+    """Return the rows whose page or fragment is absent under `site`."""
     missing, pages = [], {}
     for kind, name, qualifier, _, uri in rows:
         page, _, fragment = uri.partition("#")
         path = Path(site) / urllib.parse.unquote(page)
         path = path / "index.html" if path.is_dir() or not path.suffix else path
+        if not path.is_file():
+            missing.append(f"{kind} {name} [{qualifier}] -> {uri}")
+            continue
+        if not fragment:
+            continue
         if path not in pages:
             parser = Ids()
-            parser.feed(path.read_text() if path.is_file() else "")
+            parser.feed(path.read_text())
             pages[path] = parser.ids
-        if fragment and urllib.parse.unquote(fragment) not in pages[path]:
+        if urllib.parse.unquote(fragment) not in pages[path]:
             missing.append(f"{kind} {name} [{qualifier}] -> {uri}")
     return missing
 

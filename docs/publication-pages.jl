@@ -5,7 +5,7 @@
 #
 #   publications/<paper>/index.md            title, authors, abstract, and figure list;
 #                                            in a published build, a link to the PDF
-#   publications/<paper>/notebooks/index.md  each figure notebook, rendered by Pluto
+#   publications/<paper>/notebooks/*.html    standalone Pluto exports
 #   publications/<paper>/tests.md            each test the paper cites with \srctest
 #
 # Each figure notebook is run, and Pluto's static export of it written to
@@ -15,10 +15,9 @@
 # build it carries its frontend inline, so that it opens from `docs/build` as a file.
 # A run writes the page of both kinds into `docs/build-notebooks`, so that a served build
 # and a local one each reuse theirs.
-# A paper's PDF links to labels these pages define: `<paper>-<notebook>` for a notebook's
-# heading, and that of `_test_label` in `publication-labels.jl` for a test. All of
-# it is build output, kept out of git by `.gitignore`. Requires `pluto-pages.jl`, for
-# `run_notebook`, and `publication-pdf.jl`.
+# A paper's PDF links to the same notebook files as its figure list. For a test it
+# links to the heading given by `_test_label` in `publication-labels.jl`.
+# Requires `pluto-pages.jl` for `run_notebook` and `publication-pdf.jl`.
 
 import Pluto
 using TOML
@@ -123,7 +122,7 @@ function _paper_floats(paper, body)
     return sort(floats; by = float -> startswith(last(float), "Table"))
 end
 
-_label(paper, notebook) = string(paper, "-", first(splitext(basename(notebook))))
+_notebook_file(source) = first(splitext(basename(source))) * ".html"
 
 function _paper_title(paper, root)
     main = _tex_text(joinpath(root, "paper", "main.tex"))
@@ -158,34 +157,9 @@ function _paper_page(paper, root, manifest, floats, commit; published::Bool)
         url = string("https://github.com/brittonlab/Bifrost.jl/blob/", commit,
                      "/publications/", paper, "/", source)
         notebook = _is_notebook(joinpath(root, source)) ?
-                   string("[rendered](@ref ", _label(paper, source), ")") : ""
+                   "[rendered](notebooks/$(_notebook_file(source)))" : ""
         println(io, "| ", number, " | ", entry["shows"], " | [`", basename(source), "`](",
                 url, ") | ", notebook, " |")
-    end
-    return String(take!(io))
-end
-
-function _notebooks_page(paper, root, manifest, floats, commit, notebooks)
-    numbers = Dict(floats)
-    io = IOBuffer()
-    println(io, "# [Figure notebooks](@id ", paper, "-notebooks)\n")
-    println(io, "Each figure notebook of the paper, as Pluto shows it after one run. Its ",
-            "controls do not respond here; to change a value, open the notebook in Pluto ",
-            "from `publications/", paper, "` in a copy of Bifrost's repository.\n")
-    for source in notebooks
-        name = basename(source)
-        stem = first(splitext(name))
-        made = [numbers[entry["label"]] for entry in manifest["float"]
-                if entry["source"] == source]
-        url = string("https://github.com/brittonlab/Bifrost.jl/blob/", commit,
-                     "/publications/", paper, "/", source)
-        println(io, "## [`", name, "`](@id ", _label(paper, source), ")\n")
-        println(io, "Makes ", join(made, ", ", " and "), ". [Source](", url, ").\n")
-        println(io, "```@raw html")
-        println(io, "<p><a href=\"", stem, ".html\">Open the notebook on its own page</a></p>")
-        println(io, "<iframe src=\"", stem, ".html\" title=\"", name, "\" loading=\"lazy\" ",
-                "style=\"width: 100%; height: 80vh; border: 1px solid #ccc;\"></iframe>")
-        println(io, "```\n")
     end
     return String(take!(io))
 end
@@ -295,11 +269,15 @@ function publication_pages(papers; served::Bool, published::Bool, reuse::Bool = 
         tests = _test_entries(paper, root)
 
         pages = joinpath(PUBLICATION_PAGES_DIR, paper)
-        mkpath(joinpath(pages, "notebooks"))
-        current = Set(first(splitext(basename(source))) * ".html" for source in notebooks)
-        for file in readdir(joinpath(pages, "notebooks"))
-            endswith(file, ".html") && file ∉ current &&
-                rm(joinpath(pages, "notebooks", file))
+        exports = mkpath(joinpath(pages, "notebooks"))
+        rm(joinpath(exports, "index.md"); force = true)
+        current = Set(_notebook_file.(notebooks))
+        if length(current) != length(notebooks)
+            throw(PublicationPageError(paper,
+                "notebook exports share a file name among " * join(notebooks, ", ")))
+        end
+        for file in readdir(exports)
+            endswith(file, ".html") && file ∉ current && rm(joinpath(exports, file))
         end
         # The paper's environment is set up once, before its notebooks run side by side.
         products = BuildCache.products(root)
@@ -307,7 +285,7 @@ function publication_pages(papers; served::Bool, published::Bool, reuse::Bool = 
         setup = "using Pkg; Pkg.instantiate(); Pkg.precompile()"
         run(`$(Base.julia_cmd()) --startup-file=no --project=$root -e $setup`)
         asyncmap(notebooks; ntasks = 4) do source
-            html = joinpath(pages, "notebooks", first(splitext(basename(source))) * ".html")
+            html = joinpath(exports, _notebook_file(source))
             static_notebook(root, joinpath(root, source), html,
                             joinpath(PUBLICATION_KEPT_DIR, paper), products; served, reuse)
         end
@@ -319,14 +297,11 @@ function publication_pages(papers; served::Bool, published::Bool, reuse::Bool = 
         end
         write_page("index.md", "paper/main.tex",
                    _paper_page(paper, root, manifest, floats, commit; published))
-        write_page("notebooks/index.md", "docs-pages.toml",
-                   _notebooks_page(paper, root, manifest, floats, commit, notebooks))
         rm(joinpath(pages, "tests.md"); force = true)
         isempty(tests) ||
             write_page("tests.md", "paper/main.tex", _tests_page(paper, tests, commit))
         push!(nav, manifest["nav"] => [
             "Paper" => "publications/$paper/index.md",
-            "Figure notebooks" => "publications/$paper/notebooks/index.md",
             (isempty(tests) ? [] : ["Tests" => "publications/$paper/tests.md"])...,
         ])
     end

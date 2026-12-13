@@ -139,7 +139,7 @@ A mark names the definition exactly as it is spelled in the source, Greek letter
   paragraph of each demonstration subsection. In the annotated edition it adds the
   sentence "The demonstration source is [file.jl]." Name the notebooks in the paper's
   `figures/` that make the subsection's figures, separated by commas, and leave out the
-  helpers they include. A notebook has a section only if `docs-pages.toml` names it as
+  helpers they include. A notebook has a page only if `docs-pages.toml` names it as
   the source of a float.
 - **Several names:** separate them with commas and no spaces, `\eqsrc{a,b}`. They share
   one pair of brackets, as do adjacent inline marks.
@@ -164,7 +164,8 @@ The render stops before LaTeX and names each mark with its file and line:
 
 - `0 of 1 docstrings match the hint 'struct'`: the hint picks no documented method; the
   candidates follow. Without a hint, `2 of 2 docstrings match`: the name needs one.
-- `0 sections labelled '...'`: no section, Tests page entry or notebook has that label.
+- `0 sources named '...' in docs-pages.toml`: the named file must make a listed float.
+- `0 sections labelled '...'`: no section or Tests page entry has that label.
   For `\srctest`, the docs build has already stopped on a fragment held by no testset
   title, or by several, in `test/file.jl`.
 - `no definition in Bifrost or its submodules`: the name of a `\docsec` is not defined.
