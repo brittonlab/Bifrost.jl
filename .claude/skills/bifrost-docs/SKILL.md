@@ -204,7 +204,8 @@ A page, a docstring, or a file gives each concept one name and each symbol one m
 ### References to the literature
 
 - **Cite a work by its key in the registry.** Every work Bifrost cites has one BibTeX
-  record in `src/utils/refs.bib`, the only file in the repository that holds a DOI. A key
+  record in `src/utils/refs.bib`. The README and `CITATION.cff` reproduce Bifrost's
+  own software DOI from that registry. A key
   is the first author's last name, the year, and a letter that is always present, in
   lowercase ASCII, as in `ulrich1980a`; a second work by the same first author and year
   takes `b`. The name loses its accents, and a letter with no ASCII base is spelled out:
@@ -284,7 +285,8 @@ share its mechanics.
   block. This form works unchanged in docstrings, pages, and notebook cells.
 - **Citations.** Cite as `[bibkey:ulrich1980a](@cite)`. The reader sees "[ulrich1980a]",
   linked to the work's entry on the Bibliography page, which the build makes from the
-  registry and which links each entry's DOI as `https://dx.doi.org/<doi>`. Rendered text
+  registry and which links each entry's DOI as `https://dx.doi.org/<doi>`, except for
+  Bifrost's own Zenodo DOI, which links through `https://doi.org/`. Rendered text
   writes no DOI of its own.
 - **A reference must land on a rendered page.** ``[`name`](@ref)`` resolves only if `name`
   has a docstring and that docstring is placed on some page under `docs/src`. Check both
