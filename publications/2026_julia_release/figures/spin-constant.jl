@@ -44,10 +44,11 @@ the effective length ``L_\mathrm{eff}`` (Eq. `eq:dgdexact`); both are written ou
 Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/spin-constant.jl [output folder]
+julia publications/2026_julia_release/figures/spin-constant.jl [output folder]
 ```
 
-The figure goes to `paper/figures`, unless an output folder is given.
+The figure goes to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ 76be91ce-522f-52d2-94fc-19fdcc197eb5

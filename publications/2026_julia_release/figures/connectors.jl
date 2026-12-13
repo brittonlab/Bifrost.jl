@@ -39,10 +39,11 @@ before the connector, and the connector's expansion joint takes up the change in
 Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/connectors.jl [output folder]
+julia publications/2026_julia_release/figures/connectors.jl [output folder]
 ```
 
-The figure goes to `paper/figures`, unless an output folder is given.
+The figure goes to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ 7b46da83-648b-40dc-82cb-1a0a457e67af

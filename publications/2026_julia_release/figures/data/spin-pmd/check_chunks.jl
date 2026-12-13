@@ -1,6 +1,8 @@
 # Does a chunked solve reproduce the single solve of the same fiber? Tries both signs of
 # the plane shift and of the rotation; exactly one pairing should agree.
-#   julia check_chunks.jl <nperiods> <per_section> <chunk_periods> <N>
+#   pub=publications/2026_julia_release
+#   julia --project="$pub" "$pub/figures/data/spin-pmd/check_chunks.jl" \
+#       <nperiods> <per_section> <chunk_periods> <N>
 include(joinpath(@__DIR__, "literal.jl"))
 nper, per_section, chunk_periods, N = parse.(Int, ARGS[1:4])
 periods = draw_periods(Xoshiro(7), nper, 0.24e-6, per_section)

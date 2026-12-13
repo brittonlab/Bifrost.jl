@@ -47,10 +47,11 @@ It writes `berry-paths.svg`, panels (a1) and (a2), whose PDF
 Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/berry.jl [output folder]
+julia publications/2026_julia_release/figures/berry.jl [output folder]
 ```
 
-The figures go to `paper/figures`, unless an output folder is given.
+The figures go to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ 2e117e64-0bbd-522b-ab0d-763f8176796f

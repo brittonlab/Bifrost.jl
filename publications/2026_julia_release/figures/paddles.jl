@@ -46,10 +46,11 @@ independently of Bifrost.jl.
 Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/paddles.jl [output folder]
+julia publications/2026_julia_release/figures/paddles.jl [output folder]
 ```
 
-The figure goes to `paper/figures`, unless an output folder is given.
+The figure goes to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ 3e879abd-0b16-532e-ab3b-acb5849d0d44

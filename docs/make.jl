@@ -1,6 +1,6 @@
 # Build the documentation website into docs/build, and publish it on request.
 #
-#   julia --project=docs docs/make.jl [publish] [--rebuild]
+#   docs/render.sh [publish] [--rebuild]
 #
 # Unchanged calculations are reused unless --rebuild is given. A publish runs
 # docs/publish.sh, which calls the internal publish-build entry to link the PDFs.
@@ -187,6 +187,7 @@ notebook_pages(joinpath.(@__DIR__, "src", NOTEBOOKS); reuse = REUSE_NOTEBOOKS)
 
 BuildCache.progress("Building the manual with Documenter")
 makedocs(;
+    meta = Dict(:CollapsedDocStrings => true),
     sitename = "Bifrost",
     authors = "Britton",
     repo = GitHub("brittonlab", "Bifrost.jl"),
@@ -195,7 +196,7 @@ makedocs(;
         prettyurls = SERVED,
         edit_link = :commit,
         search_size_threshold_warn = 1024^2,  # 1 MiB
-        # One `@autodocs` page for all of PathGeometry; exempt from both HTML size limits.
+        # The Paths reference keeps segment and path methods together on one page.
         size_threshold_ignore = ["api/path-geometry.md"],
     ),
     pages = PAGES,
@@ -218,7 +219,11 @@ isempty(markers) || error("unresolved [[[TODO markers on built pages:\n  " *
 
 ExampleCache.finish()
 
+tutorial_dir = joinpath(@__DIR__, "build", "tutorials", SERVED ? "basic-usage" : "")
+run(`python3 $(joinpath(@__DIR__, "render-workflow.py")) $tutorial_dir`)
+
 # Last: a build that stops after Documenter has emptied docs/build leaves no record. No
 # published site holds one: docs/publish-push.jl sets it aside while it pushes.
 manual_record_write(joinpath(@__DIR__, "build"), REPO_ROOT; served = SERVED,
                     started = BUILD_STARTED)
+SERVED || println(joinpath(@__DIR__, "build"))

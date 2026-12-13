@@ -43,10 +43,11 @@ coils of radius 0.1 to 3 m and compares.
 Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/spin-bend.jl [output folder]
+julia publications/2026_julia_release/figures/spin-bend.jl [output folder]
 ```
 
-The figure goes to `paper/figures`, unless an output folder is given.
+The figure goes to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ 2f7011df-5d72-5d5e-b9dc-2bfbffb612d1

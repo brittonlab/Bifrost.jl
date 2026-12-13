@@ -7,19 +7,19 @@ to check that the links work.
 
 ## See it work
 
-From this folder, run
+From the repository root, run
 
 ```sh
-paper/tools/render.sh
+publications/demo/paper/tools/render.sh
 ```
 
 It builds the manual into `docs/build` at the repository root, unless that build is
-current, and the demo's annotated edition, `paper/build/main.pdf`, linked to it. Open the
+current, and the demo's annotated edition,
+`publications/demo/paper/build/main.pdf`, linked to it. Open the
 PDF. Each mark is a button, a name in teal on a light ground, such as `[generator_K]`
 under the equation. Click it, and the manual opens at the docstring of that method: the
 first hop. The docstring's "source" link then opens the definition on GitHub:
-the second hop. `paper/tools/render.sh --journal` renders the same file with no buttons,
-as a journal prints it. See [Render a paper](../README.md#render-a-paper) for options.
+the second hop. Add `--journal` to the render command to build the journal edition. See [Render a paper](../README.md#render-a-paper) for options.
 
 ## The mechanism
 
@@ -66,9 +66,11 @@ After LaTeX, `publications/tools/check-pdf-links.py` opens every link in the PDF
 manual and fails the render on one that does not land on its anchor, on a row of
 `paper/link-anchors.tex` the PDF does not link to, and on a link to Bifrost's source on
 GitHub or to the manual's site outside the base; it counts, and does not open, any other
-link, such as a DOI. Once the manual is served, check the PDF over HTTPS, from this
-folder:
+link, such as a DOI. Once the manual is served, check the PDF over HTTPS
+from the repository root:
 
 ```sh
-python3 ../tools/check-pdf-links.py paper/build/main.pdf paper/link-anchors.tex
+paper=publications/demo/paper
+python3 publications/tools/check-pdf-links.py "$paper/build/main.pdf" \
+    "$paper/link-anchors.tex"
 ```

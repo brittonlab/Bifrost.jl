@@ -3,7 +3,8 @@
 # the cells that errored after each step and stops with an error if any did. A notebook
 # writes its figures whenever it runs, into paper/figures.
 #
-#     julia --project=. figures/check-pluto.jl [notebook.jl ...]
+#     pub=publications/2026_julia_release
+#     julia --project="$pub" "$pub/figures/check-pluto.jl" [notebook.jl ...]
 #
 # With no notebook named, it checks every notebook in figures/.
 import Pluto

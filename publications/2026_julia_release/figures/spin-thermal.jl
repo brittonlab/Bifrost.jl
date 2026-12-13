@@ -44,10 +44,11 @@ spun and unspun.
 Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/spin-thermal.jl [output folder]
+julia publications/2026_julia_release/figures/spin-thermal.jl [output folder]
 ```
 
-The figure goes to `paper/figures`, unless an output folder is given.
+The figure goes to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ eb692a51-9f63-565b-8006-84d306b0333b

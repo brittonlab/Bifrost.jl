@@ -20,11 +20,13 @@ The scripts beside them made them:
 The steps their comments mention are stages of the study that led to this stand-in;
 regenerating the data needs none of them.
 
-To regenerate the data, run one process per file from `publications/2026_julia_release`,
+To regenerate the data, run one process per file from the repository root,
 with the core axis ratio of the figure:
 
 ```bash
-AXIS_RATIO=1.0045 julia --project=. figures/data/spin-pmd/bigrun.jl 1 128 big_1.csv
+pub=publications/2026_julia_release
+data="$pub/figures/data/spin-pmd"
+AXIS_RATIO=1.0045 julia --project="$pub" "$data/bigrun.jl" 1 128 big_1.csv
 ```
 
 and likewise for fibers 129 to 256, 257 to 384, and 385 to 512. A run keeps the rows

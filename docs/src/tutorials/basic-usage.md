@@ -6,11 +6,16 @@ delay and its retardance, first for a radius that is known and then for a radius
 known only to within a few millimeters, and it ends with the retardance across the telecom
 bands. Along the way it uses every object that a Bifrost calculation passes through.
 
-![The objects of a Bifrost calculation and the calls that make them, in
-order.](../assets/basic-usage-flow.svg)
+```@raw html
+<object data="fiber-workflow.svg" type="image/svg+xml" width="100%"
+        aria-label="The five stages of a fiber calculation and their inputs">
+  <a href="fiber-workflow.svg">Open the fiber workflow diagram</a>
+</object>
+```
 
-The figure shows those objects, each made from the one above it, with the call that makes
-it written beside the arrow.
+Follow the center column from the path you specify to the solution you read. Dashed
+arrows show where inputs enter the calculation. Select a highlighted name to open its
+API reference.
 
 To follow along, start Julia from a copy of Bifrost's repository, in the environment that
 holds Bifrost together with the plotting and statistics packages used below:

@@ -53,7 +53,10 @@ end
         wrapper = joinpath(_pr_PUBLICATIONS, paper, "paper", "tools", "render.sh")
         # A regression must stop before it can run the real documentation build.
         render = addenv(`bash $wrapper`, "JULIA_BIN" => "false")
-        @test !occursin("--publish", read(`$render --help`, String))
+        entry = relpath(wrapper, dirname(_pr_PUBLICATIONS))
+        help = read(Cmd(`bash $entry --help`; dir = dirname(_pr_PUBLICATIONS)), String)
+        @test occursin("Usage: $entry ", help)
+        @test !occursin("--publish", help)
         cmd = pipeline(ignorestatus(`$render --publish`); stderr = devnull)
         @test run(cmd).exitcode == 2
     end
@@ -73,4 +76,40 @@ end
         esac
         """)) == 2
     @test length(_pr_option_lines("[[ \$# -gt 0 ]] && shift")) == 1
+end
+
+@testset "fast preview needs only the bibliography and LaTeX (T-GUARDRAIL)" begin
+    mktempdir() do root
+        run(`git init -q $root`)
+        tools = mkpath(joinpath(root, "publications", "tools"))
+        for file in ("render.sh", "render-steps.sh", "render-progress.sh")
+            cp(joinpath(_pr_PUBLICATIONS, "tools", file), joinpath(tools, file))
+        end
+        paper = joinpath(root, "publications", "fixture", "paper")
+        hooks = mkpath(joinpath(paper, "tools"))
+        wrapper = joinpath(hooks, "render.sh")
+        cp(joinpath(_pr_PUBLICATIONS, "demo", "paper", "tools", "render.sh"), wrapper)
+        write(joinpath(hooks, "hooks.sh"), raw"""
+            paper_inputs() { return 1; }
+            paper_bibliography() { echo "updated" > "$1/references.bib"; }
+            """)
+        write(joinpath(paper, "main.tex"), "")
+        # No docs tree, figure inputs, or link-checking tools exist in the fixture.
+        bin = mkpath(joinpath(root, "bin"))
+        latexmk = joinpath(bin, "latexmk")
+        write(latexmk, raw"""#!/bin/sh
+            test -s references.bib || exit 1
+            printf '%s\n' "$@" > latex-args
+            """)
+        chmod(latexmk, 0o755)
+        cmd = addenv(`bash $wrapper --fast`, "JULIA_BIN" => "false",
+                     "PATH" => bin * ":" * ENV["PATH"])
+        @test success(pipeline(cmd; stdout = devnull))
+        args = readlines(joinpath(paper, "latex-args"))
+        @test "-usepretex=\\def\\journaledition{}" in args
+        @test !ispath(joinpath(root, "docs"))
+        for conflict in (`$cmd --rebuild`, addenv(cmd, "BIFROST_PUBLISH_RENDER" => "1"))
+            @test run(pipeline(ignorestatus(conflict); stderr = devnull)).exitcode == 2
+        end
+    end
 end

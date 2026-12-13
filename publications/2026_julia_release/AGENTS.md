@@ -1,8 +1,8 @@
 # The Bifrost.jl release paper
 
-This folder holds the Bifrost.jl release paper. Paths below are relative to it, and
-commands run from it. The repository's `AGENTS.md` applies here too; where the two
-disagree, this file wins for the paper.
+Run publication commands from the repository root. File references below are relative to
+the publication folder. The repository's `AGENTS.md` also applies here, with this file
+taking precedence for the paper.
 
 - `paper/`: the LaTeX draft for Physical Review Applied (REVTeX 4.2).
 - `figures/`: the Pluto notebooks that make the demonstration figures.
@@ -12,18 +12,20 @@ repository.
 
 ## Commands
 
-- **Build the paper.** `paper/tools/render.sh` writes `paper/build/main.pdf`. See
+- **Build the paper.** `publications/2026_julia_release/paper/tools/render.sh` writes
+  `paper/build/main.pdf`. See
   [Render a paper](../README.md#render-a-paper) for local options. REVTeX 4.2 comes
   from `paper/revtex/`, since the local TeX Live has none.
   [Publish the manual](../../docs/README.md#publishing-the-manual) with all annotated
   PDFs only when the user asks.
 - **Demonstration figures:** each comes from a Pluto notebook in `figures/`, listed in
-  [Rebuild figures](README.md#rebuild-figures). Run one headless from this folder,
-  `julia figures/<name>.jl [output folder]`; it writes into `paper/figures` unless given
-  a folder. Keep a notebook's file in the order and format Pluto saves it. Its setup cell
-  includes `../tools/headless.jl` before it loads any package, so that no figure opens a
-  window. Write its code as the repository's `bifrost-docs` skill asks of examples:
-  linear, one verb to a line, no helper functions, a loop only for a sweep. Closed-form
+  [Rebuild figures](README.md#rebuild-figures). Run one headless with
+  `julia publications/2026_julia_release/figures/<name>.jl [output folder]`. The default
+  output is the paper’s `paper/figures`. Keep each notebook in the order and format
+  Pluto saves.
+  Its setup cell includes `../tools/headless.jl` before it loads any package, so that no
+  figure opens a window. Write its code as the repository's `bifrost-docs` skill asks of
+  examples: linear, one verb to a line, no helper functions, a loop only for a sweep. Closed-form
   theory and folded plot code may stay functions. After changing a notebook, check it in
   Pluto with `figures/check-pluto.jl`, as described in
   [Work in Pluto](README.md#work-in-pluto).
@@ -43,9 +45,10 @@ repository.
   the `bifrost-docs` skill says; `paper/references-local.bib` holds only what the registry
   cannot, such as a work in preparation. `render.sh` writes `paper/references.bib` from
   the two before each build: never edit or commit it.
-- **Rebuild figures:** `../tools/build-figures.sh paper/figures`. The notebooks generate
-  the SVGs and PDFs. Keep hand-made figure sources in `figures/`. The paper inputs the
-  workflow diagram directly from `paper/figures/fiber-workflow.tikz`.
+- **Rebuild figures:**
+  `publications/tools/build-figures.sh publications/2026_julia_release/paper/figures`.
+  The notebooks generate the SVGs and PDFs. Keep hand-made figure sources in `figures/`.
+  The paper inputs the workflow diagram directly from `paper/figures/fiber-workflow.tikz`.
 - **Documentation pages:** the documentation build writes the paper's pages and renders
   each figure notebook to a static page, from the paper's source and `docs-pages.toml`.
   A new or relabeled figure or table needs its entry there, or the build stops. The

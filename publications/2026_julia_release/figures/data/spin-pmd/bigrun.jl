@@ -1,6 +1,8 @@
 # Step 3: two-arc stand-in, setting (a) (A0 = 0.24 µm, 300 periods ≈ 0.3 m per section),
 # DGD at log-spaced lengths to 100 000 sections (≈ 30 km), one fiber per seed.
-#   julia bigrun.jl <first r> <last r> <out.csv> [nmax]
+#   pub=publications/2026_julia_release
+#   julia --project="$pub" "$pub/figures/data/spin-pmd/bigrun.jl" \
+#       <first r> <last r> <out.csv> [nmax]
 # Fiber r uses Xoshiro(1000 + r), the same stream as draw_periods in step 2, so fibers
 # 1–64 at 330 sections repeat the step-2 stand-in. Rows already in <out.csv> are kept and
 # their fibers skipped, so a restart resumes.

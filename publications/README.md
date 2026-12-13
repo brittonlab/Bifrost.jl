@@ -9,20 +9,26 @@ also needs minted 3, TeX Gyre fonts, Tectonic, `rsvg-convert`, and `xmllint`.
 To build the release paper, start at the repository root.
 
 ```sh
-cd publications/2026_julia_release
-paper/tools/render.sh
+publications/2026_julia_release/paper/tools/render.sh
 ```
 
-Open `paper/build/main.pdf`. Its links open the local manual, which the renderer builds
-as needed. After editing the text, rerun `paper/tools/render.sh` from the paper’s
-directory. It reuses unchanged figures and tables.
+Open `publications/2026_julia_release/paper/build/main.pdf`. Its links open the local
+manual, which the renderer builds as needed. Rerun the same command after editing the
+paper. It reuses unchanged figures and tables.
 
-| Task | Command |
-| --- | --- |
-| Build the journal PDF without manual links | `paper/tools/render.sh --journal` |
-| Recompute all figures, tables, and manual examples | `paper/tools/render.sh --rebuild` |
+Add `--journal` to build the journal PDF without manual links. Add `--rebuild` to
+recompute all figures, tables, and manual examples.
 
-Both editions write to `paper/build/main.pdf`.
+For a quick check of LaTeX equations, use `--fast`:
+
+```sh
+publications/2026_julia_release/paper/tools/render.sh --fast
+```
+
+This rebuilds the bibliography and typesets the PDF with the figures and tables already
+on disk. It skips figure generation and conversion, omits the links into the manual,
+runs no link checks, and leaves `docs/` untouched. LaTeX reports any missing input.
+All modes write to the same `paper/build/main.pdf` inside the publication.
 
 ## Release a PDF
 

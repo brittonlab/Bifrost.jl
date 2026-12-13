@@ -39,10 +39,11 @@ unspun fiber when the spin is fast. Bifrost.jl integrates the sinusoidal profile
 Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/spin-sinusoidal.jl [output folder]
+julia publications/2026_julia_release/figures/spin-sinusoidal.jl [output folder]
 ```
 
-The figure goes to `paper/figures`, unless an output folder is given.
+The figure goes to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ 3e96d237-406e-5863-9073-b2996a8eb896
