@@ -11,14 +11,16 @@ command, "{\\c{C}}", which BibTeX abbreviates whole. Other fields are copied unc
     paper=publications/2026_julia_release/paper
     python3 "$paper/tools/gen-references.py" REGISTRY LOCAL OUTPUT
 
-The paper renderer runs it before every build; OUTPUT is not committed. Needs Python 3.11 or
-later, for tomllib.
+The paper renderer runs it before every build. It also writes bifrost-doi.tex beside
+OUTPUT for the inline link in Code Availability. Both files are generated. Needs Python
+3.11 or later, for tomllib.
 """
 import os
 import re
 import sys
 import tomllib
 import unicodedata
+from pathlib import Path
 
 # Combining marks, as LaTeX accent commands: a symbol takes its letter directly, a letter
 # command takes it braced.
@@ -102,6 +104,13 @@ def main(registry, local, output):
         journals = tomllib.load(f)["journals"]
     with open(registry, encoding="utf-8") as f:
         text = with_abbreviated_journals(with_latex_names(f.read()), journals, registry)
+    software_key = "bibkey:banner2026b"
+    entry = re.search(rf"^@misc\{{{software_key},\n(.*?)^\}}", text, re.MULTILINE | re.DOTALL)
+    doi = entry and re.search(r"^  doi = \{([^{}]+)\},$", entry[1], re.MULTILINE)
+    if not doi:
+        sys.exit(f"{registry}: missing software DOI for {software_key}")
+    Path(output).with_name("bifrost-doi.tex").write_text(
+        r"\url{https://doi.org/" + doi[1] + "}%\n", encoding="utf-8")
     with open(local, encoding="utf-8") as f:
         text += "\n" + f.read()
     with open(output, "w", encoding="utf-8") as f:
