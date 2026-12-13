@@ -1,18 +1,23 @@
 source "$(dirname "${BASH_SOURCE[0]}")/render-steps.sh"
 site=https://brittonlab.github.io/Bifrost.jl-docs
 edition=as-is
+fast=false
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --journal) edition=journal ;;
+    --fast) fast=true ;;
     --figures|--rebuild) rebuild_figures=true; rebuild_conversions=true ;;
     -h|--help)
       cat <<USAGE
-Usage: ${paper#"$root"/}/tools/render.sh [--journal] [--rebuild]
+Usage: ${paper#"$root"/}/tools/render.sh [--journal] [--fast | --rebuild]
 
 Run from the repository root. The PDF is written to ${paper#"$root"/}/build/main.pdf.
 By default the PDF links to the local manual in docs/build.
 
+  --fast      Preview LaTeX equations with existing figures and tables. Build the
+              bibliography and PDF only. Skip figure generation and link checks,
+              leave docs/ untouched, and omit the links into the manual.
   --journal   Build the journal edition without links or a manual.
   --rebuild   Recompute figures and tables. For the annotated edition, also
               rerun the manual's notebooks and examples.
@@ -28,13 +33,21 @@ done
 # Render and check a PDF with site URLs against that build.
 site_links=false
 if [[ -n ${BIFROST_PUBLISH_RENDER:-} ]]; then
-  if [[ $edition == journal ]]; then
+  if [[ $edition == journal || $fast == true ]]; then
     echo "render: BIFROST_PUBLISH_RENDER takes no option but --rebuild" >&2
     exit 2
   fi
   site_links=true
   rebuild_figures=false
   progress_subject=$(basename "$publication")
+fi
+
+if [[ $fast == true ]]; then
+  if [[ $rebuild_figures == true ]]; then
+    echo "render: --fast and --rebuild cannot be combined" >&2
+    exit 2
+  fi
+  edition=journal
 fi
 
 annotated=true
@@ -118,7 +131,7 @@ if [[ $annotated == true ]]; then
     phase "Resolving the marks" 1
     step_say "link-anchors.py" "${resolve[@]}" --base "$base"
   fi
-else
+elif [[ $fast == false ]]; then
   make_inputs
 fi
 
@@ -129,8 +142,10 @@ if declare -F paper_bibliography > /dev/null; then
   step_say "writing the bibliography" paper_bibliography "$paper" "$root/src/utils/refs.bib"
 fi
 if [[ $annotated == false ]]; then
-  compile "latexmk, the journal edition" "$paper" "$edition" "$build" "$tools"
-  echo "rendered $build/main.pdf (journal edition)"
+  label="journal edition"
+  [[ $fast == false ]] || label="fast equation preview"
+  compile "latexmk, $label" "$paper" "$edition" "$build" "$tools"
+  echo "rendered $build/main.pdf ($label)"
 else
   compile "latexmk, the annotated edition" "$paper" "$edition" "$build" "$tools"
   phase "Checking the links" 1

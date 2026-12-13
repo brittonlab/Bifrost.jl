@@ -19,7 +19,16 @@ paper. It reuses unchanged figures and tables.
 Add `--journal` to build the journal PDF without manual links. Add `--rebuild` to
 recompute all figures, tables, and manual examples.
 
-Both editions write to the same PDF.
+For a quick check of LaTeX equations, use `--fast`:
+
+```sh
+publications/2026_julia_release/paper/tools/render.sh --fast
+```
+
+This rebuilds the bibliography and typesets the PDF with the figures and tables already
+on disk. It skips figure generation and conversion, omits the links into the manual,
+runs no link checks, and leaves `docs/` untouched. LaTeX reports any missing input.
+All modes write to the same `paper/build/main.pdf` inside the publication.
 
 ## Release a PDF
 
