@@ -195,7 +195,7 @@ makedocs(;
         prettyurls = SERVED,
         edit_link = :commit,
         search_size_threshold_warn = 1024^2,  # 1 MiB
-        # One `@autodocs` page for all of PathGeometry; exempt from both HTML size limits.
+        # The Paths reference keeps segment and path methods together on one page.
         size_threshold_ignore = ["api/path-geometry.md"],
     ),
     pages = PAGES,
