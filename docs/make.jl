@@ -40,6 +40,7 @@ include("pluto-pages.jl")  # also keeps GR from opening a window for each figure
 include("citation-style.jl")  # the `:bibkeys` citation style
 include("example-cache.jl")
 ExampleCache.REUSE[] = REUSE_NOTEBOOKS
+include("example-figures.jl")
 include("publication-pages.jl")  # the papers' pages and rendered figure notebooks
 
 const MODULES = [

@@ -2,6 +2,7 @@
 using Test, Documenter
 include("build-cache.jl")
 include("example-cache.jl")
+include("example-figures.jl")
 
 @testset "cached Documenter examples (T-GUARDRAIL)" begin
     mktempdir() do root
@@ -15,6 +16,12 @@ include("example-cache.jl")
         ```@setup test
         x = 4
         open(io -> println(io, x), $(repr(counter)), "a")
+        struct Figure
+            extra::String
+        end
+        Base.show(io::IO, ::MIME"image/svg+xml", ::Figure) = print(io, "<svg></svg>")
+        Base.show(io::IO, ::MIME"text/html", f::Figure) =
+            print(io, "<img src=\\"data:image/png;base64,AAAA\\" />", f.extra)
         ```
 
         ```@example test
@@ -23,6 +30,14 @@ include("example-cache.jl")
 
         ```@repl test
         x + 1
+        ```
+
+        ```@example test
+        Figure("")
+        ```
+
+        ```@example test
+        Figure("<button>Reset</button>")
         ```
         """)
         function build()
@@ -34,6 +49,9 @@ include("example-cache.jl")
             return read(joinpath(root, "build", "index.html"), String)
         end
         original = build()
+        # A small PNG wrapper would win over SVG under Documenter's size threshold.
+        @test occursin("data:image/svg+xml", original)
+        @test occursin("<button>Reset</button>", original)
         @test readlines(counter) == ["4"]
         @test build() == original
         @test readlines(counter) == ["4"]
