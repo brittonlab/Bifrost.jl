@@ -1,8 +1,47 @@
 using Test
 
+# The files that test the repository rather than the package, each with what it needs
+# that an installed copy, a plain directory with no `.git` and no `.venv`, lacks. On an
+# installed copy each is recorded as Broken with its reason. A repository test missing
+# from this list errors there instead, which the installed-copy job in CI.yml catches.
+const CHECKOUT_TESTS = Dict(
+    "test_references" => "lists the tracked files with git",
+    "test_pluto_notebooks" => "lists the tracked notebooks with git",
+    "test_workspace" => "lists the tracked Project.toml files with git",
+    "test_build_cache" => "lists the tracked sources and reads .gitignore with git",
+    "test_posted_pdfs" => "lists the tracked posted.toml records with git",
+    "test_paper_render" => "runs render.sh, which finds the repository root with git",
+    "test_publish_site" => "test_publish_links.py checks source links against git HEAD",
+    "test_compare_pypolar" => "calls pypolar in the uv-managed .venv of a checkout",
+)
+
+# BIFROST_TEST_CHECKOUT=required stops the run unless the package root is a git checkout,
+# so a CI job that sets it cannot pass without the tests above; `absent` stops it if it is.
+const CHECKOUT = ispath(joinpath(dirname(@__DIR__), ".git"))
+let expected = get(ENV, "BIFROST_TEST_CHECKOUT", "")
+    expected in ("", "required", "absent") ||
+        error("BIFROST_TEST_CHECKOUT is \"$expected\"; set it to \"required\" or " *
+              "\"absent\", or unset it")
+    expected == "required" && !CHECKOUT &&
+        error("BIFROST_TEST_CHECKOUT=required, but $(dirname(@__DIR__)) is not a git " *
+              "checkout, so the repository tests cannot run")
+    expected == "absent" && CHECKOUT &&
+        error("BIFROST_TEST_CHECKOUT=absent, but $(dirname(@__DIR__)) is a git checkout")
+end
+
+const _CHECKOUT_TESTS_SEEN = Set{String}()
+
 function _run_test_file(path)
-    @testset "$(splitext(basename(path))[1])" begin
-        include(path)
+    name = splitext(basename(path))[1]
+    haskey(CHECKOUT_TESTS, name) && push!(_CHECKOUT_TESTS_SEEN, name)
+    @testset "$name" begin
+        if haskey(CHECKOUT_TESTS, name) && !CHECKOUT
+            @info "Not run on an installed copy: $name $(CHECKOUT_TESTS[name])"
+            Test.record(Test.get_testset(),
+                        Test.Broken(:skipped, "$name $(CHECKOUT_TESTS[name])"))
+        else
+            include(path)
+        end
     end
 end
 
@@ -89,4 +128,8 @@ end
     _run_test_file(joinpath(@__DIR__, "test_pypolar_python.jl"))
     _run_test_file(joinpath(@__DIR__, "test_compare_pypolar.jl"))
     _run_test_file(joinpath(@__DIR__, "drift", "test_numerical_drift.jl"))
+    # T-GUARDRAIL: a name in CHECKOUT_TESTS that no file above carries would skip nothing.
+    @testset "CHECKOUT_TESTS names files that run" begin
+        @test setdiff(keys(CHECKOUT_TESTS), _CHECKOUT_TESTS_SEEN) == Set()
+    end
 end

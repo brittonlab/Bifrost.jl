@@ -2,9 +2,10 @@
 # T-GUARDRAIL: the workflows in .github/workflows pin every action to a full commit SHA
 # with its version tag in a trailing comment, declare the token's permissions at the top
 # level, keep the job `tests` in CI.yml, the check a ruleset requires, depending on every
-# other job of that workflow, and run every check step of ai-mentions.yml once the detector
-# passes its test, whether or not an earlier check failed. Each rule is then broken in a
-# copy, one at a time, and must fire.
+# other job of that workflow and checking each one's result, set
+# BIFROST_TEST_CHECKOUT=required on the job `test` of CI.yml, and run every check step of
+# ai-mentions.yml once the detector passes its test, whether or not an earlier check
+# failed. Each rule is then broken in a copy, one at a time, and must fire.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -50,6 +51,12 @@ check() {
                 echo "CI.yml: job tests does not need job $job"
                 count=$((count + 1))
             fi
+            if ! sed -n '/^  tests:$/,$p' "$f" |
+                grep -qxF "          RESULT: \${{ needs.$job.result }}"
+            then
+                echo "CI.yml: job tests does not check the result of job $job"
+                count=$((count + 1))
+            fi
         done
         if ! grep -qF 'if: ${{ always() }}' <(sed -n '/^  tests:$/,$p' "$f") ||
             ! grep -qF 'run: test "$RESULT" = success' <(sed -n '/^  tests:$/,$p' "$f")
@@ -57,6 +64,12 @@ check() {
             echo "CI.yml: job tests does not run always and require success"
             count=$((count + 1))
         fi
+    fi
+    if ! sed -n '/^  test:$/,/^  [A-Za-z0-9_-]*:$/p' "$f" |
+        grep -qx '      BIFROST_TEST_CHECKOUT: required'
+    then
+        echo "CI.yml: job test does not require the checkout's tests"
+        count=$((count + 1))
     fi
     f=$dir/ai-mentions.yml
     if ! grep -qx '      - name: Test the detector' "$f" ||
@@ -125,9 +138,16 @@ expect "the job tests renamed" 1 "CI.yml: no job tests named tests" "$work/renam
 plant extra 's/^  tests:$/  lint:\n    runs-on: ubuntu-latest\n  tests:/' CI.yml
 expect "a job tests does not need" 1 "CI.yml: job tests does not need job lint" \
     "$work/extra"
+plant unchecked '/needs.installed.result/d' CI.yml
+expect "a job whose result tests ignores" 1 \
+    "CI.yml: job tests does not check the result of job installed" "$work/unchecked"
 plant always 's/if: ${{ always() }}/if: ${{ success() }}/' CI.yml
 expect "tests skipped when a job fails" 1 "does not run always and require success" \
     "$work/always"
+
+plant checkout '/^      BIFROST_TEST_CHECKOUT: required$/d' CI.yml
+expect "the checkout's tests not required" 1 \
+    "CI.yml: job test does not require the checkout's tests" "$work/checkout"
 
 plant unguarded '/^      - name: Check what/{n;d}' ai-mentions.yml
 expect "a check step that stops after a failed one" 1 \
