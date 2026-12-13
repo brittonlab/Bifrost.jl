@@ -25,6 +25,9 @@ jobs:
       matrix:
         version: ['1.12']   # matches [compat] julia and the SessionStart hook
         os: [ubuntu-latest]
+    # runtests.jl fails unless the checkout's repository tests run.
+    env:
+      BIFROST_TEST_CHECKOUT: required
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check generated agent instructions
