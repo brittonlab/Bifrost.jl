@@ -14,8 +14,12 @@ paper/tools/render.sh
 ```
 
 Open `paper/build/main.pdf`. See [Render a paper](../README.md#render-a-paper) for
-prerequisites, the journal edition, and publishing. This paper includes REVTeX 4.2f
-in `paper/revtex/`.
+prerequisites and the journal edition. This paper includes REVTeX 4.2f in
+`paper/revtex/`.
+
+The [linking demo](../demo/README.md) explains each kind of LaTeX mark and shows it
+in a working PDF. Render the demo to follow a link from an equation to the manual
+and then to the Julia source on GitHub.
 
 Edit the manuscript in [paper/sections/](paper/sections/). Its red TODOs and blue notes
 record open questions and author comments. The Julia listings in

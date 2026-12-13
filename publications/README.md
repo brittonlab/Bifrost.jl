@@ -26,7 +26,6 @@ Both editions write to `paper/build/main.pdf`.
 
 ## Release a PDF
 
-`paper/tools/render.sh --publish` publishes the manual and **all papers** to the live
-site. Check the [publishing requirements](../docs/README.md#publishing-the-manual) first.
-For a release, run it once from the pushed release tag and save a copy of
-`paper/build/main.pdf` before building another edition.
+From the pushed release tag, [publish the manual](../docs/README.md#publishing-the-manual)
+once for **all papers**. Save a copy of each released `paper/build/main.pdf` before
+rendering another edition.

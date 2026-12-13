@@ -2,7 +2,7 @@ using Test
 
 # T-GUARDRAIL
 #
-# Every paper under publications/ renders with the same four commands, because only
+# Every paper under publications/ renders with the same local options, because only
 # publications/tools/render.sh reads the options: each paper's paper/tools/render.sh is
 # one and the same file, and its paper/tools/hooks.sh defines steps, not options. Catches
 # a paper whose renderer drifts from the shared one: a wrapper edited in one paper, a
@@ -45,6 +45,17 @@ end
         hooks = joinpath(_pr_PUBLICATIONS, paper, "paper", "tools", "hooks.sh")
         @test isfile(hooks)
         @test (paper, _pr_option_lines(read(hooks, String))) == (paper, String[])
+    end
+end
+
+@testset "paper renderers cannot publish the site (T-GUARDRAIL)" begin
+    for paper in _pr_PAPERS
+        wrapper = joinpath(_pr_PUBLICATIONS, paper, "paper", "tools", "render.sh")
+        # A regression must stop before it can run the real documentation build.
+        render = addenv(`bash $wrapper`, "JULIA_BIN" => "false")
+        @test !occursin("--publish", read(`$render --help`, String))
+        cmd = pipeline(ignorestatus(`$render --publish`); stderr = devnull)
+        @test run(cmd).exitcode == 2
     end
 end
 

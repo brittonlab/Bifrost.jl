@@ -58,9 +58,10 @@ journal edition (`render.sh --journal`) sets no mark and reads no generated tabl
 
 ## The checks
 
-A local render links to `file://…/docs/build/…`. A published one, `render.sh --publish`,
-links to `https://brittonlab.github.io/Bifrost.jl-docs/<path>/…`, where the path is
-`v1.0` for a commit tagged `v1.0.x` and `draft` otherwise (`docs/manual-version.jl`).
+A local PDF links to `file://…/docs/build/…`.
+[Publishing the manual](../../docs/README.md#publishing-the-manual) builds a PDF that
+links to the [online revision](../../docs/README.md#tags-and-manual-revisions).
+
 After LaTeX, `publications/tools/check-pdf-links.py` opens every link in the PDF into the
 manual and fails the render on one that does not land on its anchor, on a row of
 `paper/link-anchors.tex` the PDF does not link to, and on a link to Bifrost's source on

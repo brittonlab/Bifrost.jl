@@ -1,85 +1,39 @@
-# Render a paper under publications/ with LuaLaTeX (latexmk) to paper/build/main.pdf.
+# Render a local PDF to paper/build/main.pdf.
 #
-# Usage: paper/tools/render.sh [--journal] [--rebuild] [--publish]
+# Usage: paper/tools/render.sh [--journal] [--rebuild]
 #
-# --rebuild may accompany either of the others; --publish takes no --journal.
+# By default the PDF links to the local manual in docs/build. The renderer refreshes
+# stale inputs and checks the links. The journal switch in main.tex disables the links.
 #
-#   (no option)   everything local. Refreshes stale figures and tables, builds the
-#                 manual into docs/build if it is stale
-#                 (docs/make.jl), and always builds the PDF from main.tex
-#                 as it stands: the annotated edition, linked to the manual in docs/build
-#                 by file:// URLs, unless the journal switch in main.tex is on. The manual
-#                 is stale when docs/manual-record.jl says so, or a mark of the paper does
-#                 not resolve in it; the render says which. A paper's own text is not an
-#                 input of the manual, so after an edit of the text the manual's page of
-#                 the paper may lag.
-#   --journal     the journal edition, whatever the switch says: the same main.tex with
-#                 the links off. Builds no manual.
-#   --rebuild     rebuilds every generated input, and builds the manual with every
-#                 notebook rendered again. --figures has the same effect.
-#   --publish     publishes the manual with the annotated PDF of every paper
-#                 (docs/make.jl publish, which runs docs/publish.sh). The
-#                 manual is built as it is served, keeping the pages of unchanged
-#                 notebooks and their products. Each PDF links to the manual at the path of
-#                 this commit, v1.0 for a release tag v1.0.x, else draft. This paper's
-#                 paper/build/main.pdf is then the PDF published. Needs a checkout with no
-#                 uncommitted changes, and write access to BIFROST_DOCS_REMOTE.
-#
-# The render reports each phase and step as it runs (render-progress.sh); what the tools
-# print goes to paper/build/inputs.log, paper/build/render.log and paper/docs-build.log,
-# or docs/publish.log for a publish, and the end of the log of a step that fails is
-# shown.
-#
-# Every mark resolves through the objects.inv of the manual in docs/build
-# (link-anchors.py, which writes paper/link-anchors.tex); a mark that does not resolve
-# stops the render. On a release tag, that inventory must be of the tag's minor version.
-# After LaTeX, check-pdf-links.py opens every link of the annotated edition in docs/build.
-#
-# Internal entry, which a user does not type: with BIFROST_PUBLISH_RENDER set, and no
-# option or --rebuild, the manual has already run the requested notebooks. Only
-# conversion and the PDF build remain for a paper whose products are current.
-# A paper's paper/tools/render.sh sets `paper`, the paper/ folder, and sources this
-# script, which takes the paper's own steps from paper/tools/hooks.sh (render-steps.sh
-# beside it describes them). journal-compare.sh beside it compares the journal edition
-# with that of a git revision.
+#   --journal     Build the journal edition without links or a manual.
+#   --rebuild     Recompute figures and tables. For the annotated edition, also
+#                 rerun the manual's notebooks and examples.
 
 source "$(dirname "${BASH_SOURCE[0]}")/render-steps.sh"
 site=https://brittonlab.github.io/Bifrost.jl-docs
 edition=as-is
-publish=false
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --journal) edition=journal ;;
     --figures|--rebuild) rebuild_figures=true; rebuild_conversions=true ;;
-    --publish) publish=true ;;
     -h|--help) sed -n '1,/^[^#]/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
     *) echo "render: unknown argument $1" >&2; exit 2 ;;
   esac
   shift
 done
-if [[ $edition == journal && $publish == true ]]; then
-  echo "render: give one of --journal and --publish" >&2
-  exit 2
-fi
-# The internal entry, by which a publish renders each paper.
-publishing=false
+
+# docs/publish.sh has already built the manual and run the requested notebooks.
+# Render and check a PDF with site URLs against that build.
+site_links=false
 if [[ -n ${BIFROST_PUBLISH_RENDER:-} ]]; then
-  if [[ $edition == journal || $publish == true ]]; then
+  if [[ $edition == journal ]]; then
     echo "render: BIFROST_PUBLISH_RENDER takes no option but --rebuild" >&2
     exit 2
   fi
-  publishing=true
+  site_links=true
   rebuild_figures=false
   progress_subject=$(basename "$publication")
-fi
-
-# A publish, of the manual with every paper's PDF, is the manual's own (docs/publish.sh).
-if [[ $publish == true ]]; then
-  args=(publish)
-  [[ $rebuild_figures == false ]] || args+=(--rebuild)
-  cd "$root"
-  exec "${julia[@]}" --startup-file=no --project=docs docs/make.jl "${args[@]}"
 fi
 
 annotated=true
@@ -87,7 +41,7 @@ if [ "$edition" = journal ] ||
    grep -Eq '^[[:space:]]*\\def\\journaledition' "$paper/main.tex"; then
   annotated=false
 fi
-if [[ $publishing == true && $annotated == false ]]; then
+if [[ $site_links == true && $annotated == false ]]; then
   echo "render: $paper/main.tex switches on the journal edition; a publish renders the" \
        "annotated one" >&2
   exit 1
@@ -113,7 +67,7 @@ if [[ $annotated == true ]]; then
   [[ $link == draft ]] || resolve+=(--release-line "$link")
   check=()
   resolved=false
-  if [[ $publishing == true ]]; then
+  if [[ $site_links == true ]]; then
     base=$site/$link/
     check=(--site "$root/docs/build")
   else

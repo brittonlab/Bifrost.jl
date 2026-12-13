@@ -67,23 +67,18 @@ path must add or extend an MCM test — see [Testing MCM changes](@ref) below.
 
 ## Building the documentation
 
-Documentation is built with [Documenter.jl](https://documenter.juliadocs.org). Source
-markdown lives under `docs/src/`; `docs/make.jl` defines the build and navigation. A
-GitHub Actions workflow (`.github/workflows/Documenter.yml`) rebuilds and deploys the
-site to GitHub Pages when manually dispatched:
-
-```bash
-gh workflow run Documenter.yml --repo brittonlab/Bifrost.jl --ref main
-```
-
-Build the docs locally, from the repository root:
+Edit the Markdown pages in `docs/src/` and the navigation in `docs/make.jl`. Build
+the manual with [Documenter.jl](https://documenter.juliadocs.org) from the repository
+root.
 
 ```bash
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'
 julia --project=docs docs/make.jl
 ```
 
-The rendered site is written to `docs/build/` (open `docs/build/index.html`).
+Open `docs/build/index.html` to preview the manual. The Documentation workflow on
+GitHub checks the build. To publish the manual and annotated PDFs, follow
+`docs/README.md` in the repository.
 
 ## Code organization
 
