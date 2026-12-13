@@ -61,10 +61,10 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-MARK = re.compile(r"\\(srclink|srctest|srcdemo|eqsrc|src|doclink|docapi|docsec|eqdocsec)"
+MARK = re.compile(r"\\(filelink|srclink|srctest|srcdemo|eqsrc|src|doclink|docapi|docseclink|docsec|eqdocsec)"
                   r"(?:\[([^\]]*)\])?\{([^}]*)\}")
 API_MARKS = ("src", "eqsrc", "srclink", "docapi", "doclink")
-SECTION_MARKS = ("docsec", "eqdocsec")
+SECTION_MARKS = ("docsec", "eqdocsec", "docseclink")
 # An inline mark closes its sentence.
 INLINE_MARKS = ("src", "docapi", "docsec")
 TEST_FILE = re.compile(r"[A-Za-z0-9_.-]+\.jl")
@@ -212,6 +212,9 @@ def marks(root, paths=None):
                     if kind in INLINE_MARKS and not rest.startswith("."):
                         raise MarkError(whole, "an inline mark closes its sentence; put it "
                                                "before the period")
+                    if kind == "filelink":
+                        if key or not re.fullmatch(r"[A-Za-z0-9_-]+\.(?:jl|toml)", names):
+                            raise MarkError(whole, "names one source file, without a hint")
                     if kind in SECTION_MARKS:
                         if not LABEL.fullmatch(key):
                             raise MarkError(whole, f"\\{kind} needs a section label in "
@@ -323,7 +326,7 @@ def resolve(root, entries, marks):
     paper = root.name
     names = {n for m in marks if m.kind in SECTION_MARKS for n in m.name.split(",")}
     missing = unbound(root, names)
-    if any(mark.kind == "srcdemo" for mark in marks):
+    if any(mark.kind in ("srcdemo", "filelink") for mark in marks):
         manifest = tomllib.loads((root / "docs-pages.toml").read_text())
         sources = {Path(row["source"]) for row in manifest["float"]}
     rows, errors = [], []
@@ -339,6 +342,12 @@ def resolve(root, entries, marks):
                                           "or its submodules")
                 rows.append(("sec", mark.key, "", "\\srcpiece{docs}",
                              resolve_label(entries, mark, mark.key)))
+            elif mark.kind == "filelink":
+                if mark.name not in manifest.get("source_files", {}):
+                    raise MarkError(mark, "source is absent from docs-pages.toml")
+                page = resolve_label(entries, mark, f"{paper}-figures")
+                uri = urllib.parse.urljoin(page, f"sources/{mark.name}")
+                rows.append(("file", mark.name, "", "", uri))
             elif mark.kind == "srctest":
                 label = test_label(paper, mark.name, mark.key)
                 rows.append(("test", mark.name, mark.key, "\\srcpiece{test}",
@@ -487,7 +496,8 @@ def main():
     if errors:
         raise SystemExit(f"{len(errors)} marks do not resolve:\n" +
                          "\n".join(str(e) for e in errors))
-    folders = [uri for *_, uri in rows if not uri.partition("#")[0].endswith(".html")]
+    folders = [uri for kind, *_, uri in rows
+               if kind != "file" and not uri.partition("#")[0].endswith(".html")]
     if args.base.startswith("file://") and folders:
         raise SystemExit(f"the manual at {args.base} was built to be served: "
                          f"{len(folders)} of its addresses name a folder, {folders[0]} "

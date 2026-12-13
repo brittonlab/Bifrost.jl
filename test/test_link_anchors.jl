@@ -200,3 +200,18 @@ end
     ok, err = _la_run(root, "--html", site)
     @test !ok && occursin("2 sources named 'hello.jl' in docs-pages.toml", err)
 end
+
+@testset "a paper links its declared sources (T-GUARDRAIL)" begin
+    root = _la_paper(raw"The \filelink{cases.jl}{scenario definitions}.")
+    site = mktempdir()
+    file = joinpath(site, "publications", "paper-x", "sources", "cases.jl")
+    mkpath(dirname(file))
+    write(file, "# case definitions\n")
+    @test !first(_la_run(root, "--html", site))
+    open(joinpath(root, "docs-pages.toml"), "a") do io
+        println(io, "\n[source_files]\n\"cases.jl\" = \"test/benchmark/cases.jl\"")
+    end
+    @test first(_la_run(root, "--html", site))
+    rm(file)
+    @test !first(_la_run(root, "--html", site))
+end

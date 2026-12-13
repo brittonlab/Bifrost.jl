@@ -217,6 +217,19 @@ markers = built_lines(joinpath(@__DIR__, "build"), "[[[TODO")
 isempty(markers) || error("unresolved [[[TODO markers on built pages:\n  " *
                           join(markers, "\n  "))
 
+# Copy the sources cited directly by each paper alongside its rendered notebooks.
+for paper in PUBLICATIONS
+    manifest = TOML.parsefile(joinpath(PUBLICATIONS_DIR, paper, "docs-pages.toml"))
+    for (name, source) in get(manifest, "source_files", Dict())
+        occursin(r"^[A-Za-z0-9_-]+\.(jl|toml)$", name) ||
+            error("$paper: invalid downloadable source name $name")
+        source in readlines(`git -C $REPO_ROOT ls-files -- $source`) ||
+            error("$paper: source file $source must be tracked")
+        directory = mkpath(joinpath(@__DIR__, "build", "publications", paper, "sources"))
+        cp(joinpath(REPO_ROOT, source), joinpath(directory, name); force = true)
+    end
+end
+
 ExampleCache.finish()
 
 tutorial_dir = joinpath(@__DIR__, "build", "tutorials", SERVED ? "basic-usage" : "")

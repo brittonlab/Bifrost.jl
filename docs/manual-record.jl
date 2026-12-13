@@ -11,6 +11,7 @@
 # test/test_manual_record.jl includes this file.
 
 using SHA: sha256
+using TOML
 
 # The files the manual is built from, as git pathspecs from the repository root: what
 # docs/make.jl, docs/pluto-pages.jl and docs/publication-pages.jl read. Git's ignore rules
@@ -48,7 +49,13 @@ sorted: those `MANUAL_INPUTS` names that git tracks or does not ignore, and that
 function manual_inputs(root)
     listed = readlines(`git -C $root ls-files --cached --others --exclude-standard --
                         $MANUAL_INPUTS`)
-    files = [listed; MANUAL_INPUTS_IGNORED]
+    sources = String[]
+    for manifest in filter(endswith("/docs-pages.toml"), listed)
+        isfile(joinpath(root, manifest)) || continue
+        append!(sources, values(get(TOML.parsefile(joinpath(root, manifest)),
+                                    "source_files", Dict())))
+    end
+    files = [listed; sources; MANUAL_INPUTS_IGNORED]
     return sort!(unique!(filter(file -> isfile(joinpath(root, file)), files)))
 end
 
