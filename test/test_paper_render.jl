@@ -53,7 +53,10 @@ end
         wrapper = joinpath(_pr_PUBLICATIONS, paper, "paper", "tools", "render.sh")
         # A regression must stop before it can run the real documentation build.
         render = addenv(`bash $wrapper`, "JULIA_BIN" => "false")
-        @test !occursin("--publish", read(`$render --help`, String))
+        entry = relpath(wrapper, dirname(_pr_PUBLICATIONS))
+        help = read(Cmd(`bash $entry --help`; dir = dirname(_pr_PUBLICATIONS)), String)
+        @test occursin("Usage: $entry ", help)
+        @test !occursin("--publish", help)
         cmd = pipeline(ignorestatus(`$render --publish`); stderr = devnull)
         @test run(cmd).exitcode == 2
     end

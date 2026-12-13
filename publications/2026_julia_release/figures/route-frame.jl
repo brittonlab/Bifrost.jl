@@ -40,10 +40,11 @@ cross section and (c) the Bishop frame on the helix.
 Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/route-frame.jl [output folder]
+julia publications/2026_julia_release/figures/route-frame.jl [output folder]
 ```
 
-The figure goes to `paper/figures`, unless an output folder is given.
+The figure goes to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ 23b648d5-59e3-56f0-ade3-2bfc7c336357

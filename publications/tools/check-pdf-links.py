@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the links in a paper's PDF are those of its table and open their anchors.
 
-    python3 check-pdf-links.py PDF TABLE [--site DIR]
+    python3 publications/tools/check-pdf-links.py PDF TABLE [--site DIR]
 
 TABLE is the paper's link-anchors.tex. Every address of the table must be a URI in the
 PDF, as poppler's `pdfinfo -url` lists it: hyperref writes some file:// links as links to

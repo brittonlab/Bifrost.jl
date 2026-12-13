@@ -1,14 +1,3 @@
-# Render a local PDF to paper/build/main.pdf.
-#
-# Usage: paper/tools/render.sh [--journal] [--rebuild]
-#
-# By default the PDF links to the local manual in docs/build. The renderer refreshes
-# stale inputs and checks the links. The journal switch in main.tex disables the links.
-#
-#   --journal     Build the journal edition without links or a manual.
-#   --rebuild     Recompute figures and tables. For the annotated edition, also
-#                 rerun the manual's notebooks and examples.
-
 source "$(dirname "${BASH_SOURCE[0]}")/render-steps.sh"
 site=https://brittonlab.github.io/Bifrost.jl-docs
 edition=as-is
@@ -17,7 +6,19 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --journal) edition=journal ;;
     --figures|--rebuild) rebuild_figures=true; rebuild_conversions=true ;;
-    -h|--help) sed -n '1,/^[^#]/p' "${BASH_SOURCE[0]}" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)
+      cat <<USAGE
+Usage: ${paper#"$root"/}/tools/render.sh [--journal] [--rebuild]
+
+Run from the repository root. The PDF is written to ${paper#"$root"/}/build/main.pdf.
+By default the PDF links to the local manual in docs/build.
+
+  --journal   Build the journal edition without links or a manual.
+  --rebuild   Recompute figures and tables. For the annotated edition, also
+              rerun the manual's notebooks and examples.
+USAGE
+      exit 0
+      ;;
     *) echo "render: unknown argument $1" >&2; exit 2 ;;
   esac
   shift

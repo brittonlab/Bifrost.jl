@@ -24,13 +24,14 @@ md"""
 
 This notebook makes the one figure of the demo, `hello.pdf`: the group index of the
 preset cross section `SMF28()` from 1350 to 1650 nm, where it guides one mode. Open the
-notebook in Pluto, or run it headless from `publications/demo`:
+notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/hello.jl [output folder]
+julia publications/demo/figures/hello.jl [output folder]
 ```
 
-The figure goes to `paper/figures`, unless an output folder is given.
+The figure goes to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ 71532389-35da-4d0e-b204-afa2e15d76d8

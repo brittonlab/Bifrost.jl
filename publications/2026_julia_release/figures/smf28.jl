@@ -38,10 +38,11 @@ report of `SMF28()` at 1550 nm, and its dispersion against the Corning SMF-28e+ 
 Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/smf28.jl [output folder]
+julia publications/2026_julia_release/figures/smf28.jl [output folder]
 ```
 
-The figure goes to `paper/figures`, unless an output folder is given.
+The figure goes to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ e7e95b15-6c7e-5fe2-bc20-d1b42eee1275

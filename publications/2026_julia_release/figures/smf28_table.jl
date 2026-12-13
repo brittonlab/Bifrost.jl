@@ -28,10 +28,10 @@ November 2024) and Deroh et al. (2018), Table 1. It prints each row, at the tabl
 precision, and writes the table body to `paper/sections/smf28-table.tex`. The caption
 and label are in `paper/sections/demonstrations.tex`.
 
-Open the notebook in Pluto, or run it headless from the publication directory:
+Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/smf28_table.jl
+julia publications/2026_julia_release/figures/smf28_table.jl
 ```
 """
 

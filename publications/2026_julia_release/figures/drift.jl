@@ -44,10 +44,11 @@ It writes `drift-route.svg`, panel (a), whose PDF
 Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/drift.jl [output folder]
+julia publications/2026_julia_release/figures/drift.jl [output folder]
 ```
 
-The figures go to `paper/figures`, unless an output folder is given.
+The figures go to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ dea8e2ef-c32d-5d22-88d9-bb111382b4bc

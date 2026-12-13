@@ -1,7 +1,8 @@
 # The code listings of Sec. software: runs each file of paper/listings, which the paper
 # typesets as it stands, and checks the numbers its caption quotes.
 #
-#     julia --project=. figures/listings.jl
+#     pub=publications/2026_julia_release
+#     julia --project="$pub" "$pub/figures/listings.jl"
 using Printf, Statistics
 
 const LISTINGS_DIR = joinpath(@__DIR__, "..", "paper", "listings")

@@ -8,9 +8,10 @@ that starts with a multibyte letter, such as "Ç.", it keeps half the letter. Th
 file therefore spells every non-ASCII letter of an author or editor as a LaTeX accent
 command, "{\\c{C}}", which BibTeX abbreviates whole. Other fields are copied unchanged.
 
-Usage: gen-references.py REGISTRY LOCAL OUTPUT
+    paper=publications/2026_julia_release/paper
+    python3 "$paper/tools/gen-references.py" REGISTRY LOCAL OUTPUT
 
-tools/render.sh runs it before every build; OUTPUT is not committed. Needs Python 3.11 or
+The paper renderer runs it before every build; OUTPUT is not committed. Needs Python 3.11 or
 later, for tomllib.
 """
 import os

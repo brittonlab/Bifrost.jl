@@ -27,7 +27,9 @@ Read these before you start, and follow them; this skill does not repeat them:
   fit, and what the manual does not state; and the paper's `AGENTS.md`, with its content
   rules.
 
-Paths below are relative to the paper's folder, `publications/<paper>`.
+File references below are relative to the paper's folder. Run commands from the repository
+root with `pub` set to the publication directory, for example
+`pub=publications/2026_julia_release`.
 
 ## Four rules
 
@@ -39,16 +41,17 @@ mark into a `\docapi` or `\docsec` mark of the same names is a conversion, not a
 If you think a mark should go or change, leave it, say what you found, and ask. Before you
 finish, run
 
-    python3 ../tools/link-anchors.py . --removed-since <revision you started from>
+    python3 publications/tools/link-anchors.py "$pub" --removed-since REV
 
-It must print nothing but removals the user asked for in this conversation.
+Use the revision you started from for `REV`. The check must print nothing but removals
+the user asked for in this conversation.
 
 **2. The journal edition must not change.** There a mark expands to nothing, so adding
 marks must leave every page of it as it was. This is checked, not assumed: an earlier
 version of the macro dropped the kern between a letter and its period and shifted a page
 by half a point. After adding or moving marks, run
 
-    ../tools/journal-compare.sh . <revision you started from>
+    publications/tools/journal-compare.sh "$pub" REV
 
 **3. A mark is a claim that this code implements this passage.** Read the definition in
 the checkout and compare it with the equation or the sentence before you place the mark.
@@ -67,8 +70,8 @@ a paper; file a Bifrost.jl issue instead. That includes a docstring a mark needs
 3. Check that the target is in the manual. A definition needs a docstring that the manual
    renders; an internal one, whose name begins with an underscore, also needs an entry on
    `docs/src/paper-linked-internals.md`. A missing one is a Bifrost issue (rule 4).
-4. Place the mark (see "Writing a mark") and render with `paper/tools/render.sh`. Look at
-   the pages you touched: `pdftoppm -png` on the built PDF gives images you can read.
+4. Place the mark (see "Writing a mark") and render with `"$pub/paper/tools/render.sh"`.
+   Look at the pages you touched: `pdftoppm -png` on the built PDF gives images you can read.
 5. Run the two checks of rules 1 and 2.
 
 If `main.tex` holds the journal switch, the commented line `%\def\journaledition{}`,

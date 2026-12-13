@@ -34,9 +34,10 @@ paper/figures/*.tikz, without comments. Either every mark resolves and the table
 written, or the script exits non-zero, lists each mark that does not resolve with its
 file and line, and leaves no table.
 
-    python3 link-anchors.py PAPER --inventory INV --base URL [--html SITE] [--check]
+    python3 publications/tools/link-anchors.py PAPER --inventory INV --base URL
+        [--html SITE] [--check]
                                   [--release-line vX.Y]
-    python3 link-anchors.py PAPER --removed-since REV
+    python3 publications/tools/link-anchors.py PAPER --removed-since REV
 
 PAPER is the paper's folder, publications/<paper>. INV is the path or URL of the
 objects.inv, and URL the address of the manual it describes, ending in "/". `--html`

@@ -38,10 +38,11 @@ formula.
 Open the notebook in Pluto, or run it headless from the repository root:
 
 ```
-julia figures/spin-pmd.jl [output folder]
+julia publications/2026_julia_release/figures/spin-pmd.jl [output folder]
 ```
 
-The figure goes to `paper/figures`, unless an output folder is given.
+The figure goes to the publication’s `paper/figures` directory unless an output folder
+is given.
 """
 
 # ╔═╡ 2c501b4f-8003-5141-b6d9-a6eb3231bb33

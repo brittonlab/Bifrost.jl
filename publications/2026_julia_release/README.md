@@ -1,19 +1,16 @@
 # Modeling polarization in spun, arbitrarily routed optical fiber with Bifrost.jl
 
 Draft for *Physical Review Applied*. The manuscript starts at [main.tex](paper/main.tex).
-From the repository root, enter the publication directory before running the examples.
-
-```sh
-cd publications/2026_julia_release
-```
+Run the commands below from the repository root.
 
 ## Build the paper
 
 ```sh
-paper/tools/render.sh
+publications/2026_julia_release/paper/tools/render.sh
 ```
 
-Open `paper/build/main.pdf`. See [Render a paper](../README.md#render-a-paper) for
+Open `publications/2026_julia_release/paper/build/main.pdf`.
+See [Render a paper](../README.md#render-a-paper) for
 prerequisites and the journal edition. This paper includes REVTeX 4.2f in
 `paper/revtex/`.
 
@@ -27,7 +24,8 @@ record open questions and author comments. The Julia listings in
 listing or its caption, check the quoted numbers.
 
 ```sh
-julia --project=. figures/listings.jl
+pub=publications/2026_julia_release
+julia --project="$pub" "$pub/figures/listings.jl"
 ```
 
 The uncertain-temperature listing draws 200 samples. Its caption quotes the mean and
@@ -48,8 +46,13 @@ in [figures/](figures/).
 The notebooks in [figures/](figures/) run as Julia scripts in this folder's environment:
 [Project.toml](Project.toml) and its committed `Manifest.toml`. It takes Bifrost.jl from
 the checkout this folder is in, so the figures and the manual the PDF links to come from
-the same commit. To rebuild one figure, run its notebook directly. For example,
-`julia figures/spin-thermal.jl` writes `paper/figures/spin-thermal.pdf`.
+the same commit. To rebuild the spin-thermal figure, run its notebook directly.
+
+```sh
+julia publications/2026_julia_release/figures/spin-thermal.jl
+```
+
+The figure is written to `paper/figures/spin-thermal.pdf` inside the publication.
 
 | Notebook in `figures/` | Output in `paper/figures/` |
 |---|---|
@@ -65,13 +68,19 @@ the same commit. To rebuild one figure, run its notebook directly. For example,
 | `route-frame.jl` | `route-frame-final.svg` |
 | `connectors.jl` | `connectors.pdf` |
 
-After regenerating an SVG separately, run `../tools/build-figures.sh paper/figures` to
-convert it to the PDF included in the paper. The workflow diagram is drawn directly from
+After regenerating an SVG separately, convert it to the PDF included in the paper.
+
+```sh
+publications/tools/build-figures.sh publications/2026_julia_release/paper/figures
+```
+
+The workflow diagram is drawn directly from
 [its TikZ source](paper/figures/fiber-workflow.tikz). The script also exports an SVG for
 use outside LaTeX. It uses `tectonic`, `pdftocairo`, `xmllint`, `rsvg-convert`, and
 `kpsewhich`.
 
-Running `julia figures/smf28_table.jl` writes `paper/sections/smf28-table.tex`.
+Running `julia publications/2026_julia_release/figures/smf28_table.jl` writes
+`paper/sections/smf28-table.tex` inside the publication.
 [demonstrations.tex](paper/sections/demonstrations.tex) inputs it inside the table
 environment and supplies the caption and label.
 
@@ -86,41 +95,43 @@ makes each figure and table; give a new figure or table its entry there.
 To explore the effect of temperature on spun fiber, open the notebook in Pluto.
 
 ```sh
-julia --project=. -e 'using Pluto; Pluto.run(notebook=ARGS[1])' \
-    figures/spin-thermal.jl
+pub=publications/2026_julia_release
+julia --project="$pub" -e 'using Pluto; Pluto.run(notebook=ARGS[1])' \
+    "$pub/figures/spin-thermal.jl"
 ```
 
 After editing a notebook, check that Pluto can run it and reevaluate its setup and
 parameter cells.
 
 ```sh
-julia --project=. figures/check-pluto.jl figures/spin-thermal.jl
+pub=publications/2026_julia_release
+julia --project="$pub" "$pub/figures/check-pluto.jl" "$pub/figures/spin-thermal.jl"
 ```
 
-Omit the notebook argument to check all figure notebooks. From the repository root,
-use `--project=publications/2026_julia_release` and prefix both script paths with
-`publications/2026_julia_release/`.
+Omit the notebook argument to check all figure notebooks.
 
 ## Post the annotated edition on arXiv
 
 After [publishing the release](../README.md#release-a-pdf), save a copy of
-`paper/link-anchors.tex` alongside the released PDF. Use that copy wherever the commands
-below say `<the copied table>`. Run them from this folder in the release checkout.
+`paper/link-anchors.tex` alongside the released PDF. Run the commands below from the root of
+the release checkout, with `table` set to the path of that saved copy.
 
 1. Assemble the bundle and pack it. Figure paths start at the publication folder, so the
    figures keep the path `paper/figures/` inside the bundle.
 
    ```sh
-   bundle=paper/build/arxiv
+   paper=publications/2026_julia_release/paper
+   bundle="$paper/build/arxiv"
    rm -rf $bundle && mkdir -p $bundle/figures $bundle/paper/figures
-   cp paper/main.tex paper/fonts.tex paper/build/main.bbl ../tools/link-marks.tex $bundle/
-   cp <the copied table> $bundle/link-anchors.tex
-   cp -r paper/sections paper/listings paper/build/_minted $bundle/
-   cp paper/figures/fiber-workflow.tikz $bundle/figures/
-   cp paper/figures/*.pdf $bundle/paper/figures/
+   cp "$paper/main.tex" "$paper/fonts.tex" "$paper/build/main.bbl" $bundle/
+   cp publications/tools/link-marks.tex $bundle/
+   cp "$table" "$bundle/link-anchors.tex"
+   cp -r "$paper/sections" "$paper/listings" "$paper/build/_minted" $bundle/
+   cp "$paper/figures/fiber-workflow.tikz" $bundle/figures/
+   cp "$paper"/figures/*.pdf $bundle/paper/figures/
    cp "$(kpsewhich minted.sty)" "$(kpsewhich fvextra.sty)" \
      "$(kpsewhich latex2pydata.sty)" $bundle/
-   tar -czf paper/build/arxiv.tar.gz -C $bundle .
+   tar -czf "$paper/build/arxiv.tar.gz" -C $bundle .
    ```
 
 2. Compile the packed bundle the way arXiv will, unpacked in a folder of its own, with
@@ -128,21 +139,21 @@ below say `<the copied table>`. Run them from this folder in the release checkou
    REVTeX to a TeX installation without it; the TeX Live that arXiv runs has REVTeX 4.2f.
 
    ```sh
-   check=paper/build/arxiv-check
-   rm -rf $check && mkdir $check && tar -xzf paper/build/arxiv.tar.gz -C $check
+   check="$paper/build/arxiv-check"
+   rm -rf $check && mkdir $check && tar -xzf "$paper/build/arxiv.tar.gz" -C $check
    (cd $check && for pass in 1 2 3; do
       TEXINPUTS=../../revtex: xelatex -no-shell-escape -halt-on-error \
         -interaction=batchmode main.tex || break
     done)
-   python3 ../tools/check-pdf-links.py $check/main.pdf <the copied table>
+   python3 publications/tools/check-pdf-links.py "$check/main.pdf" "$table"
    ```
 
-3. At arXiv, start a new submission and upload `paper/build/arxiv.tar.gz`. Choose XeLaTeX
+3. At arXiv, start a new submission and upload `$paper/build/arxiv.tar.gz`. Choose XeLaTeX
    as the compiler, with `main.tex` as the top-level file. arXiv then shows the log of
    its compile and a preview of its PDF, before anything is public.
 4. Download that PDF, check it with
-   `python3 ../tools/check-pdf-links.py <the PDF from arXiv> <the copied table>`, and
-   complete the submission.
+   `python3 publications/tools/check-pdf-links.py PDF TABLE`, using the downloaded PDF and
+   the saved link table, and complete the submission.
 5. Once arXiv announces the paper, record its PDF in [posted.toml](posted.toml), with
    the address `https://arxiv.org/pdf/<arXiv id>v1` and the tag `vX.Y.Z`, and commit it
    on `main`. Each publish checks the links in the recorded PDFs.
