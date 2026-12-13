@@ -51,3 +51,19 @@ DocumenterCitations.citation_label(::Val{:bibkeys}, entry, citations; _...) =
 DocumenterCitations.bib_sorting(::Val{:bibkeys}) = :nyt  # name, year, title
 
 DocumenterCitations.bib_html_list_style(::Val{:bibkeys}) = :dl
+
+# Documenter indexes the bibliography's reference text. Add the printed labels as
+# individual search results, pointing to the anchors assigned by DocumenterCitations.
+function index_citation_labels(build, bibliography)
+    records = map(sort!(collect(keys(bibliography.entries)))) do key
+        entry = bibliography.entries[key]
+        anchor = bibliography.anchor_keys[key]
+        _, page = bibliography.hover_entries[anchor]
+        (; location = "$page#$anchor", page = "Bibliography", category = "reference",
+           title = "[$(_bibkey_label(entry))]", text = entry.title)
+    end
+    open(joinpath(build, "search_index.js"), "a") do io
+        json = Documenter.JSDependencies.json_jsescape(records)
+        println(io, "documenterSearchIndex.docs.push(...", json, ");")
+    end
+end

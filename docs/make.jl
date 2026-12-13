@@ -219,6 +219,7 @@ isempty(markers) || error("unresolved [[[TODO markers on built pages:\n  " *
                           join(markers, "\n  "))
 
 ExampleCache.finish()
+index_citation_labels(joinpath(@__DIR__, "build"), BIBLIOGRAPHY)
 
 tutorial_dir = joinpath(@__DIR__, "build", "tutorials", SERVED ? "basic-usage" : "")
 run(`python3 $(joinpath(@__DIR__, "render-workflow.py")) $tutorial_dir`)

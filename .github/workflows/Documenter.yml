@@ -27,3 +27,5 @@ jobs:
             fonts-texgyre tex-gyre poppler-utils qpdf
       - name: Build docs
         run: docs/render.sh
+      - name: Check bibliography search target
+        run: node docs/test-citation-search.cjs
