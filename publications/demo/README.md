@@ -1,11 +1,9 @@
 # Linking a paper to the Bifrost manual
 
-This is not a paper. It is the worked example of how a paper under `publications/` links
-to the Bifrost manual: one figure, and one mark of each kind, each on a sentence that is
-true. Read it to learn how the links work. It is also the acceptance test of
-`publications/tools/` and of a paper's `paper/tools/render.sh`, so render it after
-changing either. [publications/README.md](../README.md) holds the procedures common to
-every paper.
+This worked example shows how to link equations, text and figures in a PDF to the
+Bifrost manual. It includes one figure and one example of each type of link.
+Render it after changing `publications/tools/` or a paper’s `paper/tools/render.sh`
+to check that the links work.
 
 ## See it work
 

@@ -194,9 +194,8 @@ function _paper_page(paper, root, manifest, floats, commit; published::Bool)
     println(io, "## [Abstract](@id ", paper, "-abstract)\n\n",
             _tex_markdown(paper, abstract[1], macros), "\n")
     println(io, "## [Figures and tables](@id ", paper, "-figures)\n")
-    println(io, "Source links open the files at the commit used to build this manual. ",
-            "You need access to Bifrost.jl on GitHub to open them. ",
-            "Rendered notebooks open here in the manual.\n")
+    println(io, "Select a source file to open it on GitHub at the commit used to build ",
+            "this manual. Select *rendered* to view a notebook with its results.\n")
     println(io, "| | Shows | Source | Notebook |")
     println(io, "| :-- | :-- | :-- | :-- |")
     for (label, number) in floats

@@ -51,8 +51,8 @@ Brillouin scattering, which the Julia release leaves to it. They are the module
 
 ## The linking demo
 
-*Linking a paper to the Bifrost manual* is not a paper: it is the worked example, in
-Bifrost's repository, of how a paper's PDF links to this manual.
+*Linking a paper to the Bifrost manual* shows how to follow an equation in a PDF to
+the manual and then to the Julia code that implements it.
 
 - [The demo](@ref demo), its abstract and its figure.
 - [Its figure notebook](@ref demo-notebooks) and [the test it cites](@ref demo-tests).
