@@ -68,7 +68,7 @@ root.
 
 ```bash
 julia --project=docs -e 'using Pkg; Pkg.instantiate()'
-julia --project=docs docs/make.jl
+docs/render.sh
 ```
 
 Open `docs/build/index.html` to preview the manual. The Documentation workflow on

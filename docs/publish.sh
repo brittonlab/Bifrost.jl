@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publish the manual with the annotated PDF of every paper under publications/, each a
 # folder that holds a docs-pages.toml. The entry point is
-# `julia --project=docs docs/make.jl publish [--rebuild]`.
+# `docs/render.sh publish [--rebuild]`.
 #
 # In order; a step that fails stops the publish, and nothing is pushed:
 #
