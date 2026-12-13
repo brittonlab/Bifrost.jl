@@ -46,7 +46,9 @@ Each resolves through the manual's `objects.inv`:
 - `\docsec[theory-materials-waveguide]{n_group_eff}`: the section with that label;
 - `\srctest[orthonormal over a mixed path]{test_bishop_frame.jl}`: the testset, on the
   paper's Tests page;
-- `\srcdemo{hello.jl}`: the rendered notebook.
+- `\srcdemo{hello.jl}` opens the rendered notebook on its own page.
+  The resolver finds the paper’s figure list in the inventory and the notebook name
+  in [docs-pages.toml](docs-pages.toml).
 
 `\srclink` and `\doclink` link text a TikZ figure shows, and `\eqdocsec` a section under
 an equation. A hint picks one documented method: the signature as the inventory lists it,

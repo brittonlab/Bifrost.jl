@@ -93,7 +93,7 @@ A link names its target, never a line of source:
 - a section, by its `@id`, `#birefringence-ellipticity`, or else the slug of its heading,
   `#Breakpoints`;
 - a test, by the slug of the title fragment, `2026_julia_release-test-<file>-<slug>`;
-- a notebook, by its name, `2026_julia_release-<notebook>`.
+- a notebook, by its HTML file beside the figure list, e.g. `notebooks/route-frame.html`.
 
 A docstring anchor moves when the documented method's signature changes, when the
 docstring moves between a type, a method and the function, when the function changes
