@@ -1,5 +1,9 @@
 # [Materials](@id material-properties)
 
+```@meta
+CurrentModule = Bifrost
+```
+
 The module `Bifrost.MaterialProperties`: the glasses and their properties. A material
 depends on nothing else in Bifrost.
 
@@ -18,8 +22,57 @@ The ranges are those that [`runtime_range`](@ref) returns. The nonlinear index,
 section takes `SilicaGermaniaGlass` or `SilicaFluorinatedGlass` for its core and its
 cladding.
 
-```@autodocs
-Modules = [Bifrost.MaterialProperties]
-Order = [:type, :function, :constant]
-Filter = api_entry
+## Glasses and composition
+
+```@docs
+AbstractMaterial
+SiO2
+SilicaFluorinatedGlass
+fluorine_fraction_weight_to_molar(::Any)
+```
+
+## Optical properties
+
+```@docs
+refractive_index
+nonlinear_refractive_index
+photoelastic_constants
+```
+
+## Thermal and mechanical properties
+
+```@docs
+cte
+density
+density(::SilicaFluorinatedGlass, ::Any)
+softening_temperature
+stiffness_longitudinal(::AbstractMaterial, ::Any)
+poisson_ratio
+youngs_modulus
+velocity_acoustic
+```
+
+## Brillouin scattering
+
+```@docs
+brillouin_gain_peak(::SilicaGermaniaGlass, ::Any, ::Any)
+brillouin_linewidth(::SilicaGermaniaGlass, ::Any)
+SILICA_BRILLOUIN_GAIN_PEAK
+SILICA_BRILLOUIN_LAMBDA_REF
+SILICA_BRILLOUIN_LINEWIDTH_HZ
+```
+
+## Validity ranges
+
+```@docs
+runtime_range
+ValidRange
+UnsupportedPropertyError
+```
+
+## Material interface
+
+```@docs
+MATERIAL_PROPERTY_API
+MaterialAPIError
 ```

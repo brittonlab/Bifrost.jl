@@ -1,10 +1,30 @@
-# [Uncertain inputs and errors](@id utils)
+# [Monte Carlo](@id utils)
 
-The module `Bifrost.Utils`: the declaration and drawing of uncertain inputs, the ranges
-over which a model is valid, and the errors that several components raise.
+```@meta
+CurrentModule = Bifrost
+```
 
-```@autodocs
-Modules = [Bifrost.Utils]
-Order = [:type, :function, :constant]
-Filter = api_entry
+## Declaring uncertain inputs
+
+```@docs
+ParticleGroup
+newparticle!(::ParticleGroup, ::Any, ::Any)
+```
+
+## Drawing samples
+
+```@docs
+solve(::ParticleGroup)
+ParticleGroupSolution
+```
+
+## Selecting one sample
+
+Index `i` selects the same realization across the model inputs, the built fiber, and
+the computed quantities in its propagation solution.
+
+```@docs; canonical=false
+scalarize(::FiberModel, ::Integer)
+scalarize(::Fiber, ::Integer)
+scalarize(::PropagationSolution, ::Integer)
 ```

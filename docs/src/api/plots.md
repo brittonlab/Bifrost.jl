@@ -1,4 +1,4 @@
-# [Plots and inspection](@id plots)
+# [Plotting](@id plots)
 
 Bifrost draws through Plots: with Plots loaded, `plot` accepts the objects below.
 
@@ -10,7 +10,7 @@ Bifrost draws through Plots: with Plots loaded, `plot` accepts the objects below
 | `plot(report)` | a [`CrossSectionReport`](@ref) |
 | `plot(spectrum)` | a [`NonlinearGainSpectrum`](@ref) or a [`NonlinearIntensitySpectrum`](@ref) |
 
-Options of a path plot:
+## Paths and fibers
 
 | Option | Meaning | Default |
 | :--- | :--- | :--- |
@@ -23,7 +23,9 @@ Options of a path plot:
 | `rotators` | mark each rotator with a diamond | `true` |
 | `fidelity` | a factor on the number of points drawn | `1.0` |
 
-Options of a plot against a coordinate:
+## Observables against a coordinate
+
+For the quantities to pass as values or states, see [Observables](@ref api-observables).
 
 | Option | Meaning | Default |
 | :--- | :--- | :--- |
@@ -34,18 +36,14 @@ Options of a plot against a coordinate:
 The kinds of a plot of states are `:s1`, `:s2`, `:s3`, `:azimuth`, `:ellipticity`, `:dop`,
 `:poincare`, and `:ellipse`.
 
+## Cross-section reports and scattering spectra
+
+Pass the result of [`cross_section_report`](@ref) to `plot(report)` to display the
+guided-mode properties. For a gain or noise spectrum, pass the result of
+[`nl_gain`](@ref) or [`nl_intensity`](@ref) to `plot(spectrum)`.
+
 ## Interactive inspection
 
 ```@docs
 Bifrost.inspect
-```
-
-## Diagnostics of the integration
-
-The module `Bifrost.Plots`, loaded with `using Bifrost.Plots`, records the steps of an
-integration for inspection. It draws nothing.
-
-```@autodocs
-Modules = [Bifrost.Plots]
-Filter = api_entry
 ```
