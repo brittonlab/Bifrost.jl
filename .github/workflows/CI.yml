@@ -62,15 +62,40 @@ jobs:
         if: ${{ !cancelled() }}
         run: uv run --locked pytest test/test_python_api.py
 
+  # The suite as Pkg.test runs it for a user: Pkg.add copies the commit into the depot with
+  # no .git and no .venv, so runtests.jl reports the repository tests as Broken, and any
+  # other test that needs a checkout errors.
+  installed:
+    name: Julia 1.12 - installed copy
+    runs-on: ubuntu-latest
+    env:
+      BIFROST_TEST_CHECKOUT: absent
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9 # v2.7.0
+        with:
+          version: '1.12'   # matches [compat] julia and the SessionStart hook
+      - uses: julia-actions/cache@d10a6fd8f31b12404a54613ebad242900567f2b9 # v2.1.0
+      - name: Test an installed copy
+        run: |
+          julia --startup-file=no --project="$RUNNER_TEMP/installed" -e '
+              using Pkg
+              Pkg.add(PackageSpec(path = pwd(), rev = readchomp(`git rev-parse HEAD`)))
+              Pkg.test("Bifrost")'
+
   # The check a ruleset requires: its name does not change with the matrix. It fails
   # unless every test job succeeded; a skipped or cancelled job fails it.
   tests:
     name: tests
-    needs: test
+    needs: [test, installed]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - name: Every test job succeeded
         env:
           RESULT: ${{ needs.test.result }}
+        run: test "$RESULT" = success
+      - name: The installed-copy job succeeded
+        env:
+          RESULT: ${{ needs.installed.result }}
         run: test "$RESULT" = success

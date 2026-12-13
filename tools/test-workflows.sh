@@ -2,10 +2,10 @@
 # T-GUARDRAIL: the workflows in .github/workflows pin every action to a full commit SHA
 # with its version tag in a trailing comment, declare the token's permissions at the top
 # level, keep the job `tests` in CI.yml, the check a ruleset requires, depending on every
-# other job of that workflow, set BIFROST_TEST_CHECKOUT=required on the job `test` of
-# CI.yml, and run every check step of ai-mentions.yml once the detector passes its test,
-# whether or not an earlier check failed. Each rule is then broken in a copy, one at a
-# time, and must fire.
+# other job of that workflow and checking each one's result, set
+# BIFROST_TEST_CHECKOUT=required on the job `test` of CI.yml, and run every check step of
+# ai-mentions.yml once the detector passes its test, whether or not an earlier check
+# failed. Each rule is then broken in a copy, one at a time, and must fire.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -49,6 +49,12 @@ check() {
             [ "$job" = tests ] && continue
             if ! printf '%s\n' "$needs" | grep -qx "$job"; then
                 echo "CI.yml: job tests does not need job $job"
+                count=$((count + 1))
+            fi
+            if ! sed -n '/^  tests:$/,$p' "$f" |
+                grep -qxF "          RESULT: \${{ needs.$job.result }}"
+            then
+                echo "CI.yml: job tests does not check the result of job $job"
                 count=$((count + 1))
             fi
         done
@@ -132,6 +138,9 @@ expect "the job tests renamed" 1 "CI.yml: no job tests named tests" "$work/renam
 plant extra 's/^  tests:$/  lint:\n    runs-on: ubuntu-latest\n  tests:/' CI.yml
 expect "a job tests does not need" 1 "CI.yml: job tests does not need job lint" \
     "$work/extra"
+plant unchecked '/needs.installed.result/d' CI.yml
+expect "a job whose result tests ignores" 1 \
+    "CI.yml: job tests does not check the result of job installed" "$work/unchecked"
 plant always 's/if: ${{ always() }}/if: ${{ success() }}/' CI.yml
 expect "tests skipped when a job fails" 1 "does not run always and require success" \
     "$work/always"
