@@ -194,6 +194,7 @@ makedocs(;
     format = Documenter.HTML(;
         prettyurls = SERVED,
         edit_link = :commit,
+        search_size_threshold_warn = 1024^2,  # 1 MiB
         # One `@autodocs` page for all of PathGeometry; exempt from both HTML size limits.
         size_threshold_ignore = ["api/path-geometry.md"],
     ),
