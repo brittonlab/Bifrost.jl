@@ -196,10 +196,10 @@ def paper_files(root):
     return found + [p for p in tikz if p not in found]
 
 
-def marks(root):
+def marks(root, paths=None):
     """Return every mark of the paper once, in order of first use, and the errors."""
     seen, errors = {}, []
-    for path in paper_files(root):
+    for path in paper_files(root) if paths is None else paths:
         for number, code in marked_lines(path, (root / path).read_text()):
             for found in MARK.finditer(code):
                 kind, key, names = found.groups()

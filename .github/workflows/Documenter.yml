@@ -20,5 +20,10 @@ jobs:
         run: julia --startup-file=no --project=docs -e 'using Pkg; Pkg.instantiate()'
       - name: Check example reuse
         run: julia --startup-file=no --project=docs docs/test-example-cache.jl
+      - name: Install workflow figure tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y texlive-luatex texlive-latex-extra texlive-pictures \
+            fonts-texgyre tex-gyre poppler-utils qpdf
       - name: Build docs
         run: docs/render.sh

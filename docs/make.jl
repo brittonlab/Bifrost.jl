@@ -218,6 +218,9 @@ isempty(markers) || error("unresolved [[[TODO markers on built pages:\n  " *
 
 ExampleCache.finish()
 
+tutorial_dir = joinpath(@__DIR__, "build", "tutorials", SERVED ? "basic-usage" : "")
+run(`python3 $(joinpath(@__DIR__, "render-workflow.py")) $tutorial_dir`)
+
 # Last: a build that stops after Documenter has emptied docs/build leaves no record. No
 # published site holds one: docs/publish-push.jl sets it aside while it pushes.
 manual_record_write(joinpath(@__DIR__, "build"), REPO_ROOT; served = SERVED,
