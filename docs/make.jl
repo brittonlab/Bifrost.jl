@@ -114,12 +114,13 @@ const PAGES = [
             "Paths" => "api/path-geometry.md",
             "Fibers" => "api/fiber-path.md",
             "Propagation" => "api/path-integral.md",
-            "Uncertain inputs and errors" => "api/utils.md",
+            "Observables" => "api/observables.md",
+            "Monte Carlo" => "api/utils.md",
             "Polarization" => "api/polarization-math.md",
             "Materials" => "api/material-properties.md",
             "Cross sections" => "api/fiber-cross-section.md",
             "Nonlinear scattering" => "api/nonlinear.md",
-            "Plots and inspection" => "api/plots.md",
+            "Plotting" => "api/plots.md",
             "Constants" => "api/constants.md",
         ],
         "Python" => "python.md",
@@ -218,6 +219,7 @@ isempty(markers) || error("unresolved [[[TODO markers on built pages:\n  " *
                           join(markers, "\n  "))
 
 ExampleCache.finish()
+index_citation_labels(joinpath(@__DIR__, "build"), BIBLIOGRAPHY)
 
 tutorial_dir = joinpath(@__DIR__, "build", "tutorials", SERVED ? "basic-usage" : "")
 run(`python3 $(joinpath(@__DIR__, "render-workflow.py")) $tutorial_dir`)

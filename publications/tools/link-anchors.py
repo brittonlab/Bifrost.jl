@@ -271,6 +271,10 @@ def resolve_api(entries, mark):
     found = []
     for entry, role, uri in entries:
         binding, _, signature = entry.partition("-")
+        # Documenter appends the page slug to a cross-listed binding or method.
+        # Only its canonical entry is a target for a paper link.
+        if re.search(r"(?:^|\}-)[\w-]+$", signature):
+            continue
         if role.startswith("jl:") and (binding == mark.name or
                                        binding.endswith("." + mark.name)):
             found.append((entry, signature, uri))
