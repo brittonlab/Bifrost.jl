@@ -163,6 +163,12 @@ function paper_inputs(dir, name)
     return snapshot(layers, inputs)
 end
 
+# The paper page embeds the notebook. Its prose is independent of the Pluto export.
+function paper_notebook_inputs(dir, name)
+    exporter = hashes(ROOT, [PLUTO; "docs/publication-notebooks.jl"])
+    return merge(paper_inputs(dir, name), exporter)
+end
+
 # Read the same product lists that paper_inputs in the shell uses.
 function products(dir)
     script = joinpath(ROOT, "publications", "tools", "notebook-products.sh")

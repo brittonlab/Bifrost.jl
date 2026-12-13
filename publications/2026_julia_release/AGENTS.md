@@ -12,13 +12,11 @@ repository.
 
 ## Commands
 
-- **Build the paper:** `paper/tools/render.sh` renders `main.tex` to
-  `paper/build/main.pdf` with the four commands of
-  [Render a paper](../README.md#render-a-paper): the default, the annotated edition linked
-  to the manual in `docs/build`, which it builds when stale; `--journal`; `--figures`;
-  and `--publish`, which publishes the manual, with every paper's PDF, to the live site,
-  Bifrost.jl-docs. Publish only when the user asks. REVTeX 4.2 comes from
-  `paper/revtex/`, since the local TeX Live has none.
+- **Build the paper.** `paper/tools/render.sh` writes `paper/build/main.pdf`. See
+  [Render a paper](../README.md#render-a-paper) for local options. REVTeX 4.2 comes
+  from `paper/revtex/`, since the local TeX Live has none.
+  [Publish the manual](../../docs/README.md#publishing-the-manual) with all annotated
+  PDFs only when the user asks.
 - **Demonstration figures:** each comes from a Pluto notebook in `figures/`, listed in
   [Rebuild figures](README.md#rebuild-figures). Run one headless from this folder,
   `julia figures/<name>.jl [output folder]`; it writes into `paper/figures` unless given
@@ -51,7 +49,7 @@ repository.
 - **Documentation pages:** the documentation build writes the paper's pages and renders
   each figure notebook to a static page, from the paper's source and `docs-pages.toml`.
   A new or relabeled figure or table needs its entry there, or the build stops. The
-  addresses a PDF can link to are in `docs/README.md` (Publication pages).
+  [linking demo](../demo/README.md) explains the marks and their targets.
 - **Local only:** the commands above run on an author's machine. Keep the paper build
   and `listings.jl` out of the repository's CI. In CI, the figure notebooks run only in the
   documentation build.

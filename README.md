@@ -27,18 +27,16 @@ metric is insensitive to physically irrelevant global Jones phase.
 
 ## Installation
 
-Bifrost is not yet in Julia's General registry. Install it from this repository.
-
-To use Bifrost in your own Julia project, add it by its URL:
+To use Bifrost in your Julia project, install it from GitHub.
 
 ```julia
 using Pkg
 Pkg.add(url = "https://github.com/brittonlab/Bifrost.jl")
 ```
 
-To run the tests and examples, or to use the Python API, work from a clone:
+To run the tests and examples or use the Python API, work from a clone.
 
-1. Install Juliaup, the julia version manager:
+1. Install Juliaup, the Julia version manager.
 
    ```bash
    curl -fsSL https://install.julialang.org | sh
@@ -46,48 +44,35 @@ To run the tests and examples, or to use the Python API, work from a clone:
 
    Follow the on-screen instructions to add Juliaup to your PATH.
 
-2. Install julia 1.12 and set it as the system-wide default:
+2. Install Julia 1.12 and set it as the default.
 
    ```bash
    juliaup add 1.12
    juliaup default 1.12
    ```
 
-3. Clone the repository and set up its julia environment:
+3. Clone the repository and set up its Julia environment.
 
-    ```bash
-    git clone https://github.com/brittonlab/Bifrost.jl.git
-    cd Bifrost.jl
-    julia --project=. -e "using Pkg; Pkg.instantiate()"
-    ```
-    You subsequently activate the environment using `julia --project=.`
+   ```bash
+   git clone https://github.com/brittonlab/Bifrost.jl.git
+   cd Bifrost.jl
+   julia --project=. -e "using Pkg; Pkg.instantiate()"
+   ```
 
-    The resulting julia environment consists of the following.
-    ```
-    Bifrost.jl/
-    ├── Project.toml    # declared dependencies
-    └── Manifest.toml   # exact dependency graph
-    ~/.julia/           # global package cache
-    ```
+   Julia resolves the dependencies in `Project.toml` and records their versions in
+   `Manifest.toml`. Start Julia in this environment with `julia --project=.`.
 
-4. Setup python support using `uv`. This supports the pythonic API for BIFROST
-   and the full test suite's cross-library comparisons.
-    ```bash
-    curl -LsSf https://astral.sh/uv/install.sh | sh
-    cd Bifrost.jl
-    uv sync
-    ```
+4. For the Python API and cross-library tests, set up Python with `uv` from the
+   repository root.
 
-    The resulting python environment consists of the following.
-    ```
-    Bifrost.jl/
-    ├── pyproject.toml  # declared dependencies
-    ├── uv.lock         # exact resolved versions
-    └── .venv/          # python environment
-    ```
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   uv sync
+   ```
 
-Bifrost is a julia module. Add it to source files with `using Bifrost`. Plotting functionality
-is segregated in a second module called `Bifrost.Plots`.
+   `uv sync` creates `.venv/` with the versions pinned in `uv.lock`.
+
+Load the package with `using Bifrost`. Plotting functions live in `Bifrost.Plots`.
 
 ## Quick Start
 

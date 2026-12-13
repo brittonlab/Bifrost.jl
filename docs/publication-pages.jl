@@ -23,17 +23,13 @@ import Pluto
 using TOML
 
 include("publication-labels.jl")
+include("publication-notebooks.jl")
 
 const PUBLICATIONS_DIR = normpath(@__DIR__, "..", "publications")
 const PUBLICATION_PAGES_DIR = joinpath(@__DIR__, "src", "publications")
 const PUBLICATION_KEPT_DIR = joinpath(@__DIR__, "build-notebooks")
 const PLUTO_HEADER = "### A Pluto.jl notebook ###"
 const PLUTO_FRONTEND_DIR = joinpath(PUBLICATION_PAGES_DIR, "pluto-frontend")
-# Where Pluto's static export loads its frontend from, and where the site serves it,
-# relative to a notebook's page.
-const PLUTO_CDN_ROOT =
-    "https://cdn.jsdelivr.net/gh/JuliaPluto/Pluto.jl@$(Pluto.PLUTO_VERSION)/frontend-dist/"
-const PLUTO_SITE_ROOT = "../../pluto-frontend/"
 
 """
     PublicationPageError(paper, reason)
@@ -126,48 +122,6 @@ function _paper_floats(paper, body)
     return sort(floats; by = float -> startswith(last(float), "Table"))
 end
 
-# A served page loads Pluto from the site and a local page carries it inline.
-function _static_page(page; served::Bool)
-    occursin("<head>", page) || error("Pluto's static page has no <head>")
-    if served
-        occursin(PLUTO_CDN_ROOT, page) ||
-            error("Pluto's static page loads no $PLUTO_CDN_ROOT")
-        page = replace(page, PLUTO_CDN_ROOT => PLUTO_SITE_ROOT)
-        occursin("cdn.jsdelivr.net/gh/JuliaPluto", page) &&
-            error("Pluto's static page loads its frontend from more than $PLUTO_CDN_ROOT")
-    else
-        occursin(r"<(script|link)[^>]*(src|href)=\"https?://", page) &&
-            error("Pluto's offline page loads its frontend from the network")
-    end
-    return page
-end
-
-function static_notebook(root, path, html, kept, products; served, reuse = true)
-    name = BuildCache.stem(path)
-    page(kind) = joinpath(kept, name * (kind ? ".served.html" : ".local.html"))
-    artifact = joinpath("paper-notebooks", basename(root), name)
-    outputs() = relpath.([page(true), page(false)], REPO_ROOT)
-    inputs() = merge(BuildCache.paper_inputs(root, name),
-                     BuildCache.hashes(REPO_ROOT, [BuildCache.PLUTO;
-                                                   "docs/publication-pages.jl"]))
-    BuildCache.cached(artifact, inputs, outputs; reuse) do
-        exports = BuildCache.generate(root, name, products[name]) do
-            run_notebook(path) do notebook
-                map((true, false)) do kind
-                    Pluto.generate_html(notebook; binder_url_js = "undefined",
-                                        offline_bundle = !kind)
-                end
-            end
-        end
-        mkpath(kept)
-        for (kind, text) in zip((true, false), exports)
-            write(page(kind), _static_page(text; served = kind))
-        end
-    end
-    cp(page(served), html; force = true)
-    return html
-end
-
 _notebook_file(source) = first(splitext(basename(source))) * ".html"
 
 function _paper_title(paper, root)
@@ -193,9 +147,8 @@ function _paper_page(paper, root, manifest, floats, commit; published::Bool)
     println(io, "## [Abstract](@id ", paper, "-abstract)\n\n",
             _tex_markdown(paper, abstract[1], macros), "\n")
     println(io, "## [Figures and tables](@id ", paper, "-figures)\n")
-    println(io, "Source links open the files at the commit used to build this manual. ",
-            "You need access to Bifrost.jl on GitHub to open them. ",
-            "Rendered notebooks open here in the manual.\n")
+    println(io, "Select a source file to open it on GitHub at the commit used to build ",
+            "this manual. Select *rendered* to view a notebook with its results.\n")
     println(io, "| | Shows | Source | Notebook |")
     println(io, "| :-- | :-- | :-- | :-- |")
     for (label, number) in floats

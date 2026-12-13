@@ -10,7 +10,7 @@
 # The navigation name of the pages.
 nav = "Linking demo"
 # What the document is.
-status = "Not a paper: the worked example of how a paper's PDF links to this manual."
+status = "A worked example of links from a PDF to the Bifrost manual."
 
 [[float]]
 label = "fig:hello"
