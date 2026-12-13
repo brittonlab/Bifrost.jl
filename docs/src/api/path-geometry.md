@@ -132,10 +132,10 @@ twist_rate(::Path, ::Real)
 writhe(::Path)
 ```
 
-### Segment geometry
+### Segments
 
-These queries use the segment's own arc-length coordinate. Positions and tangents are in
-its local frame. For the boundaries of placed segments, see
+Geometry queries use the segment's own arc-length coordinate. Positions and tangents are
+in its local frame. For the boundaries of placed segments, see
 [Breakpoints](@ref path-api-breakpoints).
 
 ```@docs
@@ -146,6 +146,14 @@ geometric_torsion(::StraightSegment, ::Any)
 position_local(::StraightSegment, ::Any)
 scale_m(::StraightSegment)
 segment_label(::AbstractPathSegment, ::Integer)
+```
+
+```@docs; canonical=false
+segment_meta(::AbstractPathSegment)
+segment_nickname(::Any)
+```
+
+```@docs
 tangent_local(::StraightSegment, ::Any)
 twist_rate(::AbstractPathSegment, ::Any)
 ```
