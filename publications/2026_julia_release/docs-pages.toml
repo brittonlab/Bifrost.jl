@@ -86,3 +86,11 @@ source = "paper/sections/software.tex"
 label = "tab:smf28"
 shows = "Optical properties of the `SMF28()` cross section, against published values"
 source = "figures/smf28_table.jl"
+
+# Files cited directly by the paper, relative to the repository root.
+[source_files]
+"test_harness.jl" = "test/benchmark/test_harness.jl"
+"run_benchmarks.jl" = "test/benchmark/run_benchmarks.jl"
+"cases.jl" = "test/benchmark/cases.jl"
+"benchmark-results.toml" = "test/benchmark/history/gx10a/2026-12-07T223249-5f116c3a6d9de7251baf909dcfd5b592d337bf6d-new-full.toml"
+"smf28_table.jl" = "publications/2026_julia_release/figures/smf28_table.jl"

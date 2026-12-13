@@ -34,7 +34,7 @@
 \node[stage, below=of model] (fiber) {\texttt{\doclink[struct]{Fiber}{Fiber}}\\[2pt]
   Apply strain, resolve connectors, and compute the\\
   Bishop frame and the spin and twist phases.};
-\node[stage, below=of fiber] (problem) {
+\node[stage, inner xsep=7pt, below=of fiber] (problem) {
   \texttt{\doclink{PropagationProblem}{PropagationProblem}(fiber, wavelength\_m; observables)}\\[2pt]
   Specify the wavelength and the quantities\\to solve for.};
 \node[stage, below=of problem] (solution) {\texttt{\doclink{PropagationSolution}{PropagationSolution}}\\[2pt]
@@ -67,7 +67,7 @@
 \draw[sampled, shorten >=2pt] ([yshift=-14pt]samples.east) to[out=0,in=180]
   ($(samples.east |- realize)+(30pt,0)$) -- (realize);
 
-\node[aux] (budgets) at (group |- propagate) {\texttt{OutputBudgets}\\[2pt]
+\node[aux] (budgets) at (group |- propagate) {\texttt{\doclink{OutputBudgets}{OutputBudgets}}\\[2pt]
   Convergence targets for $J$ (rad) and\\
   $\partial J/\partial\omega$ (s) referenced to the fiber end.};
 \draw[sampled, shorten >=2pt] (budgets.east) -- (propagate);
@@ -84,6 +84,6 @@
 \node[input, minimum width=58pt] (smf) at (section |- fiber) {\doclink{SMF28}{SMF28}()};
 \draw[flow] (smf) -- (section);
 \node[code, right=34pt of solution] (fields)
-  {solution.J, solution.J\_dw,\\solution.dgd};
+  {\doclink{PropagationSolution}{solution.J}, \doclink{PropagationSolution}{solution.J\_dw},\\\doclink{dgd}{solution.dgd}};
 \draw[flow, shorten >=3pt] (solution.east) -- (fields.west);
 \end{tikzpicture}
