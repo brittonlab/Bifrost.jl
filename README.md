@@ -85,7 +85,7 @@ julia --project=test --threads=auto test/runtests.jl
 
 ## Citing Bifrost.jl
 
-If you use any version of Bifrost.jl please please cite Zenodo
+If you use any version of Bifrost.jl, please cite Zenodo
 [doi:10.5281/zenodo.25160271](https://doi.org/10.5281/zenodo.25160271).
 
 ## Documentation
