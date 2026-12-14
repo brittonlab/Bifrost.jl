@@ -293,6 +293,27 @@ plant("an actor the settings lack",
 plant("the bypass dropped from all branches",
       "all-branches: bypass actor jbqubit (User 20543958) in mode 'always' missing",
       lambda r: r["all-branches"].update(bypass_actors=[]))
+plant("a collaborator bypasses main",
+      "main: bypass actor pbanner (User 53546824) in mode 'pull_request', which the"
+      " settings do not give",
+      lambda r: r["main"]["bypass_actors"].append(
+          {"actor_type": "User", "actor_id": 53546824, "bypass_mode": "pull_request"}))
+plant_settings("a collaborator bypasses main in the settings alone",
+               "main: bypass actor pbanner (User 53546824) in mode 'pull_request' missing",
+               lambda s: s["bypass"]["main"].update(pbanner="pull_request"))
+plant("prakriti-shahi bypasses all tags",
+      "all-tags: bypass actor prakriti-shahi (User 71139715) in mode 'always', which the"
+      " settings do not give",
+      lambda r: r["all-tags"]["bypass_actors"].append(
+          {"actor_type": "User", "actor_id": 71139715, "bypass_mode": "always"}))
+plant("a collaborator dropped from all branches",
+      "all-branches: bypass actor prakriti-shahi (User 71139715) in mode 'always'"
+      " missing",
+      lambda r: r["all-branches"]["bypass_actors"].pop())
+plant_settings("a collaborator dropped from all branches in the settings alone",
+               "all-branches: bypass actor pbanner (User 53546824) in mode 'always',"
+               " which the settings do not give",
+               lambda s: s["bypass"]["all-branches"].pop("pbanner"))
 plant("an actor listed twice", "all-tags: bypass actor jbqubit (User 20543958) listed",
       lambda r: r["all-tags"]["bypass_actors"].append(
           dict(r["all-tags"]["bypass_actors"][0])))

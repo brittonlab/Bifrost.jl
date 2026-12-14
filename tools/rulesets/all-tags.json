@@ -4,7 +4,8 @@
   "enforcement": "active",
   "conditions": {"ref_name": {"include": ["~ALL"], "exclude": []}},
   "bypass_actors": [
-    {"actor_type": "User", "actor_id": 20543958, "bypass_mode": "always"}
+    {"actor_type": "User", "actor_id": 20543958, "bypass_mode": "always"},
+    {"actor_type": "User", "actor_id": 53546824, "bypass_mode": "always"}
   ],
   "rules": [
     {"type": "creation"},

@@ -149,12 +149,14 @@ if result is not None:
 EOF
 chmod +x "$work/bin/gh"
 
-# A new private repository of the organization lab, with jbqubit an admin, one reader, and
-# Actions limited to the repository's own, so that the setup must allow every action.
+# A new private repository of the organization lab, with jbqubit an admin, pbanner and
+# prakriti-shahi writers, one reader, and Actions limited to the repository's own, so that
+# the setup must allow every action.
 fresh() {
     python3 -I - "$work/state.json" <<'EOF'
 import json, sys
 everyone = {"pull": True, "triage": True, "push": True, "maintain": True, "admin": True}
+writer = {"pull": True, "triage": True, "push": True, "maintain": False, "admin": False}
 reader = {"pull": True, "triage": False, "push": False, "maintain": False, "admin": False}
 state = {
     "name": "lab/pkg",
@@ -176,6 +178,9 @@ state = {
     "collaborators": [
         {"login": "jbqubit", "id": 20543958, "role_name": "admin", "permissions": everyone},
         {"login": "reader", "id": 5, "role_name": "read", "permissions": reader},
+        {"login": "pbanner", "id": 53546824, "role_name": "write", "permissions": writer},
+        {"login": "prakriti-shahi", "id": 71139715, "role_name": "write",
+         "permissions": writer},
     ],
     "teams": [{"slug": "readers", "permission": "pull", "permissions": reader}],
     "actions": {
@@ -275,7 +280,9 @@ preflight="
 GET user
 GET repos/$repo
 GET repos/$repo/hash-algorithm
-GET repos/$repo/collaborators/jbqubit/permission"
+GET repos/$repo/collaborators/jbqubit/permission
+GET repos/$repo/collaborators/pbanner/permission
+GET repos/$repo/collaborators/prakriti-shahi/permission"
 list="GET repos/$repo/rulesets?includes_parents=false&targets=branch,tag,push"
 list="$list&per_page=100&page=1"
 approval=actions/permissions/fork-pr-contributor-approval
@@ -437,6 +444,8 @@ refuse "a public repository without --flip" public '' \
     "refused: $repo is public; set it up with --flip"
 refuse "an actor whose id changed" private 's["collaborators"][0]["id"] = 7' \
     "refused: actor jbqubit has the id 7, not 20543958"
+refuse "a collaborator whose id changed" private 's["collaborators"][2]["id"] = 7' \
+    "refused: actor pbanner has the id 7, not 53546824"
 STUB_FAIL="GET repos/$repo/hash-algorithm" refuse "an API error on a read" private '' \
     "stopped: GET repos/$repo/hash-algorithm: {\"message\": \"Server Error\"}"
 cp "$work/private.json" "$work/state.json"
@@ -454,7 +463,7 @@ cp "$work/private.json" "$work/state.json"
 run check-public-settings.sh "$repo"
 expect_out "the check of the private setup" 0 "check-public-settings: $repo: every setting"
 expect_out "the check prints each setting" 0 \
-    'ok writers, collaborators: ["jbqubit"]'
+    'ok writers, collaborators: ["jbqubit","pbanner","prakriti-shahi"]'
 expect_no_write "the check of the private setup"
 # The fixture's base permission is read; none is stricter and passes too.
 mutate 's["org"]["default_repository_permission"] = "none"'
@@ -529,6 +538,12 @@ mismatch private "Actions approving pull requests" \
 mismatch private "main bypassed always" \
     's["rulesets"][3]["bypass_actors"][0]["bypass_mode"] = "always"' \
     'ruleset main: bypass_actors[User 20543958].bypass_mode: "always", expected'
+mismatch private "a collaborator bypasses main" \
+    's["rulesets"][3]["bypass_actors"].append({"actor_type": "User",
+        "actor_id": 53546824, "bypass_mode": "pull_request"})' \
+    "ruleset main: bypass_actors"
+mismatch private "a collaborator dropped from all branches" \
+    's["rulesets"][1]["bypass_actors"].pop()' "ruleset all-branches: bypass_actors"
 mismatch private "a bypass actor added" \
     's["rulesets"][1]["bypass_actors"].append({"actor_type": "Team", "actor_id": 7,
         "bypass_mode": "always"})' \

@@ -16,16 +16,18 @@
   ],
   "hash_algorithm": "sha1",
   "actors": [
-    {"login": "jbqubit", "actor_type": "User", "actor_id": 20543958}
+    {"login": "jbqubit", "actor_type": "User", "actor_id": 20543958},
+    {"login": "pbanner", "actor_type": "User", "actor_id": 53546824},
+    {"login": "prakriti-shahi", "actor_type": "User", "actor_id": 71139715}
   ],
   "bypass": {
     "main": {"jbqubit": "pull_request"},
-    "all-branches": {"jbqubit": "always"},
-    "all-tags": {"jbqubit": "always"},
+    "all-branches": {"jbqubit": "always", "pbanner": "always", "prakriti-shahi": "always"},
+    "all-tags": {"jbqubit": "always", "pbanner": "always"},
     "ai-branches": {},
     "private-push": {}
   },
-  "writers": ["jbqubit"],
+  "writers": ["jbqubit", "pbanner", "prakriti-shahi"],
   "organization": {
     "expect": {
       "plan": {"name": "team"},
