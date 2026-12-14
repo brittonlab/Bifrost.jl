@@ -1,5 +1,7 @@
 """Render the Basic Usage figure from the release paper, with links into this build."""
 
+import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -18,8 +20,7 @@ SVG = "http://www.w3.org/2000/svg"
 XLINK = "http://www.w3.org/1999/xlink"
 
 
-def render(directory):
-    site = DOCS / "build"
+def render(directory, *, site=DOCS / "build", reuse=False):
     links = runpy.run_path(str(TOOLS / "link-anchors.py"))
     _, entries = links["read_inventory"](site / "objects.inv")
     marks, errors = links["marks"](PAPER, [FIGURE])
@@ -31,12 +32,26 @@ def render(directory):
     # An absolute base makes hyperref write URI annotations even for a local manual.
     # Replace it with the relative path out of the SVG when transferring those links.
     base = "https://manual.invalid/"
+    table = links["table"](base, rows)
+    relative_site = os.path.relpath(site, directory)
+    inputs = [PAPER / FIGURE, PAPER / "paper/fonts.tex", TOOLS / "link-marks.tex",
+              Path(__file__)]
+    digest = hashlib.sha256(json.dumps([table, relative_site]).encode())
+    for path in inputs:
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    cache = DOCS.parent / ".build-cache/workflow-svg" / (digest.hexdigest() + ".svg")
+    output = directory / "fiber-workflow.svg"
+    if reuse and cache.is_file():
+        shutil.copyfile(cache, output)
+        print(":: Workflow SVG cached")
+        return
+
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
         shutil.copy(PAPER / FIGURE, work)
         shutil.copy(PAPER / "paper/fonts.tex", work)
         shutil.copy(TOOLS / "link-marks.tex", work)
-        (work / "link-anchors.tex").write_text(links["table"](base, rows))
+        (work / "link-anchors.tex").write_text(table)
         (work / "workflow.tex").write_text(r"""\documentclass[tikz,border=3pt]{standalone}
 \input{fonts}
 \usepackage[colorlinks=true]{hyperref}
@@ -75,7 +90,7 @@ def render(directory):
         uri = annotation["/A"]["/URI"].removeprefix("u:")
         name = labels[uri]
         seen.add(uri)
-        href = os.path.relpath(site, directory) + "/" + uri[len(base):]
+        href = relative_site + "/" + uri[len(base):]
         anchor = ET.SubElement(image.getroot(), "a",
                                {f"{{{XLINK}}}href": href, "target": "_top",
                                 "aria-label": name})
@@ -87,8 +102,18 @@ def render(directory):
 
     ET.register_namespace("", SVG)
     ET.register_namespace("xlink", XLINK)
-    image.write(directory / "fiber-workflow.svg", encoding="utf-8")
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=cache.parent) as tmp:
+        svg = Path(tmp) / "workflow.svg"
+        image.write(svg, encoding="utf-8")
+        svg.replace(cache)
+    shutil.copyfile(cache, output)
 
 
 if __name__ == "__main__":
-    render(Path(sys.argv[1]).resolve())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--site", type=Path, default=DOCS / "build")
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--reuse", action="store_true")
+    args = parser.parse_args()
+    render(args.directory.resolve(), site=args.site.resolve(), reuse=args.reuse)

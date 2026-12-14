@@ -17,6 +17,7 @@ Manifest.toml
 # Documenter.jl build artifacts
 /.build-cache/
 docs/build/
+/docs/build-fast/
 /docs/preview/
 docs/build-pdf/
 docs/build-notebooks/

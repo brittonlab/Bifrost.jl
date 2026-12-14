@@ -1,6 +1,6 @@
 # Build the documentation website into docs/build, and publish it on request.
 #
-#   docs/render.sh [--publish] [--rebuild | --reuse-notebooks]
+#   docs/render.sh [--publish | --fast] [--rebuild | --reuse-notebooks]
 #
 # Unchanged calculations are reused unless --rebuild is given. A publish runs
 # docs/publish.sh, which calls the internal publish-build entry to link the PDFs.
@@ -13,7 +13,7 @@ include("manual-record.jl")
 include("publication-pdf.jl")
 
 const REPO_ROOT = dirname(@__DIR__)
-modes = intersect(ARGS, ["check", "publish", "publish-build"])
+modes = intersect(ARGS, ["check", "fast", "publish", "publish-build"])
 length(modes) <= 1 || error("docs/make.jl: conflicting build modes: $modes")
 unknown = setdiff(ARGS, [modes; "reuse-notebooks"; "--rebuild"])
 isempty(unknown) || error("docs/make.jl: unknown arguments $unknown")
@@ -24,11 +24,14 @@ if "publish" in ARGS || "check" in ARGS
     "check" in ARGS && pushfirst!(flags, "--check-only")
     exit(run(ignorestatus(`bash $(joinpath(@__DIR__, "publish.sh")) $flags`)).exitcode)
 end
+const FAST = "fast" in ARGS
+FAST && "--rebuild" in ARGS && error("--fast and --rebuild cannot be combined")
+const BUILD_DIR = joinpath(@__DIR__, FAST ? "build-fast" : "build")
 const PUBLISH = "publish-build" in ARGS
 const REUSE_NOTEBOOKS = "--rebuild" ∉ ARGS
 # A site that is served, published or built by CI, has pretty URLs and serves Pluto's
 # frontend once; a local build opens from docs/build as files.
-const SERVED = PUBLISH || get(ENV, "CI", "false") == "true"
+const SERVED = FAST || PUBLISH || get(ENV, "CI", "false") == "true"
 
 println(stderr, ":: Loading Documenter and Bifrost")
 using Documenter
@@ -72,8 +75,21 @@ const NOTEBOOKS = [
 # Papers under publications/ whose pages the build writes.
 const PUBLICATIONS = publication_papers(REPO_ROOT)
 
-const PUBLICATION_NAV = publication_pages(PUBLICATIONS; served = SERVED,
-                                          published = PUBLISH, reuse = REUSE_NOTEBOOKS)
+const REUSED_PDFS = Dict{String,String}()
+if FAST
+    for paper in PUBLICATIONS
+        file = joinpath(REPO_ROOT, "publications", paper, "paper", "build", "main.pdf")
+        if isfile(file)
+            REUSED_PDFS[paper] = file
+            BuildCache.progress("$paper: reusing existing paper PDF")
+        else
+            BuildCache.progress("$paper: no existing paper PDF; omitting its link")
+        end
+    end
+end
+const PUBLICATION_NAV = publication_pages(
+    PUBLICATIONS; served = SERVED, published = PUBLISH,
+    reused_pdfs = keys(REUSED_PDFS), reuse = REUSE_NOTEBOOKS)
 const PAGES = [
     "Home" => "index.md",
     "Basic Usage" => "tutorials/basic-usage.md",
@@ -188,6 +204,7 @@ notebook_pages(joinpath.(@__DIR__, "src", NOTEBOOKS); reuse = REUSE_NOTEBOOKS)
 
 BuildCache.progress("Building the manual with Documenter")
 makedocs(;
+    build = BUILD_DIR,
     meta = Dict(:CollapsedDocStrings => true),
     sitename = "Bifrost",
     authors = "Britton",
@@ -210,11 +227,11 @@ makedocs(;
 # Documenter renders an HTML comment in a page's source as text. A marker that must stay
 # out of sight belongs in a `@raw html` block or in a comment inside a `@meta` block.
 BuildCache.progress("Checking rendered pages")
-shown = built_lines(joinpath(@__DIR__, "build"), "&lt;!")
+shown = built_lines(BUILD_DIR, "&lt;!")
 isempty(shown) || error("an HTML comment shows as text on built pages:\n  " *
                         join(shown, "\n  "))
 
-markers = built_lines(joinpath(@__DIR__, "build"), "[[[TODO")
+markers = built_lines(BUILD_DIR, "[[[TODO")
 isempty(markers) || error("unresolved [[[TODO markers on built pages:\n  " *
                           join(markers, "\n  "))
 
@@ -226,19 +243,26 @@ for paper in PUBLICATIONS
             error("$paper: invalid downloadable source name $name")
         source in readlines(`git -C $REPO_ROOT ls-files -- $source`) ||
             error("$paper: source file $source must be tracked")
-        directory = mkpath(joinpath(@__DIR__, "build", "publications", paper, "sources"))
+        directory = mkpath(joinpath(BUILD_DIR, "publications", paper, "sources"))
         cp(joinpath(REPO_ROOT, source), joinpath(directory, name); force = true)
     end
 end
 
 ExampleCache.finish()
-index_citation_labels(joinpath(@__DIR__, "build"), BIBLIOGRAPHY)
+index_citation_labels(BUILD_DIR, BIBLIOGRAPHY)
 
-tutorial_dir = joinpath(@__DIR__, "build", "tutorials", SERVED ? "basic-usage" : "")
-run(`python3 $(joinpath(@__DIR__, "render-workflow.py")) $tutorial_dir`)
+tutorial_dir = joinpath(BUILD_DIR, "tutorials", SERVED ? "basic-usage" : "")
+workflow = `python3 $(joinpath(@__DIR__, "render-workflow.py")) $tutorial_dir --site $BUILD_DIR`
+run(FAST ? `$workflow --reuse` : workflow)
 
 # Last: a build that stops after Documenter has emptied docs/build leaves no record. No
 # published site holds one: docs/publish-push.jl sets it aside while it pushes.
-manual_record_write(joinpath(@__DIR__, "build"), REPO_ROOT; served = SERVED,
-                    started = BUILD_STARTED)
-SERVED || println(joinpath(@__DIR__, "build"))
+if FAST
+    for (paper, file) in REUSED_PDFS
+        cp(file, joinpath(BUILD_DIR, publication_pdf(paper)); force = true)
+    end
+    println(joinpath(BUILD_DIR, "index.html"))
+else
+    manual_record_write(BUILD_DIR, REPO_ROOT; served = SERVED, started = BUILD_STARTED)
+    SERVED || println(BUILD_DIR)
+end

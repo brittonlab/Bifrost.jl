@@ -129,7 +129,7 @@ function _paper_title(paper, root)
     return _tex_markdown(paper, _tex_argument(paper, main, "title"), _tex_text_macros(main))
 end
 
-function _paper_page(paper, root, manifest, floats, commit; published::Bool)
+function _paper_page(paper, root, manifest, floats, commit; published::Bool, reused_pdf = false)
     main = _tex_text(joinpath(root, "paper", "main.tex"))
     macros = _tex_text_macros(main)
     title = _paper_title(paper, root)
@@ -143,7 +143,7 @@ function _paper_page(paper, root, manifest, floats, commit; published::Bool)
     isempty(authors) && throw(PublicationPageError(paper, "main.tex has no \\author"))
     byline = length(authors) == 2 ? join(authors, " and ") : join(authors, ", ", ", and ")
     println(io, byline, ". ", manifest["status"], "\n")
-    print(io, publication_pdf_paragraph(paper; published))
+    print(io, publication_pdf_paragraph(paper; published, reused_pdf))
     println(io, "## [Abstract](@id ", paper, "-abstract)\n\n",
             _tex_markdown(paper, abstract[1], macros), "\n")
     println(io, "## [Figures and tables](@id ", paper, "-figures)\n")
@@ -228,7 +228,8 @@ local files. With `published = true`, each paper's page links the PDF that the p
 puts beside it. The return value is the navigation of the pages, one entry for each
 paper. With `reuse = true`, a notebook whose static page is current is not run again.
 """
-function publication_pages(papers; served::Bool, published::Bool, reuse::Bool = true)
+function publication_pages(papers; served::Bool, published::Bool, reused_pdfs = (),
+                           reuse::Bool = true)
     commit = readchomp(`git -C $(PUBLICATIONS_DIR) rev-parse HEAD`)
     # Static notebooks need Pluto's assets. Its own pages require a running server.
     rm(PLUTO_FRONTEND_DIR; force = true, recursive = true)
@@ -296,7 +297,8 @@ function publication_pages(papers; served::Bool, published::Bool, reuse::Bool = 
             write(path, "```@meta\nEditURL = ", repr(input), "\n```\n\n", text)
         end
         write_page("index.md", "paper/main.tex",
-                   _paper_page(paper, root, manifest, floats, commit; published))
+                   _paper_page(paper, root, manifest, floats, commit; published,
+                               reused_pdf = paper in reused_pdfs))
         rm(joinpath(pages, "tests.md"); force = true)
         isempty(tests) ||
             write_page("tests.md", "paper/main.tex", _tests_page(paper, tests, commit))

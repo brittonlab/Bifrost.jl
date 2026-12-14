@@ -71,7 +71,8 @@ julia --project=docs -e 'using Pkg; Pkg.instantiate()'
 docs/render.sh
 ```
 
-Open the printed `index.html` path to preview the manual.
+For a quick HTML preview, run `docs/render.sh --fast` after each edit and open the
+printed `index.html` path. Run `docs/render.sh` for the full editorial check.
 
 The Documentation workflow on GitHub checks the build. To publish the manual and
 annotated PDFs, follow `docs/README.md` in the repository.

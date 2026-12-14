@@ -25,6 +25,12 @@ directory URLs. When browsing local files, open each directory’s `index.html`.
 Unchanged notebooks and examples are reused. Add `--rebuild` to run them all again.
 Run `docs/render.sh --help` for all options.
 
+For an editing pass, run `docs/render.sh --fast` and open the printed
+`docs/build-fast/index.html` path. It renders the whole manual with the published
+page layout, updates changed notebooks and examples, and reuses available paper PDFs.
+The PDF reflects its last paper render. External link checks and publication packaging
+run on the next full render.
+
 ## Publication pages
 
 Rebuild the manual to refresh the **Publications** pages after editing a paper.
