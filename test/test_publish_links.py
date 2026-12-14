@@ -3,6 +3,7 @@
 import contextlib
 import importlib.util
 import io
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -77,6 +78,43 @@ class PublishedLinks(unittest.TestCase):
         gallery.unlink()
         self.notebook.unlink()
         self.assertIn("notebooks/hello.html: missing file", self.check(self.html)[1])
+
+    def test_source_links_in_a_dirty_checkout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            def git(*args):
+                subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True)
+
+            git("init", "-q")
+            source = repo / "example.jl"
+            source.write_text("first\n")
+            git("add", "example.jl")
+            git("-c", "user.name=Test", "-c", "user.email=test@example.org",
+                "commit", "-qm", "fixture")
+            source.write_text("first\nsecond\n")
+            (repo / "new.jl").write_text("new\n")
+            with patch.object(links, "ROOT", repo):
+                commit = links.git("rev-parse", "HEAD").decode().strip()
+                site = repo / "site"
+                site.mkdir()
+                for target in ("example.jl#L2", "new.jl#L1"):
+                    uri = f"{links.SOURCE}/blob/{commit}/{target}"
+                    (site / "index.html").write_text(f'<a href="{uri}">Source</a>')
+                    with contextlib.redirect_stdout(io.StringIO()), \
+                            contextlib.redirect_stderr(io.StringIO()):
+                        self.assertTrue(links.check(site, ["draft"], [], working_tree=True))
+                        self.assertFalse(links.check(site, ["draft"], []))
+
+    def test_unpublished_software_doi(self):
+        doi = "10.5281/zenodo.25160271"
+        html = self.html + f'<a href="https://doi.org/{doi}">software</a>'
+        missing = "not registered at doi.org"
+        passed, warnings = self.check(html, network=missing)
+        self.assertTrue(passed)
+        self.assertIn("WARNING", warnings)
+        self.assertFalse(self.check(html.replace(doi, doi + "0"), network=missing)[0])
+        self.assertFalse(self.check(html, network="doi.org answered status 500")[0])
+        self.assertEqual(self.check(html), (True, ""))
 
     def test_external_references(self):
         html = self.html + '<a href="https://example.org/">reference</a>'
