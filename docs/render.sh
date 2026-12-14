@@ -2,9 +2,10 @@
 set -euo pipefail
 
 args=()
+mode=check
 for arg in "$@"; do
   case "$arg" in
-    --publish) args+=(publish) ;;
+    --publish) mode=publish ;;
     --reuse-notebooks) args+=(reuse-notebooks) ;;
     --rebuild) args+=(--rebuild) ;;
     -h|--help)
@@ -12,10 +13,10 @@ for arg in "$@"; do
 Usage: docs/render.sh [--publish] [--rebuild | --reuse-notebooks]
        docs/render.sh --help
 
-Run from the repository root. A local build prints the full path to the manual
-root on its last line. Open index.html in that directory.
+Full renders check the manual, the annotated PDFs, and external links. A local
+build accepts uncommitted edits and prints the full path to the preview’s index.html.
 
-  --publish          Build and publish the manual and every paper's annotated PDF.
+  --publish          Publish the checked manual and PDFs from a clean checkout.
   --rebuild          Rerun all notebooks and examples.
   --reuse-notebooks  Reuse unchanged notebooks and examples (the default).
   -h, --help         Show this help and exit.
@@ -30,4 +31,4 @@ USAGE
 done
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-exec "${JULIA_BIN:-julia}" --startup-file=no --project=docs docs/make.jl "${args[@]}"
+exec "${JULIA_BIN:-julia}" --startup-file=no --project=docs docs/make.jl "$mode" "${args[@]}"

@@ -13,15 +13,15 @@ include("manual-record.jl")
 include("publication-pdf.jl")
 
 const REPO_ROOT = dirname(@__DIR__)
-unknown = setdiff(ARGS, ["publish", "publish-build", "reuse-notebooks", "--rebuild"])
+modes = intersect(ARGS, ["check", "publish", "publish-build"])
+length(modes) <= 1 || error("docs/make.jl: conflicting build modes: $modes")
+unknown = setdiff(ARGS, [modes; "reuse-notebooks"; "--rebuild"])
 isempty(unknown) || error("docs/make.jl: unknown arguments $unknown")
 "--rebuild" in ARGS && "reuse-notebooks" in ARGS &&
     error("give only one of --rebuild and --reuse-notebooks")
-if "publish" in ARGS
-    "publish-build" in ARGS && error("docs/make.jl: give one of `publish` and " *
-                                     "`publish-build`")
-    # A publish renders every paper against the manual it builds, before it pushes.
+if "publish" in ARGS || "check" in ARGS
     flags = filter(==("--rebuild"), ARGS)
+    "check" in ARGS && pushfirst!(flags, "--check-only")
     exit(run(ignorestatus(`bash $(joinpath(@__DIR__, "publish.sh")) $flags`)).exitcode)
 end
 const PUBLISH = "publish-build" in ARGS

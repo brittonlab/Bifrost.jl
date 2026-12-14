@@ -71,9 +71,10 @@ julia --project=docs -e 'using Pkg; Pkg.instantiate()'
 docs/render.sh
 ```
 
-Open `docs/build/index.html` to preview the manual. The Documentation workflow on
-GitHub checks the build. To publish the manual and annotated PDFs, follow
-`docs/README.md` in the repository.
+Open the printed `index.html` path to preview the manual.
+
+The Documentation workflow on GitHub checks the build. To publish the manual and
+annotated PDFs, follow `docs/README.md` in the repository.
 
 ## Code organization
 
