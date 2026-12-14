@@ -61,6 +61,11 @@ if [[ $site_links == true && $annotated == false ]]; then
   exit 1
 fi
 
+if declare -F paper_bibliography > /dev/null; then
+  phase "Preparing the paper bibliography" 1
+  step_say "writing the bibliography" paper_bibliography "$paper" "$root/src/utils/refs.bib"
+fi
+
 inputs_ready=false
 
 # _build_manual ARG...: docs/make.jl ARG..., which writes docs/build for local files,
@@ -135,12 +140,7 @@ elif [[ $fast == false ]]; then
   make_inputs
 fi
 
-steps=1
-declare -F paper_bibliography > /dev/null && steps=2
-phase "Running LaTeX" "$steps"
-if declare -F paper_bibliography > /dev/null; then
-  step_say "writing the bibliography" paper_bibliography "$paper" "$root/src/utils/refs.bib"
-fi
+phase "Running LaTeX" 1
 if [[ $annotated == false ]]; then
   label="journal edition"
   [[ $fast == false ]] || label="fast equation preview"
