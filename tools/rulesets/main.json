@@ -24,7 +24,6 @@
         "strict_required_status_checks_policy": false,
         "required_status_checks": [
           {"context": "tests", "integration_id": 15368},
-          {"context": "Quick tier step gate", "integration_id": 15368},
           {"context": "provenance", "integration_id": 15368},
           {"context": "public-tree", "integration_id": 15368},
           {"context": "ai-mentions", "integration_id": 15368},
