@@ -1,7 +1,7 @@
 name = "Bifrost"
 uuid = "94b252b5-e259-4c09-a257-2d20bce7d594"
 version = "1.0.0"
-authors = []
+authors = ["Patrick R. Banner", "Prakriti Shahi", "Joseph W. Britton"]
 
 [deps]
 CommonSolve = "38540f10-b2f7-11e9-35d8-d573e4eb0ff2"
