@@ -44,18 +44,12 @@ fi
 
 # ----------------------------------------------------------------------
 # 2. Instantiate the Julia project and its test environment. Both belong to
-#    the root workspace and share its one Manifest.toml. Manifest.toml is
-#    gitignored, so a cloud session never has one and resolves from scratch;
-#    a local one is the developer's and is left alone unless it is the thing
-#    that is broken. A manifest whose project_hash has drifted from
-#    Project.toml fails with "failed to find source of parent package", so on
-#    failure drop it and resolve once more before giving up.
+#    the root workspace and use its committed manifest.
 # ----------------------------------------------------------------------
 if [ -x "$JULIA_BIN" ] || command -v julia >/dev/null 2>&1; then
   for env in "$PROJECT_DIR" "$PROJECT_DIR/test"; do
     if ! "$JULIA_BIN" --project="$env" -e 'using Pkg; Pkg.instantiate()'; then
-      rm -f "$PROJECT_DIR/Manifest.toml"
-      "$JULIA_BIN" --project="$env" -e 'using Pkg; Pkg.instantiate()' || true
+      echo "session-start: failed to instantiate $env with the workspace manifest"
     fi
   done
 fi

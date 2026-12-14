@@ -21,6 +21,16 @@ uv run pre-commit install --install-hooks -t pre-commit -t commit-msg -t pre-pus
 
 Julia 1.12 and uv are installed as the [README](README.md#installation) says.
 
+## Julia dependencies
+
+The checkout shares one root `Manifest.toml` across all workspace members. Use
+`Pkg.instantiate()` for everyday setup. When changing dependencies or compatibility,
+commit the affected project file and the resolved root manifest together. Batch routine
+upgrades in a monthly dependency PR using the CI Julia version. Update sooner for a
+specific fix. Run the full suite against the proposed versions.
+
+Each paper maintains its own [publication environment](publications/README.md#release-a-pdf).
+
 ## Test
 
 The four tiers, fastest first:
@@ -47,7 +57,7 @@ skipped hook only moves the refusal to CI.
   binary in the tree is reviewed by name and content.
 - A commit whose history is not rooted in that of `main`: no unrelated history may reach
   the repository.
-- A tracked `Manifest.toml` at the root: a release attaches the manifest it resolves.
+- A missing workspace or publication manifest, or a tracked manifest outside those locations.
 - A new Jupyter notebook: write a Pluto notebook (`.jl`) instead.
 - A name of an AI assistant in a commit message, a file, a branch name, a commit identity,
   or a pull request's title or description: nothing the repository publishes names one.
