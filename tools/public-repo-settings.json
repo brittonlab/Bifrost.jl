@@ -6,17 +6,28 @@
     "<expect>, where given, is what GET returns instead; {\"one_of\": [...]} there accepts",
     "any value it lists. <mode> is private, public or both: a repository is set up",
     "private, then public with --flip. <page> is where the setting is in the repository's",
-    "Settings. The actors of bypass_actors bypass main for pull requests only, and all",
-    "branches and tags always; no other actor bypasses any ruleset. Only the logins of",
-    "writers may write to the repository. GitHub applies an allow list of actions only to",
-    "a public repository, so a private one allows every action, and the list, with SHA",
-    "pinning, takes effect with --flip."
+    "Settings. <actors> gives the type and id of each actor a ruleset names, by login.",
+    "<bypass> gives, for each ruleset of tools/rulesets/, the login of each actor that",
+    "bypasses it and the mode it bypasses in; the ruleset's bypass_actors hold exactly",
+    "these, and no other actor bypasses it. Only the logins of writers may write to the",
+    "repository. GitHub applies an allow list of actions only to a public repository, so",
+    "a private one allows every action, and the list, with SHA pinning, takes effect with",
+    "--flip."
   ],
   "hash_algorithm": "sha1",
-  "bypass_actors": [
-    {"actor_type": "User", "actor_id": 20543958, "login": "jbqubit"}
+  "actors": [
+    {"login": "jbqubit", "actor_type": "User", "actor_id": 20543958},
+    {"login": "pbanner", "actor_type": "User", "actor_id": 53546824},
+    {"login": "prakriti-shahi", "actor_type": "User", "actor_id": 71139715}
   ],
-  "writers": ["jbqubit"],
+  "bypass": {
+    "main": {"jbqubit": "pull_request"},
+    "all-branches": {"jbqubit": "always", "pbanner": "always", "prakriti-shahi": "always"},
+    "all-tags": {"jbqubit": "always", "pbanner": "always"},
+    "ai-branches": {},
+    "private-push": {}
+  },
+  "writers": ["jbqubit", "pbanner", "prakriti-shahi"],
   "organization": {
     "expect": {
       "plan": {"name": "team"},
