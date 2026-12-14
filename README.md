@@ -85,12 +85,8 @@ julia --project=test --threads=auto test/runtests.jl
 
 ## Citing Bifrost.jl
 
-If you use Bifrost.jl in your work, please cite it. The metadata, in the Citation File
-Format, is in [`CITATION.cff`](CITATION.cff); GitHub's "Cite this repository" button reads
-it. In prose:
-
-> P. R. Banner, P. Shahi, and J. W. Britton, Bifrost.jl, version 1.0.0,
-> https://github.com/brittonlab/Bifrost.jl
+If you use any version of Bifrost.jl please please cite Zenodo
+[doi:10.5281/zenodo.25160271](https://doi.org/10.5281/zenodo.25160271).
 
 ## Documentation
 

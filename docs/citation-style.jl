@@ -31,13 +31,12 @@ end
 # Bibliography page.
 _bibkey_label(entry) = replace(entry.id, r"^bibkey:" => "")
 
-# A DOI links through https://dx.doi.org/. DocumenterCitations 1.5 writes each DOI link as
-# https://doi.org/<doi> in `doi_url(entry)`, which takes no style, so the style rewrites
-# the links of the reference it formats.
-DocumenterCitations.format_bibliography_reference(style::Val{:bibkeys}, entry) = replace(
-    DocumenterCitations.format_labeled_bibliography_reference(style, entry),
-    "](https://doi.org/" => "](https://dx.doi.org/",
-)
+# Keep the publisher's doi.org link for the Bifrost software citation.
+function DocumenterCitations.format_bibliography_reference(style::Val{:bibkeys}, entry)
+    reference = DocumenterCitations.format_labeled_bibliography_reference(style, entry)
+    entry.id == "bibkey:banner2026b" && return reference
+    return replace(reference, "](https://doi.org/" => "](https://dx.doi.org/")
+end
 
 DocumenterCitations.format_bibliography_label(::Val{:bibkeys}, entry, citations) =
     "[$(_bibkey_label(entry))]"

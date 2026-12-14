@@ -86,3 +86,7 @@ source = "paper/sections/software.tex"
 label = "tab:smf28"
 shows = "Optical properties of the `SMF28()` cross section, against published values"
 source = "figures/smf28_table.jl"
+
+# Files cited directly by the paper, relative to the repository root.
+[source_files]
+"smf28_table.jl" = "publications/2026_julia_release/figures/smf28_table.jl"

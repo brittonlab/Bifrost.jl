@@ -22,6 +22,7 @@ const _mr_INPUTS = [
     "docs/src/index.md",
     "docs/src/worked-examples/twist-calibration.jl",
     "test/test_bishop_frame.jl",
+    "test/benchmark/cases.jl",
     "test/human/test_helper.jl",
     "publications/2026_julia_release/paper/figures/fiber-workflow.tikz",
     "publications/2026_julia_release/paper/fonts.tex",
@@ -68,6 +69,8 @@ function _mr_repo(; served = false)
         mkpath(dirname(joinpath(root, file)))
         write(joinpath(root, file), file)
     end
+    write(joinpath(root, "publications/paper-x/docs-pages.toml"),
+          "[source_files]\n\"cases.jl\" = \"test/benchmark/cases.jl\"\n")
     git(args...) = run(`git -C $root -c user.name=test -c user.email=test@example.org
                         -c commit.gpgsign=false $args`)
     git("init", "--quiet")

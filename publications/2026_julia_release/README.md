@@ -124,6 +124,7 @@ the release checkout, with `table` set to the path of that saved copy.
    bundle="$paper/build/arxiv"
    rm -rf $bundle && mkdir -p $bundle/figures $bundle/paper/figures
    cp "$paper/main.tex" "$paper/fonts.tex" "$paper/build/main.bbl" $bundle/
+   cp "$paper/bifrost-doi.tex" $bundle/
    cp publications/tools/link-marks.tex $bundle/
    cp "$table" "$bundle/link-anchors.tex"
    cp -r "$paper/sections" "$paper/listings" "$paper/build/_minted" $bundle/

@@ -25,13 +25,13 @@ function stage_manual()
     record = joinpath(BUILD, MANUAL_RECORD)
     readline(record) == "served true" ||
         error("docs/publish-push.jl: $BUILD was not built to be served; publish with " *
-              "`docs/render.sh publish`")
+              "`docs/render.sh --publish`")
     papers = publication_papers(REPO_ROOT)
     for paper in papers
         pdf = joinpath(REPO_ROOT, "publications", paper, "paper", "build", "main.pdf")
         isfile(pdf) && mtime(pdf) > mtime(record) ||
             error("docs/publish-push.jl: publications/$paper has no PDF rendered against " *
-                  "the manual in $BUILD; publish with `docs/render.sh publish`")
+                  "the manual in $BUILD; publish with `docs/render.sh --publish`")
         cp(pdf, joinpath(BUILD, publication_pdf(paper)); force = true)
     end
     println("Rewrote ", pluto_frontend_rewrite!(BUILD), " AI name(s) in Pluto's frontend")

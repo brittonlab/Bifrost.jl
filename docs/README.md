@@ -16,6 +16,7 @@ docs/render.sh
 The last line of a local build gives the full path to the manual root. Open
 `index.html` there in a browser. After edits, rerun `docs/render.sh`.
 Unchanged notebooks and examples are reused. Add `--rebuild` to run them all again.
+Run `docs/render.sh --help` for all options.
 
 ## Publication pages
 
@@ -32,7 +33,7 @@ to `brittonlab/Bifrost.jl` on `origin`. You need the
 [Bifrost.jl-docs](https://github.com/brittonlab/Bifrost.jl-docs).
 
 ```sh
-docs/render.sh publish
+docs/render.sh --publish
 ```
 
 The build checks the pages, PDFs, and source links before pushing. Append `--rebuild`

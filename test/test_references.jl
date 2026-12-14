@@ -6,7 +6,7 @@ using Unicode
 # citation is the token `bibkey:<key>`, raw in a comment and `[bibkey:<key>](@cite)` in a
 # docstring or a manual page, so one search finds every use of a work. Every token names an
 # entry, every key has the agreed form, and a DOI appears only in the registry, apart from
-# the exceptions allowlisted below with their reasons.
+# the citation notices for Bifrost itself and the exceptions allowlisted below.
 
 const _REFS_ROOT = dirname(@__DIR__)
 const _REFS_BIB = joinpath("src", "utils", "refs.bib")
@@ -235,13 +235,22 @@ end
     @test isempty(unknown)
 end
 
-@testset "references: a DOI appears only in the registry (T-GUARDRAIL)" begin
+@testset "references: DOIs come from the registry (T-GUARDRAIL)" begin
+    entries, _ = _refs_entries()
+    doi = entries["banner2026b"][2]["doi"]
+    # The repository's two citation notices must reproduce the registered software DOI.
+    cff_field = "doi: $doi"
+    readme_link = "[doi:$doi](https://doi.org/$doi)"
+    @test cff_field in readlines(joinpath(_REFS_ROOT, "CITATION.cff"))
+    @test occursin(readme_link, read(joinpath(_REFS_ROOT, "README.md"), String))
     stray = Tuple{String,Int,String}[]
     for path in _REFS_FILES
         (_refs_allowlisted(path) || _refs_is_python(path)) && continue
         bytes = read(joinpath(_REFS_ROOT, path))
         _refs_is_binary(bytes) && continue
         for (n, line) in enumerate(eachline(IOBuffer(bytes)))
+            path == "CITATION.cff" && line == cff_field && continue
+            path == "README.md" && (line = replace(line, readme_link => ""))
             for m in eachmatch(_REFS_DOI, line)
                 push!(stray, (path, n, m.match))
             end

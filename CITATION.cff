@@ -1,11 +1,12 @@
 cff-version: 1.2.0
-message: "If you use Bifrost.jl in your work, please cite it using the metadata in this file."
+message: "If you use any version of Bifrost.jl, please cite its Zenodo DOI."
 type: software
 title: "Bifrost.jl"
 abstract: >-
   Birefringence In Fiber: Research and Optical Simulation Toolkit. A Julia package for
   simulating polarization evolution and polarization mode dispersion in optical fibers.
 version: 1.0.0
+doi: 10.5281/zenodo.25160271
 license: MIT
 repository-code: "https://github.com/brittonlab/Bifrost.jl"
 authors:

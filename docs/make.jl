@@ -1,6 +1,6 @@
 # Build the documentation website into docs/build, and publish it on request.
 #
-#   docs/render.sh [publish] [--rebuild]
+#   docs/render.sh [--publish] [--rebuild | --reuse-notebooks]
 #
 # Unchanged calculations are reused unless --rebuild is given. A publish runs
 # docs/publish.sh, which calls the internal publish-build entry to link the PDFs.
@@ -16,7 +16,7 @@ const REPO_ROOT = dirname(@__DIR__)
 unknown = setdiff(ARGS, ["publish", "publish-build", "reuse-notebooks", "--rebuild"])
 isempty(unknown) || error("docs/make.jl: unknown arguments $unknown")
 "--rebuild" in ARGS && "reuse-notebooks" in ARGS &&
-    error("give only one of --rebuild and reuse-notebooks")
+    error("give only one of --rebuild and --reuse-notebooks")
 if "publish" in ARGS
     "publish-build" in ARGS && error("docs/make.jl: give one of `publish` and " *
                                      "`publish-build`")
@@ -217,6 +217,19 @@ isempty(shown) || error("an HTML comment shows as text on built pages:\n  " *
 markers = built_lines(joinpath(@__DIR__, "build"), "[[[TODO")
 isempty(markers) || error("unresolved [[[TODO markers on built pages:\n  " *
                           join(markers, "\n  "))
+
+# Copy the sources cited directly by each paper alongside its rendered notebooks.
+for paper in PUBLICATIONS
+    manifest = TOML.parsefile(joinpath(PUBLICATIONS_DIR, paper, "docs-pages.toml"))
+    for (name, source) in get(manifest, "source_files", Dict())
+        occursin(r"^[A-Za-z0-9_-]+\.(jl|toml)$", name) ||
+            error("$paper: invalid downloadable source name $name")
+        source in readlines(`git -C $REPO_ROOT ls-files -- $source`) ||
+            error("$paper: source file $source must be tracked")
+        directory = mkpath(joinpath(@__DIR__, "build", "publications", paper, "sources"))
+        cp(joinpath(REPO_ROOT, source), joinpath(directory, name); force = true)
+    end
+end
 
 ExampleCache.finish()
 index_citation_labels(joinpath(@__DIR__, "build"), BIBLIOGRAPHY)

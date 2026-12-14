@@ -74,3 +74,11 @@ paper=publications/demo/paper
 python3 publications/tools/check-pdf-links.py "$paper/build/main.pdf" \
     "$paper/link-anchors.tex"
 ```
+
+A paper can link text directly to a benchmark definition, measurement record, or script
+with `\filelink{filename}{text}`. Its `docs-pages.toml` lists the downloadable name in
+`[source_files]` with its repository-relative path. The manual copies the cited file
+from the same checkout as the paper. The journal edition prints the text alone.
+
+Use `\docseclink[label]{name}{text}` to make a phrase open the same manual section as
+`\docsec[label]{name}`.
