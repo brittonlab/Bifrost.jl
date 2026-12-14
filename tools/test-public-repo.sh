@@ -4,8 +4,9 @@
 # setup makes exactly the expected calls, with the bodies of
 # tools/public-repo-settings.json and tools/rulesets/, and a second run writes nothing,
 # private and then public with --flip. A login that is not an admin, a SHA-256
-# repository, a private repository with --flip, a public one without it, and an API error
-# each stop the setup before any write; an error on a write stops it there. The check
+# repository, a user actor whose id is not the one the settings give, a private repository
+# with --flip, a public one without it, and an API error each stop the setup before any
+# write; an error on a write stops it there. The check
 # writes nothing, passes on the state the setup leaves, and reports each planted
 # mismatch, one at a time, by name. The actions the workflows pin are the ones the
 # settings allow.
@@ -434,8 +435,8 @@ refuse "a private repository with --flip" private '' \
     "refused: $repo is private; --flip is for a public repository" --flip
 refuse "a public repository without --flip" public '' \
     "refused: $repo is public; set it up with --flip"
-refuse "a bypass actor whose id changed" private 's["collaborators"][0]["id"] = 7' \
-    "refused: bypass actor jbqubit has the id 7, not 20543958"
+refuse "an actor whose id changed" private 's["collaborators"][0]["id"] = 7' \
+    "refused: actor jbqubit has the id 7, not 20543958"
 STUB_FAIL="GET repos/$repo/hash-algorithm" refuse "an API error on a read" private '' \
     "stopped: GET repos/$repo/hash-algorithm: {\"message\": \"Server Error\"}"
 cp "$work/private.json" "$work/state.json"

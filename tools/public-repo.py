@@ -196,11 +196,11 @@ class Run:
                           % (self.repo, visibility))
         if not self.public and visibility == "public":
             raise Refusal("%s is public; set it up with --flip" % self.repo)
-        for actor in self.settings["bypass_actors"]:
+        for actor in self.settings["actors"]:
             if actor["actor_type"] == "User":
                 user = self.read("collaborators/%s/permission" % actor["login"])["user"]
                 if user["id"] != actor["actor_id"]:
-                    raise Refusal("bypass actor %s has the id %s, not %s"
+                    raise Refusal("actor %s has the id %s, not %s"
                                   % (actor["login"], user["id"], actor["actor_id"]))
         self.say("login %s, an admin of %s (%s, %s)"
                  % (login, self.repo, visibility, algorithm))

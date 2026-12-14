@@ -2,12 +2,13 @@
 # T-GUARDRAIL: the rulesets in tools/rulesets/ are valid request bodies of GitHub's "create
 # a repository ruleset" endpoint, by the schema vendored beside them, and hold the
 # repository's protection: main takes changes only through merge commits for pull requests
-# that pass the required checks, with code-owner review; only the actors of the bypass
-# list in tools/public-repo-settings.json create, update or delete a branch or tag, and on
-# main only through a pull request; nobody creates a branch under a prefix the ai-branch
-# rule of tools/ai-mention-rules.txt names; and while the repository is private, a push
-# carries no PDF and no file over 1 MB. Each invariant is then broken in a copy, one at a
-# time, and must fire.
+# that pass the required checks, with code-owner review; each ruleset's bypass actors are
+# exactly those tools/public-repo-settings.json gives it, in the mode it gives, defined
+# once there by login; only they create, update or delete a branch or tag, and on main
+# only through a pull request; nobody creates a branch under a prefix the ai-branch rule
+# of tools/ai-mention-rules.txt names; and while the repository is private, a push carries
+# no PDF and no file over 1 MB. Each invariant is then broken in a copy of the rulesets or
+# the settings, one at a time, and must fire.
 #
 # The schema is validated with jsonschema, run by uv with packages published before a fixed
 # date so that the resolution does not move.
@@ -38,7 +39,6 @@ schema = load(os.path.join(rulesets_dir, "schema", "request.json"))
 jsonschema.Draft202012Validator.check_schema(schema)
 validator = jsonschema.Draft202012Validator(schema)
 settings = load(os.path.join(root, "tools", "public-repo-settings.json"))
-bypass_list = settings["bypass_actors"]
 
 # The checks every pull request to main runs, in .github/workflows; a ruleset requires them
 # from the GitHub Actions app, whose id is that of the app of the check runs it reports.
@@ -89,7 +89,7 @@ def ai_branch_prefix(prefix):
     return run.returncode == 1 and "ai-branch" in run.stdout + run.stderr
 
 
-def violations(rulesets):
+def violations(rulesets, settings):
     found = []
 
     def fail(name, what):
@@ -99,7 +99,20 @@ def violations(rulesets):
         fail(name, "missing")
     for name in sorted(set(rulesets) - NAMES):
         fail(name, "a ruleset this test does not know")
-    allowed = {(a["actor_type"], a["actor_id"]) for a in bypass_list}
+    logins = [a["login"] for a in settings["actors"]]
+    for login in sorted({x for x in logins if logins.count(x) > 1}):
+        fail("settings", "actor %s defined more than once" % login)
+    defined = {a["login"]: (a["actor_type"], a["actor_id"]) for a in settings["actors"]}
+    names = {v: k for k, v in defined.items()}
+
+    def who(key):
+        return ("%s (%s %s)" % (names[key], *key)) if key in names else "%s %s" % key
+
+    bypass = settings["bypass"]
+    for name in sorted(NAMES - set(bypass)):
+        fail(name, "no bypass entry in the settings")
+    for name in sorted(set(bypass) - NAMES):
+        fail(name, "a bypass entry in the settings for a ruleset this test does not know")
     jobs = workflow_jobs()
 
     for name, r in sorted(rulesets.items()):
@@ -111,10 +124,23 @@ def violations(rulesets):
         if r.get("enforcement") != "active":
             fail(name, "enforcement %r, not active" % r.get("enforcement"))
         actors = r.get("bypass_actors", [])
-        for a in actors:
-            if (a.get("actor_type"), a.get("actor_id")) not in allowed:
-                fail(name, "bypass actor %s %s not on the bypass list"
-                     % (a.get("actor_type"), a.get("actor_id")))
+        # The settings are the source of truth; the ruleset holds the same actors.
+        want = set()
+        for login, mode in sorted(bypass.get(name, {}).items()):
+            if login in defined:
+                want.add((*defined[login], mode))
+            else:
+                fail(name, "bypass login %s is not an actor of the settings" % login)
+        have = [(a.get("actor_type"), a.get("actor_id"), a.get("bypass_mode"))
+                for a in actors]
+        for t, i, mode in sorted(set(have) - want, key=str):
+            fail(name, "bypass actor %s in mode %r, which the settings do not give"
+                 % (who((t, i)), mode))
+        for t, i, mode in sorted(want - set(have), key=str):
+            fail(name, "bypass actor %s in mode %r missing, which the settings give"
+                 % (who((t, i)), mode))
+        for x in sorted({x for x in have if have.count(x) > 1}, key=str):
+            fail(name, "bypass actor %s listed more than once" % who(x[:2]))
         types = sorted(rule.get("type") for rule in r.get("rules", []))
         rules = {rule.get("type"): rule.get("parameters", {})
                  for rule in r.get("rules", [])}
@@ -123,12 +149,9 @@ def violations(rulesets):
         def expect_bypass(mode):
             for a in actors:
                 if a.get("bypass_mode") != mode:
-                    fail(name, "bypass actor %s %s in mode %r, not %r"
-                         % (a.get("actor_type"), a.get("actor_id"),
+                    fail(name, "bypass actor %s in mode %r, not %r"
+                         % (who((a.get("actor_type"), a.get("actor_id"))),
                             a.get("bypass_mode"), mode))
-            have = {(a.get("actor_type"), a.get("actor_id")) for a in actors}
-            for a in sorted(allowed - have):
-                fail(name, "bypass list actor %s %s missing" % a)
 
         def expect_refs(target, include):
             if r.get("target") != target:
@@ -203,9 +226,9 @@ def violations(rulesets):
 passed = failed = 0
 
 
-def expect(case, rulesets, needle):
+def expect(case, rulesets, settings, needle):
     global passed, failed
-    found = violations(rulesets)
+    found = violations(rulesets, settings)
     ok = (not found) if needle is None else any(needle in v for v in found)
     if ok:
         passed += 1
@@ -218,13 +241,19 @@ def expect(case, rulesets, needle):
 
 
 actual = read_rulesets()
-expect("the rulesets as they are", actual, None)
+expect("the rulesets and settings as they are", actual, settings, None)
 
 
 def plant(case, needle, edit):
     rulesets = copy.deepcopy(actual)
     edit(rulesets)
-    expect(case, rulesets, needle)
+    expect(case, rulesets, settings, needle)
+
+
+def plant_settings(case, needle, edit):
+    changed = copy.deepcopy(settings)
+    edit(changed)
+    expect(case, actual, changed, needle)
 
 
 def set_mode(mode):
@@ -237,7 +266,8 @@ def checks(r):
     return r["main"]["rules"][1]["parameters"]["required_status_checks"]
 
 
-plant("main bypassed always", "main: bypass actor User 20543958 in mode 'always'",
+plant("main bypassed always",
+      "main: bypass actor jbqubit (User 20543958) in mode 'always', not",
       set_mode("always"))
 plant("a required check dropped", "main: required checks",
       lambda r: checks(r).pop(2))
@@ -256,18 +286,42 @@ plant("no code-owner review", "main: no code-owner review",
       lambda r: r["main"]["rules"][0]["parameters"].update(require_code_owner_review=False))
 plant("force push to main", "main: rules",
       lambda r: r["main"]["rules"].pop(2))
-plant("an actor off the list", "all-tags: bypass actor Team 7 not on the bypass list",
+plant("an actor the settings lack",
+      "all-tags: bypass actor Team 7 in mode 'always', which the settings do not give",
       lambda r: r["all-tags"]["bypass_actors"].append(
           {"actor_type": "Team", "actor_id": 7, "bypass_mode": "always"}))
-plant("the bypass dropped from all branches", "all-branches: bypass list actor",
+plant("the bypass dropped from all branches",
+      "all-branches: bypass actor jbqubit (User 20543958) in mode 'always' missing",
       lambda r: r["all-branches"].update(bypass_actors=[]))
+plant("an actor listed twice", "all-tags: bypass actor jbqubit (User 20543958) listed",
+      lambda r: r["all-tags"]["bypass_actors"].append(
+          dict(r["all-tags"]["bypass_actors"][0])))
+plant_settings("a mode the ruleset does not hold",
+               "all-tags: bypass actor jbqubit (User 20543958) in mode 'pull_request'"
+               " missing",
+               lambda s: s["bypass"]["all-tags"].update(jbqubit="pull_request"))
+plant_settings("main bypassed always in the settings alone",
+               "main: bypass actor jbqubit (User 20543958) in mode 'always' missing",
+               lambda s: s["bypass"]["main"].update(jbqubit="always"))
+plant_settings("a bypass login the actors lack",
+               "all-branches: bypass login nobody is not an actor of the settings",
+               lambda s: s["bypass"]["all-branches"].update(nobody="always"))
+plant_settings("an actor defined twice", "settings: actor jbqubit defined more than once",
+               lambda s: s["actors"].append(dict(s["actors"][0], actor_id=7)))
+plant_settings("a ruleset without a bypass entry",
+               "ai-branches: no bypass entry in the settings",
+               lambda s: s["bypass"].pop("ai-branches"))
+plant_settings("a bypass entry for an unknown ruleset",
+               "extra: a bypass entry in the settings for a ruleset this test does not",
+               lambda s: s["bypass"].update(extra={}))
 plant("updates unrestricted", "all-branches: rules",
       lambda r: r["all-branches"]["rules"].pop(1))
 plant("main excluded", "all-branches: refs",
       lambda r: r["all-branches"]["conditions"]["ref_name"].update(
           exclude=["refs/heads/main"]))
 plant("a bypass of the AI prefixes", "ai-branches: a bypass actor",
-      lambda r: r["ai-branches"]["bypass_actors"].append(dict(bypass_list[0])))
+      lambda r: r["ai-branches"]["bypass_actors"].append(
+          dict(r["all-branches"]["bypass_actors"][0])))
 plant("another prefix refused", "is not a prefix the ai-branch rule names",
       lambda r: r["ai-branches"]["conditions"]["ref_name"]["include"].append(
           "refs/heads/feature/**/*"))

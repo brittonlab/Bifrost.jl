@@ -6,8 +6,9 @@
 # Exit 0 every setting read back as intended, 1 refused, stopped or a setting that did
 # not take, 2 usage error.
 #
-# It stops before any write unless the login is an admin of the repository and the
-# repository's hash algorithm is SHA-1. Then it writes the settings of
+# It stops before any write unless the login is an admin of the repository, the
+# repository's hash algorithm is SHA-1, and each user the settings name as an actor has
+# the id they give. Then it writes the settings of
 # tools/public-repo-settings.json and creates or updates, by name, the rulesets of
 # tools/rulesets/, reads each back and prints it, and names the Settings page of any that
 # did not take. Any API error stops it, with the request and the response.
