@@ -96,10 +96,10 @@ md"""
 ## Figure
 
 (a) The report at 1550 nm, drawn: the radial index profile, the effective index, and the
-Gaussian mode intensity whose ``1/e^2`` diameter is the MFD. (b) ``D(λ)`` over the
-material model's range, with the datasheet's limits: the band of allowed zero-dispersion
-wavelengths, and the upper limits at 1550 and 1625 nm, each with a vertical line down to
-its wavelength.
+Gaussian mode intensity whose ``1/e^2`` diameter is the MFD. (b) ``D_\mathrm{CD}(λ)``
+over the material model's range, with the datasheet's limits: the band of allowed
+zero-dispersion wavelengths, and the upper limits at 1550 and 1625 nm, each with a
+vertical line down to its wavelength.
 """
 
 # ╔═╡ 11f88bab-fd7b-5154-ab29-5b20dbd4c044
@@ -123,7 +123,8 @@ panel_a = let
     mode = twinx(panel)
     plot!(mode, radii_um, mode_intensity; color = palette(:default)[1], fill = 0,
           fillalpha = 0.2, linewidth = 1.2, ylims = (0, 1.25), legend = false,
-          ylabel = "mode intensity", yticks = false, xlims = (-15, 15))
+          ylabel = "mode intensity", yguidefontcolor = palette(:default)[1],
+          yticks = false, xlims = (-15, 15))
     annotate!(mode, 14.5, 1.19,
               text(@sprintf("\$V = %.2f,\\ \\mathrm{NA} = %.3f\$",
                             report_1550.normalized_frequency,
@@ -141,7 +142,8 @@ panel_b = let
     D_ps_per_nm_km = [1e6 * dispersion_parameter(cross_section, λ_m, T_datasheet_K)
                       for λ_m in wavelengths_m]
     limit_blue = "#0a5fa0"          # a darker shade of the mode outline in (a)
-    panel = plot(; xlabel = "wavelength (nm)", ylabel = "\$D\$ (ps/(nm km))",
+    panel = plot(; xlabel = "wavelength (nm)",
+                 ylabel = "\$D_\\mathrm{CD}\$ (ps/(nm km))",
                  title = panel_label("b"), legend = (0.17, 0.89), xlims = (1300, 1700),
                  ylims = (-3, 25))
     vspan!(panel, [1304, 1324]; color = :gray80, linewidth = 0,

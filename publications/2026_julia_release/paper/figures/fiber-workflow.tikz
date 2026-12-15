@@ -8,7 +8,7 @@
   },
   aux/.style={stage, minimum width=150pt, inner xsep=5pt},
   input/.style={
-    draw=inputborder, fill=inputfill, rounded corners=3.5pt, line width=.9pt,
+    draw=stageborder, fill=stagefill, rounded corners=3.5pt, line width=.9pt,
     minimum height=20.5pt, inner sep=0pt, align=center,
     font=\fontsize{8.5}{11}\selectfont\ttfamily\bfseries
   },
@@ -22,7 +22,6 @@
 \definecolor{stageborder}{HTML}{587A9B}
 \definecolor{stagefill}{HTML}{E8EEF7}
 \definecolor{inputborder}{HTML}{AE793A}
-\definecolor{inputfill}{HTML}{F6F0E6}
 \tikzset{every node/.style={text=ink}}
 % Five stages in the central column. Each stage sits below its predecessor.
 \node[stage] (path) {\texttt{\doclink{PathModel}{PathModel}}\\[2pt]
@@ -34,8 +33,8 @@
 \node[stage, below=of model] (fiber) {\texttt{\doclink[struct]{Fiber}{Fiber}}\\[2pt]
   Apply strain, resolve connectors, and compute the\\
   Bishop frame and the spin and twist phases.};
-\node[stage, inner xsep=7pt, below=of fiber] (problem) {
-  \texttt{\doclink{PropagationProblem}{PropagationProblem}(fiber, wavelength\_m; quantities)}\\[2pt]
+\node[stage, below=of fiber] (problem) {
+  \texttt{\doclink{PropagationProblem}{PropagationProblem}}\\[2pt]
   Specify the wavelength and the quantities\\to solve for.};
 \node[stage, below=of problem] (solution) {\texttt{\doclink{PropagationSolution}{PropagationSolution}}\\[2pt]
   Read off fiber observables in the lab frame\\
@@ -47,7 +46,8 @@
   {\doclink[path::PathModel]{FiberModel}{FiberModel}(path; cross\_section, T\_ref\_K, spin)} (model);
 \draw[flow] (model) -- coordinate[midway] (realize) node[call]
   {\doclink[model::FiberModel]{solve}{solve}(model; uncertainty = draw1)} (fiber);
-\draw[flow] (fiber) -- (problem);
+\draw[flow] (fiber) -- node[call]
+  {\doclink{PropagationProblem}{PropagationProblem}(fiber, wavelength\_m; quantities)} (problem);
 \draw[flow] (problem) -- coordinate[midway] (propagate) node[call]
   {\doclink[problem::PropagationProblem]{solve}{solve}(problem; budgets)} (solution);
 
@@ -83,6 +83,6 @@
 \node[input, minimum width=58pt] (smf) at (section |- fiber) {\doclink{SMF28}{SMF28}()};
 \draw[flow] (smf) -- (section);
 \node[code, right=34pt of solution] (fields)
-  {\doclink{PropagationSolution}{solution.J}, \doclink{PropagationSolution}{solution.J\_dw},\\\doclink{dgd}{solution.dgd}};
+  {\doclink{PropagationSolution}{solution.J}, \doclink{PropagationSolution}{solution.J\_dw},\\\doclink{dgd}{solution.dgd}, \doclink{PropagationSolution}{solution.phase}};
 \draw[flow, shorten >=3pt] (solution.east) -- (fields.west);
 \end{tikzpicture}

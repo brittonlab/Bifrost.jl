@@ -216,7 +216,7 @@ fig = let
     turns_line_per_m = range(0, 4; length = 4000)
     suppression_theory = effective_length.(fiber_length_m, 2π .* turns_line_per_m, Δβ) ./
                          fiber_length_m                           # spun / unspun
-    shown = 1:2:length(spin_turns_per_m)                          # every 0.1 turns/m
+    shown = 1:6:length(spin_turns_per_m)                          # every 0.3 turns/m
     p = plot(; xlabel = "spin rate \$\\xi/2\\pi\$ (turns/m)", ylabel = "spun / unspun",
              yscale = :log10, legend = :topright, xlims = (0, 4), ylims = (0.015, 1.3),
              yticks = ([0.02, 0.05, 0.1, 0.2, 0.5, 1],
@@ -226,8 +226,8 @@ fig = let
              markersize = 4, markerstrokecolor = palette(:default)[1],
              markerstrokewidth = 1, label = "thermal drift, Bifrost.jl")
     scatter!(p, spin_turns_per_m[shown], dgd_by_rate_s[shown] ./ dgd_by_rate_s[1];
-             color = palette(:default)[2], marker = :xcross, markersize = 3,
-             label = "DGD, Bifrost.jl")
+             color = palette(:default)[2], marker = :xcross, markersize = 4,
+             markerstrokewidth = 4, label = "DGD, Bifrost.jl")
     plot(p; size = (340, 250), margin = 2Plots.mm)
 end
 

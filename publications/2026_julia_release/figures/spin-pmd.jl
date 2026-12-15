@@ -52,7 +52,8 @@ md"""
 The DGDs come from `figures/data/spin-pmd/big_*.csv`: 512 fibers to 30 km, each solved by
 `figures/data/spin-pmd/bigrun.jl` with `AXIS_RATIO=1.0045` against an earlier revision of
 Bifrost, in about 1.4 h on 4 cores. The `README.md` beside the data
-says how to regenerate them. Each section of mean
+says how to regenerate them. Bifrost.jl v1.0.1 reproduces the rows of 8 of these fibers
+exactly. Each section of mean
 length ``ℓ_θ`` carries 300 periods of a 1 mm sinusoidal ripple, ``k \sim N(k_0, 10\%)``,
 ``A \sim N(A_0, 30\%)``, in a plane drawn uniformly per section; the solve replaces the
 ripple with the constant curvature of the same mean ``κ^2`` over the section.
@@ -223,7 +224,7 @@ fig = let
     end
     p = plot(; xscale = :log10, yscale = :log10, xlabel = "fiber length \$L\$ (m)",
              ylabel = "rms DGD (fs)", legend = :topleft, xlims = (8, 5e4),
-             ylims = (0.3, 2e3))
+             ylims = (0.3, 2e3), xticks = 10.0 .^ (1:4), yticks = 10.0 .^ (0:3))
     plot!(p, lengths_line_m, 100 .* sqrt.(lengths_line_m ./ 1000); color = :gray60,
           linestyle = :dot, linewidth = 1,
           label = "\$0.1\\,\\mathrm{ps}/\\sqrt{\\mathrm{km}}\$")
