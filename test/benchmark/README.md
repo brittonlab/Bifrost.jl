@@ -1,6 +1,7 @@
 # Solver benchmarks
 
-On GitHub, choose **Actions → Benchmark steps → Run workflow** to start the quick tier.
+GitHub runs the quick tier when a new tag is pushed. To run it manually, choose
+**Actions → Benchmark steps → Run workflow**.
 To run it locally, use Julia 1.12 from the repository root.
 
 ```sh
