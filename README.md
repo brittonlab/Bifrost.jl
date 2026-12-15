@@ -2,9 +2,13 @@
 
 <img src="docs/src/assets/logo.svg" alt="Bifrost.jl logo" width="160" align="right">
 
+[![Julia source coverage][coverage-badge]][coverage-report]
 [![Docs: stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://brittonlab.github.io/Bifrost.jl-docs/)
 [![CI](https://github.com/brittonlab/Bifrost.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/brittonlab/Bifrost.jl/actions/workflows/CI.yml)
 [![Documentation](https://github.com/brittonlab/Bifrost.jl/actions/workflows/Documenter.yml/badge.svg?branch=main)](https://github.com/brittonlab/Bifrost.jl/actions/workflows/Documenter.yml)
+
+[coverage-badge]: https://codecov.io/gh/brittonlab/Bifrost.jl/branch/main/graph/badge.svg
+[coverage-report]: https://app.codecov.io/gh/brittonlab/Bifrost.jl
 
 BIFROST (Birefringence In Fiber: Research and Optical Simulation Toolkit) is a
 Julia codebase for simulating polarization mode dispersion in optical fibers.

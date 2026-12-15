@@ -18,6 +18,9 @@ permissions:
 
 jobs:
   test:
+    permissions:
+      contents: read
+      id-token: write
     name: Julia ${{ matrix.version }} - ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -50,7 +53,9 @@ jobs:
       - name: Instantiate test environment
         run: julia --startup-file=no --project=test -e 'using Pkg; Pkg.instantiate()'
       - name: Julia tests
-        run: julia --startup-file=no --project=test --threads=auto test/runtests.jl
+        run: >-
+          julia --startup-file=no --project=test --threads=auto
+          --code-coverage=@src test/runtests.jl
       # The Python API suite, run through bifrost_py's normal startup. The editor stub
       # (src/bifrost_py/__init__.pyi) is generated, not tracked, so the checkout has none:
       # the suite checks that startup writes it and that a stale one is rewritten. These
@@ -61,6 +66,18 @@ jobs:
       - name: Python API tests
         if: ${{ !cancelled() }}
         run: uv run --locked pytest test/test_python_api.py
+      - uses: julia-actions/julia-processcoverage@03114f09f119417c3242a9fb6e0b722676aedf38 # v1.2.2
+        with:
+          directories: src
+      - name: Upload Julia source coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: lcov.info
+          disable_search: true
+          fail_ci_if_error: true
+          use_oidc: >-
+            ${{ github.event_name != 'pull_request' ||
+                github.event.pull_request.head.repo.full_name == github.repository }}
 
   # The suite as Pkg.test runs it for a user: Pkg.add copies the commit into the depot with
   # no .git and no .venv, so runtests.jl reports the repository tests as Broken, and any
