@@ -36,8 +36,8 @@ check() {
     done
     local triggers
     triggers=$(sed -n '/^on:$/,/^$/p' "$dir/benchmark-steps.yml")
-    if [[ $triggers != $'on:\n  workflow_dispatch:' ]]; then
-        echo "benchmark-steps.yml: the benchmark must run only on manual dispatch"
+    if [[ $triggers != $'on:\n  workflow_dispatch:\n  push:\n    tags: ["**"]' ]]; then
+        echo "benchmark-steps.yml: the benchmark must run only on tags or manual dispatch"
         count=$((count + 1))
     fi
     f=$dir/CI.yml
@@ -131,7 +131,7 @@ plant() {
 expect "the workflows as they are" 0 "" "$root/.github/workflows"
 
 plant benchmark '/^on:$/a\  pull_request:' benchmark-steps.yml
-expect "benchmark runs on a PR" 1 "only on manual dispatch" "$work/benchmark"
+expect "benchmark runs on a PR" 1 "only on tags or manual dispatch" "$work/benchmark"
 
 plant tag 's|actions/checkout@[0-9a-f]*|actions/checkout@v4|' guards.yml
 expect "an action at a tag" 1 "guards.yml: not pinned" "$work/tag"
