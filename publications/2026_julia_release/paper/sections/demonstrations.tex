@@ -1,7 +1,7 @@
 \section{Demonstrations}
 \label{sec:demos}
 
-We demonstrate some of \bifjl{}'s capabilities in this section. Some of these demonstrations serve to validate the library by successful comparison to prior work; others show that we can learn something new from \bifjl{}. Each demonstration below highlights a capability of \bifjl{}, including calculations involving continuous spin profiles (which are contrasted with discrete-rotator models) and calculations that are enabled by \bifjl{}'s connection to physical parameters. The \filelink{smf28_table.jl}{script for Table~\ref*{tab:smf28}} computes the modeled properties and records the comparison data.\srcdemo{smf28_table.jl}
+We demonstrate some of \bifjl{}'s capabilities in this section. Some of these demonstrations serve to validate the library by successful comparison to prior work; others show that we can learn something new from \bifjl{}. Each demonstration below highlights a capability of \bifjl{}, including calculations involving continuous spin profiles (which are contrasted with discrete-rotator models) and calculations that are enabled by \bifjl{}'s connection to physical parameters. 
 
 \subsection{Basic optical properties of a standard fiber}
 \label{sec:demos:smf28}
@@ -15,7 +15,7 @@ Table~\ref{tab:smf28} compares these calculated properties with the datasheet an
 Thus, \bifjl{} is able to calculate optical properties given a cross section, and its calculated values are able to match the specifications of a common telecommunications fiber.
 
 \begin{table}[t]
-\caption{Optical properties of the \code{SMF28()} cross section at 23${}^\circ$C, against the Corning SMF-28e+ datasheet (PI1463)~\cite{bibkey:corning2024a} and the values of Ref.~\cite{bibkey:deroh2018a} at 1550~nm. The abbreviated quantities are the mode-field diameter (MFD), the zero-dispersion slope $S_0$ and wavelength $\lambda_0$, the group velocity dispersion parameter $D_\mathrm{CD}$, the effective group index $n_{g,\mathrm{eff}}$, the core index $n_\mathrm{co}$, and the effective (phase) index $n_\mathrm{eff}$. The cutoff wavelength and numerical aperture are measured differently in \bifjl{} than in the Corning spec sheet; see footnotes.}
+\caption{Optical properties of the \code{SMF28()} cross section at 23${}^\circ$C, against the Corning SMF-28e+ datasheet (PI1463)~\cite{bibkey:corning2024a} and the values of Ref.~\cite{bibkey:deroh2018a} at 1550~nm. The abbreviated quantities are the mode-field diameter (MFD), the zero-dispersion slope $S_0$ and wavelength $\lambda_0$, the group velocity dispersion parameter $D_\mathrm{CD}$, the effective group index $n_{g,\mathrm{eff}}$, the core index $n_\mathrm{co}$, and the effective (phase) index $n_\mathrm{eff}$. The cutoff wavelength and numerical aperture are measured differently in \bifjl{} than in the Corning spec sheet; see footnotes.\srcdemo{smf28_table.jl}}
 \label{tab:smf28}
 \input{sections/smf28-table}
 \end{table}
