@@ -21,7 +21,7 @@
 # Cached as a filesystem snapshot, so it installs only things that live
 # OUTSIDE the repo clone: /root/.juliaup, /root/.julia, /root/.cache/uv, apt
 # packages. Every session starts from a fresh clone, so anything written
-# inside the repo (.venv, .git/hooks, Manifest.toml) is discarded — that work
+# inside the repo (.venv, .git/hooks) is discarded — that work
 # belongs in .claude/hooks/session-start.sh, which runs every session, cloud
 # and local.
 #

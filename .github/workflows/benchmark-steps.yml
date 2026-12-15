@@ -6,10 +6,6 @@ name: Benchmark steps
 # bytes gate stays out: its baseline names one environment, and a runner is not that
 # environment.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:

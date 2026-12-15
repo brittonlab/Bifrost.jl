@@ -3,33 +3,17 @@
 # folder that holds a docs-pages.toml. The entry point is
 # `docs/render.sh --publish [--rebuild]`.
 #
-# In order; a step that fails stops the publish, and nothing is pushed:
-#
-#   1. The commit must be publishable (docs/manual-version.jl publishable).
-#   2. docs/make.jl publish-build builds the manual into docs/build as it is published,
-#      with the notebooks refreshed on --rebuild.
-#   3. Each paper's paper/tools/render.sh, through its internal entry
-#      BIFROST_PUBLISH_RENDER, makes again each of the paper's generated inputs that is
-#      stale, using the figures written by the manual; resolves its marks at the
-#      published address of this commit's manual; runs LaTeX; and checks every link of
-#      the PDF against docs/build.
-#   4. check-posted-pdfs.py manual checks each link of every posted PDF, as each paper's
-#      posted.toml records them, into the folders this publish rewrites, against
-#      docs/build.
-#   5. docs/publish-push.jl puts each PDF into docs/build, beside the paper's page,
-#      rewrites the AI name in the messages of Pluto's frontend, checks the site, commit
-#      message and links, and pushes docs/build to BIFROST_DOCS_REMOTE.
-#
-# Then check-posted-pdfs.py network opens every other link of the posted PDFs. A link
-# that fails is listed and makes the publish exit non-zero; the push stands.
-#
-# Each phase and step reports itself through publications/tools/render-progress.sh. The
-# build and the push of the manual log to docs/publish.log, and each paper's render to
-# its own logs.
+# --check-only runs the same site and PDF checks from the working tree and leaves
+# a local preview. Only publishing requires a publishable commit.
 set -euo pipefail
 
+check_only=false
+if [[ ${1:-} == --check-only ]]; then
+  check_only=true
+  shift
+fi
 if [[ $# -gt 1 || ( $# == 1 && $1 != --rebuild && $1 != reuse-notebooks ) ]]; then
-  echo "usage: docs/publish.sh [--rebuild]" >&2
+  echo "usage: docs/publish.sh [--check-only] [--rebuild | reuse-notebooks]" >&2
   exit 2
 fi
 flags=()
@@ -42,9 +26,11 @@ julia=(env -u DISPLAY -u WAYLAND_DISPLAY "${JULIA_BIN:-julia}")
 log=$root/docs/publish.log
 : > "$log"
 
-phase "Checking that the commit can be published" 1
-step_say "docs/manual-version.jl publishable" \
-  "${julia[@]}" --startup-file=no "$root/docs/manual-version.jl" publishable
+if [[ $check_only == false ]]; then
+  phase "Checking that the commit can be published" 1
+  step_say "docs/manual-version.jl publishable" \
+    "${julia[@]}" --startup-file=no "$root/docs/manual-version.jl" publishable
+fi
 
 _build_manual() {
   (cd "$root" &&
@@ -67,7 +53,7 @@ for publication in "${papers[@]}"; do
 done
 
 # Every link of each posted PDF: those into the folders this publish rewrites against
-# docs/build before the push, and every other one over the network after it.
+# docs/build, and every other one over the network before deployment.
 posted=(python3 "$root/publications/tools/check-posted-pdfs.py")
 records=("${papers[@]/%//posted.toml}")
 folder=$("${julia[@]}" --startup-file=no "$root/docs/manual-version.jl" folder)
@@ -81,14 +67,16 @@ if ! step_say "check-posted-pdfs.py manual" "${posted[@]}" manual \
   exit 1
 fi
 
-phase "Checking the assembled site and publishing" 1
-step_build "docs/publish-push.jl" "$log" \
-  "${julia[@]}" --startup-file=no --project=docs "$root/docs/publish-push.jl"
-tail -n 1 "$log"
-
 phase "Checking the other links of the posted PDFs" 1
-if ! step_say "check-posted-pdfs.py network" "${posted[@]}" network "${paths[@]}" \
-       "${records[@]}"; then
-  echo "publish: the manual is published, and a link of a posted PDF fails, as listed" >&2
-  exit 1
+step_say "check-posted-pdfs.py network" "${posted[@]}" network "${paths[@]}" "${records[@]}"
+
+stage=("${julia[@]}" --startup-file=no --project=docs "$root/docs/publish-push.jl")
+if [[ $check_only == false ]]; then
+  phase "Checking the assembled site and publishing" 1
+  step_build "docs/publish-push.jl" "$log" "${stage[@]}"
+  tail -n 1 "$log"
+else
+  phase "Checking the assembled site" 1
+  step_build "docs/publish-push.jl --check-only" "$log" "${stage[@]}" --check-only
+  tail -n 1 "$log"
 fi

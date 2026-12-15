@@ -330,10 +330,8 @@ def stage_network(entries, paths, folder):
     summary = (f"{counted(len(entries), 'posted PDF')}: " + (", ".join(done) or "no link") +
                (f"; not opened: {', '.join(left)}" if left else ""))
     if failures:
-        after = (f"\nNone is in {', '.join(paths)}, which the publish rewrites: the "
-                 "publish did not cause these failures, and stands." if paths else "")
         sys.exit(f"{summary}\n{counted(len(failures), 'failure')}:\n  " +
-                 "\n  ".join(failures) + after)
+                 "\n  ".join(failures))
     print(summary)
 
 

@@ -2,20 +2,25 @@
 set -euo pipefail
 
 args=()
+mode=check
+fast=false
 for arg in "$@"; do
   case "$arg" in
-    --publish) args+=(publish) ;;
+    --fast) fast=true ;;
+    --publish) mode=publish ;;
     --reuse-notebooks) args+=(reuse-notebooks) ;;
     --rebuild) args+=(--rebuild) ;;
     -h|--help)
       cat <<'USAGE'
-Usage: docs/render.sh [--publish] [--rebuild | --reuse-notebooks]
+Usage: docs/render.sh [--publish | --fast] [--rebuild | --reuse-notebooks]
        docs/render.sh --help
 
-Run from the repository root. A local build prints the full path to the manual
-root on its last line. Open index.html in that directory.
+Full renders check the manual, the annotated PDFs, and external links. A local
+build accepts uncommitted edits and prints the full path to the preview’s index.html.
 
-  --publish          Build and publish the manual and every paper's annotated PDF.
+  --fast             Render HTML with cached calculations and available paper PDFs.
+                     Skip publication checks and packaging.
+  --publish          Publish the checked manual and PDFs from a clean checkout.
   --rebuild          Rerun all notebooks and examples.
   --reuse-notebooks  Reuse unchanged notebooks and examples (the default).
   -h, --help         Show this help and exit.
@@ -29,5 +34,13 @@ USAGE
   esac
 done
 
+if [[ $fast == true ]]; then
+  if [[ $mode == publish ]]; then
+    echo "docs/render.sh: --fast and --publish cannot be combined" >&2
+    exit 2
+  fi
+  mode=fast
+fi
+
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-exec "${JULIA_BIN:-julia}" --startup-file=no --project=docs docs/make.jl "${args[@]}"
+exec "${JULIA_BIN:-julia}" --startup-file=no --project=docs docs/make.jl "$mode" "${args[@]}"

@@ -13,10 +13,23 @@ julia --project=docs -e 'using Pkg; Pkg.instantiate()'  # first build only
 docs/render.sh
 ```
 
-The last line of a local build gives the full path to the manual root. Open
-`index.html` there in a browser. After edits, rerun `docs/render.sh`.
+The default and `--publish` modes build the site and annotated PDFs and check their links, including
+external references. A local render checks edits in the working tree. It needs the
+[paper build tools](../publications/README.md#render-a-paper) and network access.
+
+The local render deploys to a temporary copy of the documentation repository and
+writes the resulting site to `docs/preview/Bifrost.jl-docs/`. This includes the version
+selector, the release aliases, and the same HTML and PDFs as a publish of those sources.
+Open the `index.html` path printed on the last line. The published navigation uses
+directory URLs. When browsing local files, open each directory’s `index.html`. After edits, rerun `docs/render.sh` and refresh the browser.
 Unchanged notebooks and examples are reused. Add `--rebuild` to run them all again.
 Run `docs/render.sh --help` for all options.
+
+For an editing pass, run `docs/render.sh --fast` and open the printed
+`docs/build-fast/index.html` path. It renders the whole manual with the published
+page layout, updates changed notebooks and examples, and reuses available paper PDFs.
+The PDF reflects its last paper render. External link checks and publication packaging
+run on the next full render.
 
 ## Publication pages
 

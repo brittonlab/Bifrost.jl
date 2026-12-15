@@ -4,8 +4,9 @@
 
 [![Julia source coverage][coverage-badge]][coverage-report]
 [![Docs: stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://brittonlab.github.io/Bifrost.jl-docs/)
-[![CI](https://github.com/brittonlab/Bifrost.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/brittonlab/Bifrost.jl/actions/workflows/CI.yml)
+[![CI](https://github.com/brittonlab/Bifrost.jl/actions/workflows/CI.yml/badge.svg?branch=main&event=push)](https://github.com/brittonlab/Bifrost.jl/actions/workflows/CI.yml)
 [![Documentation](https://github.com/brittonlab/Bifrost.jl/actions/workflows/Documenter.yml/badge.svg?branch=main)](https://github.com/brittonlab/Bifrost.jl/actions/workflows/Documenter.yml)
+[![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25160271.svg)](https://doi.org/10.5281/zenodo.25160271)
 
 [coverage-badge]: https://codecov.io/gh/brittonlab/Bifrost.jl/branch/main/graph/badge.svg
 [coverage-report]: https://app.codecov.io/gh/brittonlab/Bifrost.jl
@@ -63,7 +64,7 @@ To run the tests and examples or use the Python API, work from a clone.
    julia --project=. -e "using Pkg; Pkg.instantiate()"
    ```
 
-   Julia resolves the dependencies in `Project.toml` and records their versions in
+   Julia installs the dependency versions recorded in the workspace
    `Manifest.toml`. Start Julia in this environment with `julia --project=.`.
 
 4. For the Python API and cross-library tests, set up Python with `uv` from the

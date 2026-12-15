@@ -32,6 +32,9 @@ end
     @test publication_pdf_paragraph("demo"; published = false) == ""
     # Catches a published page whose link misses the PDF beside it, as a browser resolves
     # the link from the page's folder.
+    cached = publication_pdf_paragraph("demo"; published = false, reused_pdf = true)
+    @test occursin("href=\"demo.pdf\"", cached)
+    @test occursin("last paper render", cached)
     shown = publication_pdf_paragraph("demo"; published = true)
     href = match(r"<a href=\"([^\"]+)\">", shown)
     @test href !== nothing

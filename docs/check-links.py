@@ -50,11 +50,13 @@ def git(*args):
 
 @cache
 def line_count(commit, name):
+    if commit is None:
+        return len((ROOT / name).read_bytes().splitlines())
     return len(git("cat-file", "blob", f"{commit}:{name}").splitlines())
 
 
-def source_problem(uri, commit, tracked):
-    """The publish guard checks that GitHub holds the commit. Check its actual tree."""
+def source_problem(uri, commit, tracked, working_tree):
+    """Check the source path and line range against the revision being built."""
     if uri.rstrip("/") == SOURCE:
         return None
     prefix = f"{SOURCE}/blob/{commit}/"
@@ -62,14 +64,15 @@ def source_problem(uri, commit, tracked):
         return f"expected a source link at {commit}"
     parts = urlsplit(uri[len(prefix):])
     name = unquote(parts.path)
-    if name not in tracked:
-        return f"{name} is absent from {commit}"
+    if name not in tracked or (working_tree and not (ROOT / name).is_file()):
+        revision = "the working tree" if working_tree else commit
+        return f"{name} is absent from {revision}"
     if parts.fragment:
         lines = re.fullmatch(r"L(\d+)(?:-L(\d+))?", parts.fragment)
         if not lines:
             return f"invalid line range in {name}"
         first, last = int(lines[1]), int(lines[2] or lines[1])
-        if not 1 <= first <= last <= line_count(commit, name):
+        if not 1 <= first <= last <= line_count(None if working_tree else commit, name):
             return f"invalid line range in {name}"
     return None
 
@@ -87,10 +90,12 @@ def local_problem(site, pages, uri, base):
     return None
 
 
-def check(site, folders, pdfs):
+def check(site, folders, pdfs, working_tree=False):
     site = site.resolve()
     commit = git("rev-parse", "HEAD").decode().strip()
-    tracked = set(git("ls-tree", "-rz", "--name-only", commit).decode().split("\0"))
+    files = (git("ls-files", "-z", "--cached", "--others", "--exclude-standard")
+             if working_tree else git("ls-tree", "-rz", "--name-only", commit))
+    tracked = set(files.decode().split("\0"))
     bases = [f"{posted.SITE}/{folder}/" for folder in folders]
     pages = {path: Page(path) for path in site.rglob("*.html")}
     errors, warnings, external = [], [], {}
@@ -134,7 +139,7 @@ def check(site, folders, pdfs):
     for uri, name in sorted(links.items()):
         if uri == SOURCE or uri.startswith(SOURCE + "/"):
             counts["repository"] += 1
-            problem = source_problem(uri, commit, tracked)
+            problem = source_problem(uri, commit, tracked, working_tree)
         elif uri.startswith(tuple(bases)):
             counts["local"] += 1
             base = next(b for b in bases if uri.startswith(b))
@@ -158,7 +163,9 @@ def check(site, folders, pdfs):
                     continue
                 # Some publishers refuse automated requests for a working reference.
                 blocked = link.kind == "web" and problem in ("status 403", "status 429")
-                report = warnings if blocked else errors
+                unpublished = (link.doi == "10.5281/zenodo.25160271" and
+                               problem == "not registered at doi.org")
+                report = warnings if blocked or unpublished else errors
                 report.append(f"{name}: {link.uri}: {problem}")
 
     print(f":: Checked {len(pages)} HTML pages, {counts['local']} local targets, "
@@ -173,8 +180,9 @@ def check(site, folders, pdfs):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--working-tree", action="store_true")
     parser.add_argument("site", type=Path)
     parser.add_argument("--folder", action="append", required=True)
     parser.add_argument("pdf", type=Path, nargs="+")
     args = parser.parse_args()
-    sys.exit(0 if check(args.site, args.folder, args.pdf) else 1)
+    sys.exit(0 if check(args.site, args.folder, args.pdf, args.working_tree) else 1)

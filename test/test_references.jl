@@ -242,7 +242,11 @@ end
     cff_field = "doi: $doi"
     readme_link = "[doi:$doi](https://doi.org/$doi)"
     @test cff_field in readlines(joinpath(_REFS_ROOT, "CITATION.cff"))
-    @test occursin(readme_link, read(joinpath(_REFS_ROOT, "README.md"), String))
+    readme_badge = "[![Software DOI](https://zenodo.org/badge/DOI/$doi.svg)]" *
+                   "(https://doi.org/$doi)"
+    readme = read(joinpath(_REFS_ROOT, "README.md"), String)
+    @test occursin(readme_link, readme)
+    @test occursin(readme_badge, readme)
     stray = Tuple{String,Int,String}[]
     for path in _REFS_FILES
         (_refs_allowlisted(path) || _refs_is_python(path)) && continue
@@ -250,7 +254,9 @@ end
         _refs_is_binary(bytes) && continue
         for (n, line) in enumerate(eachline(IOBuffer(bytes)))
             path == "CITATION.cff" && line == cff_field && continue
-            path == "README.md" && (line = replace(line, readme_link => ""))
+            if path == "README.md"
+                line = replace(line, readme_link => "", readme_badge => "")
+            end
             for m in eachmatch(_REFS_DOI, line)
                 push!(stray, (path, n, m.match))
             end
