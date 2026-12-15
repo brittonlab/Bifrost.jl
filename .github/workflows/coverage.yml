@@ -1,0 +1,55 @@
+name: Julia coverage
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["**"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  coverage:
+    if: github.event_name == 'workflow_dispatch' || github.event.created
+    runs-on: ubuntu-latest
+    env:
+      BIFROST_TEST_CHECKOUT: required
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Identify the measured revision for Codecov
+        run: |
+          branch=$GITHUB_REF_NAME
+          if [[ $GITHUB_REF_TYPE == tag ]] && git merge-base --is-ancestor HEAD origin/main
+          then
+            branch=main
+          fi
+          echo "COVERAGE_BRANCH=$branch" >> "$GITHUB_ENV"
+          echo "COVERAGE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - run: uv sync --locked
+      - uses: julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9 # v2.7.0
+        with:
+          version: '1.12'
+      - uses: julia-actions/cache@d10a6fd8f31b12404a54613ebad242900567f2b9 # v2.1.0
+      - name: Instantiate test environment
+        run: julia --startup-file=no --project=test -e 'using Pkg; Pkg.instantiate()'
+      - name: Measure Julia source coverage
+        run: >-
+          julia --startup-file=no --project=test --threads=auto
+          --code-coverage=@src test/runtests.jl
+      - uses: julia-actions/julia-processcoverage@03114f09f119417c3242a9fb6e0b722676aedf38 # v1.2.2
+        with:
+          directories: src
+      - name: Upload Julia source coverage
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: lcov.info
+          disable_search: true
+          fail_ci_if_error: true
+          use_oidc: true
+          override_branch: ${{ env.COVERAGE_BRANCH }}
+          override_commit: ${{ env.COVERAGE_COMMIT }}
