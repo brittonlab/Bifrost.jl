@@ -4,8 +4,8 @@ using Test
 #
 # publications/tools/check-posted-pdfs.py checks every link of each posted PDF: a link
 # into a folder a publish rewrites against the manual about to be pushed, which can stop
-# the publish, and every other link over the network, after it. These tests run its pure
-# functions with python3 on fixed records, addresses and answers, and make no request.
+# the publish, and every other link over the network before deployment. These tests run its
+# pure functions with python3 on fixed records, addresses and answers, and make no request.
 # They pin how a record is read, where a link is sent, how an answer is judged, and which
 # links each stage checks.
 

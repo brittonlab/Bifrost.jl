@@ -21,17 +21,17 @@ const REPO_ROOT = dirname(@__DIR__)
 const BUILD = joinpath(@__DIR__, "build")
 const REMOTE = manual_remote()
 
-function stage_manual()
+function stage_manual(; working_tree = false)
     record = joinpath(BUILD, MANUAL_RECORD)
     readline(record) == "served true" ||
-        error("docs/publish-push.jl: $BUILD was not built to be served; publish with " *
-              "`docs/render.sh --publish`")
+        error("docs/publish-push.jl: $BUILD was not built to be served; rebuild with " *
+              "`docs/render.sh`")
     papers = publication_papers(REPO_ROOT)
     for paper in papers
         pdf = joinpath(REPO_ROOT, "publications", paper, "paper", "build", "main.pdf")
         isfile(pdf) && mtime(pdf) > mtime(record) ||
             error("docs/publish-push.jl: publications/$paper has no PDF rendered against " *
-                  "the manual in $BUILD; publish with `docs/render.sh --publish`")
+                  "the manual in $BUILD; rebuild with `docs/render.sh`")
         cp(pdf, joinpath(BUILD, publication_pdf(paper)); force = true)
     end
     println("Rewrote ", pluto_frontend_rewrite!(BUILD), " AI name(s) in Pluto's frontend")
@@ -44,6 +44,7 @@ function stage_manual()
     refusal === nothing || error("docs/publish-push.jl: ", refusal)
     paths = unique([folder, manual_link(REPO_ROOT)])
     flags = [string("--folder=", path) for path in paths]
+    working_tree && push!(flags, "--working-tree")
     checker = joinpath(@__DIR__, "check-links.py")
     run(`python3 $checker $flags $BUILD $(publication_pdf.(papers))`)
     return record
@@ -60,28 +61,55 @@ Documenter.deploy_folder(cfg::ManualPublish; repo, branch, kwargs...) =
 Documenter.authentication_method(::ManualPublish) = Documenter.HTTPS
 Documenter.authenticated_repo_url(cfg::ManualPublish) = cfg.remote
 
-function publish_manual()
-    # Checked again here: a step of the publish that changed a tracked file would leave the
-    # site and its PDFs traced to no commit.
-    refusal = manual_publish_refusal(REPO_ROOT, REMOTE)
-    refusal === nothing || error("docs/publish-push.jl: ", refusal)
-    record = stage_manual()
-    folder = manual_folder(REPO_ROOT)
-    # The record of the build stays off the site, and in docs/build for the next render.
+function deploy_manual(remote, folder, record; archive = nothing)
     held = read(record)
     rm(record)
-    # The site links `stable` to the newest release and `vX.Y` to its newest patch.
-    # An untagged commit goes in `draft`.
-    deploydocs(;
-        root = @__DIR__,
-        repo = "github.com/brittonlab/Bifrost.jl-docs.git",
-        branch = "main",  # GitHub Pages serves the root of main
-        devbranch = "main",
-        devurl = MANUAL_DRAFT,
-        versions = ["stable" => "v^", "v#.#", MANUAL_DRAFT => MANUAL_DRAFT],
-        deploy_config = ManualPublish(folder, REMOTE),
-    )
-    write(record, held)
+    try
+        deploydocs(;
+            root = @__DIR__,
+            repo = "github.com/brittonlab/Bifrost.jl-docs.git",
+            branch = "main",
+            devbranch = "main",
+            devurl = MANUAL_DRAFT,
+            versions = ["stable" => "v^", "v#.#", MANUAL_DRAFT => MANUAL_DRAFT],
+            deploy_config = ManualPublish(folder, remote),
+            archive = archive,
+        )
+    finally
+        write(record, held)
+    end
+end
+
+function preview_manual()
+    record = stage_manual(; working_tree = true)
+    folder = manual_folder(REPO_ROOT)
+    preview = mkpath(joinpath(@__DIR__, "preview"))
+    source = REMOTE == MANUAL_REMOTE_DEFAULT ?
+        "https://github.com/brittonlab/Bifrost.jl-docs.git" : REMOTE
+    mktempdir() do tmp
+        mirror = joinpath(tmp, "site.git")
+        run(`git clone --quiet --bare $source $mirror`)
+        archive = joinpath(tmp, "site.tar")
+        deploy_manual(mirror, folder, record; archive)
+        if !isfile(archive)
+            # Documenter writes no archive when its output matches the published tree.
+            run(`git --git-dir=$mirror archive -o $archive main`)
+        end
+        mktempdir(preview) do staging
+            site = mkdir(joinpath(staging, "site"))
+            run(`tar -xf $archive -C $site`)
+            mv(site, joinpath(preview, "Bifrost.jl-docs"); force = true)
+        end
+    end
+    println(joinpath(preview, "Bifrost.jl-docs", folder, "index.html"))
+end
+
+function publish_manual()
+    record = stage_manual()
+    refusal = manual_publish_refusal(REPO_ROOT, REMOTE)
+    refusal === nothing || error("docs/publish-push.jl: ", refusal)
+    folder = manual_folder(REPO_ROOT)
+    deploy_manual(REMOTE, folder, record)
     papers = length(publication_papers(REPO_ROOT))
     if REMOTE == MANUAL_REMOTE_DEFAULT
         println("Published the manual, with the PDF of ", papers, " papers; in about a ",
@@ -94,6 +122,11 @@ function publish_manual()
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-    isempty(ARGS) || error("docs/publish-push.jl: takes no arguments; got $ARGS")
-    publish_manual()
+    if ARGS == ["--check-only"]
+        preview_manual()
+    elseif isempty(ARGS)
+        publish_manual()
+    else
+        error("unknown arguments: $ARGS")
+    end
 end
