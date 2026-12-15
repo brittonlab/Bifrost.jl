@@ -35,9 +35,8 @@ reference only: a change takes effect when a human pastes it into the environmen
 
 Invariants — changing one needs explicit discussion with the user:
 
-- Keep `Manifest.toml` uncommitted (gitignored; CI rejects PRs that track the root one).
-  The exception is a paper's own environment under `publications/`, which commits its
-  manifest and takes Bifrost from the checkout it is in.
+- Commit the shared workspace manifest at the root and each paper's manifest beside its
+  project under `publications/`. Follow the update policy in `CONTRIBUTING.md`.
 - Define every birefringence term on every segment-table row: a term whose mechanism is
   absent contributes a zero generator, never a gap.
 - Let each segment declare its interior features in two kinds: discontinuities

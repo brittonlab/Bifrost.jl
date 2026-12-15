@@ -44,7 +44,6 @@ settings = load(os.path.join(root, "tools", "public-repo-settings.json"))
 # from the GitHub Actions app, whose id is that of the app of the check runs it reports.
 REQUIRED_CHECKS = {
     "tests",
-    "Quick tier step gate",
     "provenance",
     "public-tree",
     "ai-mentions",

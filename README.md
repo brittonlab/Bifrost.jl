@@ -59,7 +59,7 @@ To run the tests and examples or use the Python API, work from a clone.
    julia --project=. -e "using Pkg; Pkg.instantiate()"
    ```
 
-   Julia resolves the dependencies in `Project.toml` and records their versions in
+   Julia installs the dependency versions recorded in the workspace
    `Manifest.toml`. Start Julia in this environment with `julia --project=.`.
 
 4. For the Python API and cross-library tests, set up Python with `uv` from the

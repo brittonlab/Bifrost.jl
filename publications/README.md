@@ -32,6 +32,18 @@ All modes write to the same `paper/build/main.pdf` inside the publication.
 
 ## Release a PDF
 
+Before tagging a release, refresh each paper being published in its own Julia environment.
+For the release paper, run this from the repository root.
+
+```sh
+julia --project=publications/2026_julia_release \
+    -e 'using Pkg; Pkg.resolve(); Pkg.instantiate()'
+```
+
+Rebuild the paper with `--rebuild` and verify its figures and tables with those dependency
+versions. Commit the updated `Manifest.toml` beside the paper's `Project.toml` before
+creating the release tag.
+
 From the pushed release tag, [publish the manual](../docs/README.md#publishing-the-manual)
 once for **all papers**. Save a copy of each released `paper/build/main.pdf` before
 rendering another edition.
