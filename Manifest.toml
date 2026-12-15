@@ -727,9 +727,9 @@ version = "1.2.2"
 
 [[deps.GenericSchur]]
 deps = ["LinearAlgebra", "MatrixFactorizations", "Preferences", "Printf", "UUIDs"]
-git-tree-sha1 = "dd065ad31fe9ddd52af11add0be7848b7e26484d"
+git-tree-sha1 = "6a43f2e55863a53850db8a80c30afe7aeec470ec"
 uuid = "c145ed77-6b09-5dd9-b285-bf645a82121e"
-version = "0.5.9"
+version = "0.6.0"
 
 [[deps.GettextRuntime_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "Libdl", "Libiconv_jll"]
@@ -1214,9 +1214,9 @@ version = "1.11.0"
 
 [[deps.MonteCarloMeasurements]]
 deps = ["Distributions", "GenericSchur", "LinearAlgebra", "MacroTools", "Random", "SLEEFPirates", "StaticArrays", "Statistics", "StatsBase"]
-git-tree-sha1 = "e955b71fead377ea4300a2fb89709aec33551e05"
+git-tree-sha1 = "81a514d9372bee14fe4810b3357544faee1982e3"
 uuid = "0987c9cc-fe09-11e8-30f0-b96dd679fdca"
-version = "1.5.3"
+version = "1.5.4"
 
     [deps.MonteCarloMeasurements.extensions]
     AccessorsExtraExt = "AccessorsExtra"
@@ -1258,9 +1258,15 @@ version = "8.0.1"
 
 [[deps.NaNMath]]
 deps = ["OpenLibm_jll"]
-git-tree-sha1 = "676c0f1c1c34224d6869675047a54b42fdc7b8c5"
+git-tree-sha1 = "d11a866698b49e2f1e7dd718621d0fb82e338b42"
 uuid = "77ba4419-2d1f-58cd-9bb1-8ffee604a2e3"
-version = "1.1.5"
+version = "1.2.0"
+
+    [deps.NaNMath.extensions]
+    ChainRulesCoreExt = "ChainRulesCore"
+
+    [deps.NaNMath.weakdeps]
+    ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
 
 [[deps.NetworkOptions]]
 uuid = "ca575930-c2e3-43a9-ace4-1e988b2c1908"
@@ -1434,9 +1440,9 @@ version = "1.41.10"
 
 [[deps.Pluto]]
 deps = ["Base64", "Configurations", "Dates", "Downloads", "ExpressionExplorer", "FileWatching", "GracefulPkg", "HTTP", "HypertextLiteral", "InteractiveUtils", "LRUCache", "Logging", "LoggingExtras", "MIMEs", "Malt", "Markdown", "MsgPack", "Pkg", "PlutoDependencyExplorer", "PrecompileSignatures", "PrecompileTools", "REPL", "Random", "RegistryInstances", "RelocatableFolders", "SHA", "Scratch", "Sockets", "TOML", "Tables", "URIs", "UUIDs"]
-git-tree-sha1 = "3bb3d6a96633c20dfb6366217bf592ecda71659c"
+git-tree-sha1 = "767797b850c2c37fc05bb67b3373f0251f07bc4d"
 uuid = "c3e4b0f8-55cb-11ea-2926-15256bba5781"
-version = "1.1.0"
+version = "1.1.1"
 
 [[deps.PlutoDependencyExplorer]]
 deps = ["ExpressionExplorer", "InteractiveUtils", "Markdown"]
