@@ -14,8 +14,8 @@
 % section with Documenter label `label'; `name' is the definition it describes.
 % \srctest[title]{file.jl} marks the test that checks the clause it follows: file.jl under
 % Bifrost's test/, and part of the title of one testset in it. \srcdemo{file.jl}, at the
-% end of a demonstration's last paragraph, adds a sentence that links the rendered figure
-% notebook. The buttons of \docsec and \srctest read "docs" and "test"; adjacent inline
+% end of a figure's or table's caption, adds a sentence that links the rendered notebook
+% that makes it. The buttons of \docsec and \srctest read "docs" and "test"; adjacent inline
 % marks share one pair of brackets.
 %
 % Every link is the base URL \linkbase of the table link-anchors.tex beside main.tex,
@@ -95,7 +95,7 @@
   \newcommand{\docseclink}[3][]{\link@to{sec}{#1}{}{#3}}
   \newcommand{\filelink}[2]{\link@to{file}{#1}{}{#2}}
   \newcommand{\link@demo}[1]{\link@button{demo}{#1}{}}
-  \newcommand{\srcdemo}[1]{\unskip\ The demonstration source is \link@open
+  \DeclareRobustCommand{\srcdemo}[1]{\unskip\ The demonstration source is \link@open
     \@for\link@name:=#1\do{\expandafter\link@demo\expandafter{\link@name}}\link@close.}
   \newcommand{\link@display}[1]{\par\nobreak\vskip-\belowdisplayskip\vskip1pt
     {\raggedleft\noindent\link@open#1\link@close\par}%

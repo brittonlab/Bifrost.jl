@@ -4,7 +4,9 @@
 delay of 512 spun SMF-28 fibers with random microbends, at 1550 nm and 297.15 K, at
 log-spaced lengths to 100 000 sections, about 30 km. [`spin-pmd.jl`](../../spin-pmd.jl)
 plots them. Each row gives the fiber `r`, the number of sections, the length in meters, and
-the delay in femtoseconds.
+the delay in femtoseconds. They were computed with an earlier revision of Bifrost;
+Bifrost.jl v1.0.1 reproduces every row of fibers 1, 2, 129, 130, 257, 258, 385 and 386
+exactly.
 
 The scripts beside them made them:
 

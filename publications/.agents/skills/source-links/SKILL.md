@@ -138,12 +138,11 @@ A mark names the definition exactly as it is spelled in the source, Greek letter
   `[test]`. Where the paper lists several tested examples in one sentence, each mark
   follows its own example, before the comma, semicolon or period that closes it, so the
   sentence-end rule does not apply.
-- **A demonstration:** `\srcdemo{file.jl}` goes after the last period of the last
-  paragraph of each demonstration subsection. In the annotated edition it adds the
-  sentence "The demonstration source is [file.jl]." Name the notebooks in the paper's
-  `figures/` that make the subsection's figures, separated by commas, and leave out the
-  helpers they include. A notebook has a page only if `docs-pages.toml` names it as
-  the source of a float.
+- **A figure's or table's notebook:** `\srcdemo{file.jl}` goes after the last period of
+  the caption of the figure or table the notebook makes. In the annotated edition it adds
+  the sentence "The demonstration source is [file.jl]." Name the notebooks in the paper's
+  `figures/` that make it, separated by commas, and leave out the helpers they include. A
+  notebook has a page only if `docs-pages.toml` names it as the source of a float.
 - **Several names:** separate them with commas and no spaces, `\eqsrc{a,b}`. They share
   one pair of brackets, as do adjacent inline marks.
 - **One method of several:** a name with several documented methods needs a hint, as the

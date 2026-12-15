@@ -125,6 +125,7 @@ function route_frame_svgs(path; ξ, major_axis_angle, major_axis, S_B, S_C,
     bw, bh = 250.0, 250.0                   # inset panels, drawn at full size
     S_IN, GAP_IN = 0.8, 16.0                # inset scale on the page; gap between them
     INSET_DX = 0.0                          # inset pair centre, from the route's centre
+    GAP_ROUTE = 50.0                        # clearance from the insets down to the route
     ℓ_LAB = 0.42                            # lab-frame arrows (m)
     LABC = "#e08a00"                        # lab-frame arrows and their labels
     # hand-placed label offsets (page units)
@@ -324,7 +325,7 @@ function route_frame_svgs(path; ξ, major_axis_angle, major_axis, S_B, S_C,
         purple((cx + A * c, cy - A * sn), (cx + (rA + 6) * c, cy - (rA + 6) * sn), 1)
         purple((cx, cy), (cx - B * sn, cy - B * c), 1.1)                        # b
         # a and b sit mid-wedge: a between e1 and the major axis, b between e2 and the minor
-        label(cx + 0.5A * cos(φ / 2), cy - 0.5A * sin(φ / 2) + 6, "a")
+        label(cx + 0.5A * cos(φ / 2) - 7, cy - 0.5A * sin(φ / 2) - 1, "a")
         label(cx + 0.7B * cos(π / 2 + φ / 2), cy - 0.7B * sin(π / 2 + φ / 2) + 6, "b")
         w(el("path", "d" => "M$(cx + rA) $cy A$rA $rA 0 0 0 " *
                             "$(fmt(cx + rA * c)) $(fmt(cy - rA * sn))",
@@ -413,7 +414,7 @@ function route_frame_svgs(path; ξ, major_axis_angle, major_axis, S_B, S_C,
     xb = xc - wpair / 2
     xcs = xb + S_IN * bw + GAP_IN
     under = [y for (x, y) in COVER if xb - 6 <= x <= xb + wpair + 6]
-    ytop_in = minimum(under) - 12 - S_IN * bh
+    ytop_in = minimum(under) - GAP_ROUTE - S_IN * bh
     # the canvas: the route drawing, the insets and a margin
     vx0, vx1 = minimum(xs_cover) - 10, maximum(xs_cover) + 10
     vy0, vy1 = ytop_in - 12, maximum(last.(COVER)) + 12

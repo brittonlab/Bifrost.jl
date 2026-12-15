@@ -12,8 +12,10 @@ command, "{\\c{C}}", which BibTeX abbreviates whole. Other fields are copied unc
     python3 "$paper/tools/gen-references.py" REGISTRY LOCAL OUTPUT
 
 The paper renderer runs it before every build. It also writes bifrost-doi.tex beside
-OUTPUT for the inline link in Code Availability. Both files are generated. Needs Python
-3.11 or later, for tomllib.
+OUTPUT for the inline link in Code Availability. Both files are generated. The written
+entry for Bifrost.jl itself names Zenodo and gives its DOI in a note, since the
+bibliography style prints no DOI of a software entry; the registry holds neither field.
+Needs Python 3.11 or later, for tomllib.
 """
 import os
 import re
@@ -111,6 +113,13 @@ def main(registry, local, output):
         sys.exit(f"{registry}: missing software DOI for {software_key}")
     Path(output).with_name("bifrost-doi.tex").write_text(
         r"\url{https://doi.org/" + doi[1] + "}%\n", encoding="utf-8")
+    year = re.search(r"^  year = \{[^{}]+\},\n", entry[1], re.MULTILINE)
+    if not year:
+        sys.exit(f"{registry}: missing year for {software_key}")
+    printed = (entry[1][:year.start()] + "  howpublished = {Zenodo},\n" +
+               entry[1][year.start():doi.end()] + "\n  note = {doi:" + doi[1] + "}," +
+               entry[1][doi.end():])
+    text = text[:entry.start(1)] + printed + text[entry.end(1):]
     with open(local, encoding="utf-8") as f:
         text += "\n" + f.read()
     with open(output, "w", encoding="utf-8") as f:

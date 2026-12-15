@@ -284,7 +284,7 @@ fig = let
     figure_defaults!()
     colors = (palette(:default)[1], palette(:default)[2], palette(:default)[3])
     swings_line_rad = range(0, 9; length = 400)
-    panel_a = plot(; xlabel = "spin-angle swing \$2A/p\$ (rad)", ylabel = "\$\\rho\$",
+    panel_a = plot(; xlabel = "\$2A/p\$", ylabel = "DGD growth rate \$\\rho\$ (norm.)",
                    title = "(a)", legend = :topright, ylims = (0, 1.05))
     plot!(panel_a, swings_line_rad, abs.(besselj0.(swings_line_rad)); color = :black,
           label = "\$|J_0(2A/p)|\$")

@@ -134,7 +134,7 @@ end
 # ╔═╡ 83701cc9-d3f6-5af2-9f90-d9c269f486fa
 cutoff_footnote = raw"\footnote{In \bifjl{}, the cutoff wavelength is calculated from " *
     raw"the optical properties of a straight fiber\docapi{cutoff_wavelength}. The spec " *
-    raw"sheet reference does a measured test against cabled fiber, which include bends " *
+    raw"sheet reference does a measured test against cabled fiber, which includes bends " *
     raw"that strip away higher-order modes, lowering the \emph{de facto} cutoff.}"
 
 # ╔═╡ 95ccc3ec-cf7b-53e3-b7e1-a087eadf0c33
@@ -191,8 +191,10 @@ deroh_rows = [
 
 # ╔═╡ 8a847976-7fc9-5cea-a681-ba2f5f7f3d00
 # Each group: its heading as printed, as typeset, and its rows.
-groups = [("Datasheet", raw"\emph{Datasheet}", datasheet_rows),
-          ("Deroh et al., 1550 nm", raw"\emph{Deroh et al., 1550~nm}", deroh_rows)]
+groups = [("Corning SMF-28e+ datasheet", raw"\emph{Corning SMF-28e+ Datasheet}",
+           datasheet_rows),
+          ("Deroh et al., 1550 nm", raw"\emph{Ref.~\cite{bibkey:deroh2018a}, 1550~nm}",
+           deroh_rows)]
 
 # ╔═╡ 65c17125-919a-5986-9388-31637e4a9b42
 md"""
@@ -226,6 +228,7 @@ table_tex = let
     for (_, heading_tex, rows) in groups
         println(io, raw"\hline")
         println(io, raw"\multicolumn{3}{l}{", heading_tex, "}", row_end)
+        println(io, raw"\hline")
         for row in rows
             println(io, row.quantity_tex, " & ", row.reference_tex, " & ", row.bifrost,
                     row_end)
