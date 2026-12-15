@@ -132,7 +132,7 @@ version = "1.11.0"
 deps = ["CommonSolve", "DataInterpolations", "Distributions", "InteractiveUtils", "LinearAlgebra", "MonteCarloMeasurements", "PhysicalConstants", "PrecompileTools", "Printf", "QuadGK", "Random", "StaticArrays", "TruncatedDistributions", "UUIDs", "Unitful"]
 path = "../.."
 uuid = "94b252b5-e259-4c09-a257-2d20bce7d594"
-version = "0.4.0"
+version = "1.0.0"
 
     [deps.Bifrost.extensions]
     PathInspectorExt = "PlotlyBase"
@@ -565,9 +565,9 @@ version = "3.5.1+0"
 
 [[deps.GR]]
 deps = ["Artifacts", "Base64", "DelimitedFiles", "Downloads", "GR_jll", "JSON", "Libdl", "LinearAlgebra", "Preferences", "Printf", "Qt6Wayland_jll", "Random", "Serialization", "Sockets", "TOML", "Tar", "Test", "p7zip_jll"]
-git-tree-sha1 = "715ac89863bf4da5875fd28464cfac06e9c707cc"
+git-tree-sha1 = "f184d31b6aa803986fee9e984022624a35892c62"
 uuid = "28b8d3ca-fb5f-59d9-8090-bfdbd6d07a71"
-version = "0.73.29"
+version = "0.73.30"
 
     [deps.GR.extensions]
     IJuliaExt = "IJulia"
@@ -577,9 +577,9 @@ version = "0.73.29"
 
 [[deps.GR_jll]]
 deps = ["Artifacts", "Bzip2_jll", "Cairo_jll", "FFMPEG_jll", "Fontconfig_jll", "FreeType2_jll", "GLFW_jll", "JLLWrappers", "JpegTurbo_jll", "Libdl", "Libtiff_jll", "Pixman_jll", "Qt6Base_jll", "Zlib_jll", "libpng_jll"]
-git-tree-sha1 = "3203ca8b08c892e5fd81da81df0bd3cc498b96bd"
+git-tree-sha1 = "15dffa4d54661c42dfd709cdf3cc738ad6631b9e"
 uuid = "d2c73de3-f751-5644-a686-071e5b155ba9"
-version = "0.73.29+0"
+version = "0.73.30+0"
 
 [[deps.Gamma]]
 deps = ["LogExpFunctions"]
@@ -589,9 +589,9 @@ version = "1.2.2"
 
 [[deps.GenericSchur]]
 deps = ["LinearAlgebra", "MatrixFactorizations", "Preferences", "Printf", "UUIDs"]
-git-tree-sha1 = "dd065ad31fe9ddd52af11add0be7848b7e26484d"
+git-tree-sha1 = "6a43f2e55863a53850db8a80c30afe7aeec470ec"
 uuid = "c145ed77-6b09-5dd9-b285-bf645a82121e"
-version = "0.5.9"
+version = "0.6.0"
 
 [[deps.GettextRuntime_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "Libdl", "Libiconv_jll"]
@@ -803,9 +803,9 @@ version = "3.4.7+0"
 
 [[deps.Libglvnd_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl", "Xorg_libX11_jll", "Xorg_libXext_jll"]
-git-tree-sha1 = "d36c21b9e7c172a44a10484125024495e2625ac0"
+git-tree-sha1 = "7d92ef565f56395eaacab00a76578d234521abc4"
 uuid = "7e76a0d4-f3c7-5321-8279-8d96eeed0f29"
-version = "1.7.1+1"
+version = "1.7.2+0"
 
 [[deps.Libiconv_jll]]
 deps = ["Artifacts", "LazyJLLWrappers", "Libdl"]
@@ -879,9 +879,9 @@ version = "1.11.0"
 
 [[deps.MatrixFactorizations]]
 deps = ["ArrayLayouts", "LinearAlgebra", "Printf", "Random"]
-git-tree-sha1 = "076d0f90b1b06e17609cabb48bd2cbef28e7fc77"
+git-tree-sha1 = "d5f2cbdf559c223aa6d0aa150d19b280e5937813"
 uuid = "a3b82374-2e81-5b9e-98ce-41277c0e4c87"
-version = "3.2.0"
+version = "3.2.1"
 
     [deps.MatrixFactorizations.extensions]
     MatrixFactorizationsBandedMatricesExt = "BandedMatrices"
@@ -928,9 +928,9 @@ version = "1.11.0"
 
 [[deps.MonteCarloMeasurements]]
 deps = ["Distributions", "GenericSchur", "LinearAlgebra", "MacroTools", "Random", "SLEEFPirates", "StaticArrays", "Statistics", "StatsBase"]
-git-tree-sha1 = "e955b71fead377ea4300a2fb89709aec33551e05"
+git-tree-sha1 = "81a514d9372bee14fe4810b3357544faee1982e3"
 uuid = "0987c9cc-fe09-11e8-30f0-b96dd679fdca"
-version = "1.5.3"
+version = "1.5.4"
 
     [deps.MonteCarloMeasurements.extensions]
     AccessorsExtraExt = "AccessorsExtra"
@@ -966,9 +966,15 @@ version = "8.0.1"
 
 [[deps.NaNMath]]
 deps = ["OpenLibm_jll"]
-git-tree-sha1 = "676c0f1c1c34224d6869675047a54b42fdc7b8c5"
+git-tree-sha1 = "d11a866698b49e2f1e7dd718621d0fb82e338b42"
 uuid = "77ba4419-2d1f-58cd-9bb1-8ffee604a2e3"
-version = "1.1.5"
+version = "1.2.0"
+
+    [deps.NaNMath.extensions]
+    ChainRulesCoreExt = "ChainRulesCore"
+
+    [deps.NaNMath.weakdeps]
+    ChainRulesCore = "d360d2e6-b24c-11e9-a2a3-2a2ae2dbcce4"
 
 [[deps.NetworkOptions]]
 uuid = "ca575930-c2e3-43a9-ace4-1e988b2c1908"
