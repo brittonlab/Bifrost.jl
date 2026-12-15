@@ -1,4 +1,4 @@
-\section{Physical Model}
+\section{Physical model}
 \label{sec:model}
 
 \subsection{Overview}
@@ -11,14 +11,14 @@ Fundamentally, the goal of Bifrost.jl is to compute the Jones matrix for a fiber
   \label{eq:jones}
 \end{equation}
 %
-Here $s$ is the position along the fiber; $J(s)$ is the Jones matrix for propagation up to $s$, whose initial condition is that $J(0)$ is the identity matrix; and $K$ is a generator related to the permittivity tensor in the fiber\docsec[The-generator]{generator_K}. After splitting off the polarization-averaged propagation constant $\bar{\beta}$, the generator becomes a traceless, anti-Hermitian matrix $K\in\mathrm{SU(2)}$. The transfer matrix $J$ is therefore in SU(2) for lossless propagation.
+Here $s$ is the position along the fiber; $J(s)$ is the Jones matrix for propagation up to $s$, whose initial condition is that $J(0)$ is the identity matrix; and $K$ is a ``generator'' related to the permittivity tensor in the fiber\docsec[The-generator]{generator_K}. After splitting off the polarization-averaged propagation constant $\bar{\beta}$, the generator becomes a traceless, anti-Hermitian matrix $K\in\mathfrak{su}(2)$. The transfer matrix $J$ is therefore in SU(2) for lossless propagation.
 
-\subsection{The Transverse Frame}
+\subsection{The transverse frame}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.9\textwidth]{paper/figures/route-frame-final.pdf}\\[0.5em]
-\caption{Illustration of the fiber geometry model of \bifjl{}. The main figure (a) shows a fiber with a three-dimensional geometry composed of the five types of geometric segments in \bifjl{}: a straight segment, a catenary, a bend, a helix, and a ``lab frame'' connector. The lab frame is defined to have tangent $+\hat{x}$ (orange arrows); when a lab frame connector is appended to the end of a fiber, \bifjl{}'s geometry engine solves for a path whose outgoing tangent is $+\hat{x}$ and whose end point is as the user specifies. Hollow circles on the path indicate boundaries between user-specified segments; here, we have added small straight or curved connectors between longer segments to make the path smooth. At various points on the fiber, the Bishop frame basis vector $\eone$ is marked as a gray dashed line. The solid purple lines at those points indicate the orientation of the elliptical core's major axis relative to this parallel-transported frame; the purple line rotates because the fiber is specified to have a (constant) nonzero spin rate. Note that $\eone$ has rotated after the helix compared to before it; this indicates the accumulation of geometric phase by the helix, as discussed more in Sec.~\ref{sec:demos:berry}. (b) The core geometry, with marked semimajor and semiminor axes $a$ and $b$. The semimajor axis makes an angle $\varphi_\mathrm{int}(s)$ with $\eone$ [see Eq.~\eqref{eq:phiint}]. The tangent vector is out of the page. (c) The Bishop frame, shown at a point on the helix indicated in the main figure. The tangent $\That$ points along the fiber, and $\eone$ and $\etwo$ are defined relative to the tangent and the curvature vector $\kvec$.}
+\caption{Illustration of the fiber geometry model of \bifjl{}. The main figure (a) shows a fiber with a three-dimensional geometry composed of the five types of geometric segments in \bifjl{}: a straight segment, a catenary, a bend, a helix, and a ``lab frame'' connector. The lab frame is defined to have tangent $+\hat{x}$ (orange arrows); when a lab frame connector is appended to the end of a fiber, \bifjl{}'s geometry engine solves for a path whose outgoing tangent is $+\hat{x}$ and whose end point is where the user specifies. Hollow circles on the path indicate boundaries between user-specified segments; here, we have added small straight or curved connectors between longer segments to make the path smooth. At various points on the fiber, the Bishop frame basis vector $\eone$ is marked as a gray dashed line. The solid purple lines at those points indicate the orientation of the elliptical core's major axis relative to this parallel-transported frame; the purple line rotates because the fiber is specified to have a (constant) nonzero spin rate. Note that $\eone$ has rotated after the helix compared to before it; this indicates the accumulation of geometric phase by the helix, as discussed more in Sec.~\ref{sec:demos:berry}. (b) The core geometry, with marked semimajor and semiminor axes $a$ and $b$. The semimajor axis makes an angle $\varphi_\mathrm{int}(s)$ with $\eone$ [see Eq.~\eqref{eq:phiint}] depending on the spin and twist of the fiber. The tangent vector is out of the page. (c) The Bishop frame, shown at a point on the helix indicated in the main figure. The tangent $\That$ points along the fiber, and $\eone$ and $\etwo$ are defined relative to the tangent and the curvature vector $\kvec$.}
 \label{fig:fiber-example}
 \end{figure*}
 
@@ -32,7 +32,7 @@ Let the fiber's centerline be described by a curve $\bm{r}(s)$ parametrized by t
 \end{equation}
 \eqdocsec[The-transported-(Bishop)-frame]{_bishop_basis_at}
 %
-Fig.~\ref{fig:fiber-example}(c) shows an example of the Bishop frame basis vectors $\eone$ and $\etwo$, the tangent vector $\That$, and the curvature vector $\kvec$, at a particular point on the fiber. The main figure shows the Bishop frame vector $\eone$ at several points on the fiber as gray dashed lines, showing a smooth parallel transport. In the Bishop frame, the intrinsic axes rotate about the tangent only when the glass is spun or twisted; the purple lines along the fiber show how a fiber with a constant spin rate has a rotating core, and how the Bishop frame vectors do not rotate with it. 
+The inset panel Fig.~\ref{fig:fiber-example}(c) shows an example of the Bishop frame basis vectors $\eone$ and $\etwo$, the tangent vector $\That$, and the curvature vector $\kvec$, at a particular point on the fiber. The main figure shows the Bishop frame vector $\eone$ at several points on the fiber as gray dashed lines, showing a smooth parallel transport. In the Bishop frame, the intrinsic axes rotate about the tangent only when the glass is spun or twisted; the purple lines along the fiber show how a fiber with a constant spin rate has a rotating core, and how the Bishop frame vectors do not rotate with it. 
 
 The behavior of the Bishop frame axes also matches that of the electric field itself: for a path whose radius of curvature is large compared to the cladding, Maxwell's equations keep the field transverse, following Rytov's law~\cite{bibkey:tomita1986a,bibkey:berry1987a},
 %
@@ -41,7 +41,7 @@ The behavior of the Bishop frame axes also matches that of the electric field it
   \label{eq:rytov}
 \end{equation}
 %
-(Note that $\bm{k}$ is the curvature vector, not the wavevector of the light!) Because of this choice of basis, the generator $K$ in Eqn.~\ref{eq:jones} contains no terms due to free propagation along the centerline curvature of the fiber (see also Appendix~\ref{app:bishop2}). 
+(Note that $\bm{k}$ is the curvature vector, not the wavevector of the light!) Because of this choice of basis, the generator $K$ in Eq.~\eqref{eq:jones} contains no terms due to free propagation along the centerline curvature of the fiber (see also Appendix~\ref{app:bishop2}). 
 
 We make a few notes about the Bishop frame. First, the Bishop frame is continuous through inflection points and joints where the direction of curvature jumps (even discontinuously), since it only depends on $\bm{k}$ to determine its rate of change. Second, the frame is only unique up to a constant rotation. We fix it with a lab-frame anchor rule at $s=0$, in which we pick the coordinate axis $\hat{a}$ (from $\hat{x}$, $\hat{y}$, $\hat{z}$) least aligned with the tangent vector at $s=0$ and then apply Gram--Schmidt:
 %
@@ -52,12 +52,27 @@ We make a few notes about the Bishop frame. First, the Bishop frame is continuou
 %
 If there is a tie between two coordinate axes for ``least aligned,'' we pick $\hat{x}$ before $\hat{y}$ and $\hat{y}$ before $\hat{z}$. For instance, for a launch along $+\hat{x}$ (the default), this gives $\eone(s=0) = \hat{y}$ and $\etwo(s=0) = \hat{z}$, the horizontal and vertical axes. Finally, when the tangent traces a closed loop on the unit sphere, the transported frame returns rotated by the enclosed solid angle. That is, geometric phases, such as the geometric rotation of polarization previously observed in helically wound fiber~\cite{bibkey:tomita1986a}, are predicted successfully by this model (see also Section~\ref{sec:demos:berry}). Fig.~\ref{fig:fiber-example}(a) shows an example of this: $\eone$ is rotated after the helix compared to before it. 
 
-\subsection{Building the Generator}
+\subsection{Building the generator}
 \label{sec:model:gen}
 
-To specify a fiber, in addition to the centerline path described in the last section, we must also specify a fiber's transverse cross section and its environment. The transverse cross section is a weakly guiding step-index profile \footnote{The cross section is an abstract layer. Other profiles, such as graded-index or depressed-cladding fibers, can be added as new cross-section types without changing the geometry or propagation layers. This release implements and validates the step-index profile.} with core radius $r_\mathrm{co}$, cladding radius $r_\mathrm{cl}$, and core and cladding material refractive indices $n_\mathrm{co}$ and $n_\mathrm{cl}$\docsec[theory-materials-waveguide]{StepIndexCrossSection}. We write $n \equiv n_\mathrm{co}$ in the photoelastic expressions below. The glasses are silica doped with germania or fluorine\docsec[theory-materials-glass]{SilicaGermaniaGlass,SilicaFluorinatedGlass}. Each is characterized by Young's modulus $E$, Poisson's ratio $\nu$, the strain-optic (Pockels) coefficients $p_{11}$ and $p_{12}$, the thermal expansion coefficients $\alpha_\mathrm{co}$ and $\alpha_\mathrm{cl}$, and the softening temperature $T_S$. Aside from the thermal expansion coefficients and the Young's modulus, we assume these material properties are the same in the core and cladding, and take the core glass's values. For the Young's modulus, we use an average of the core and cladding values, weighted by cross-sectional area [Eq.~\eqref{eq:tensionshift}]. Last, the environment enters in two ways: as specifications of the temperature $T$ and axial tension $F$ of individual segments, and as mechanical perturbations to the centerline itself, such as changes to segment lengths, bend radii, or angles.
+To specify a fiber, in addition to the centerline path just described, we must also specify a fiber's transverse cross section and its environment. The transverse cross section modeled by \bifjl{} is a weakly guiding step-index profile \footnote{The cross section is an abstract layer. Other profiles, such as graded-index or depressed-cladding fibers, can be added as new cross-section types without changing the geometry or propagation layers. This release implements and validates the step-index profile.} with core radius $r_\mathrm{co}$, cladding radius $r_\mathrm{cl}$, and core and cladding material refractive indices $n_\mathrm{co}$ and $n_\mathrm{cl}$\docsec[theory-materials-waveguide]{StepIndexCrossSection}. The glasses are silica doped with germania or fluorine\docsec[theory-materials-glass]{SilicaGermaniaGlass,SilicaFluorinatedGlass}. Each is characterized by Young's modulus $E$, Poisson's ratio $\nu$, the photoelastic (Pockels) coefficients $p_{11}$ and $p_{12}$, the thermal expansion coefficients $\alpha_\mathrm{co}$ and $\alpha_\mathrm{cl}$, and the softening temperature $T_S$. For the softening temperature, the Poisson's ratio, and the photoelastic coefficients, we assume core and cladding have the same values, and take the core's values. The environment enters in two ways: as specifications of the temperature $T$ and axial tension $F$ of individual segments, and as mechanical perturbations to the centerline itself, such as changes to segment lengths, bend radii, or angles.
 
-With all of these elements specified, we can determine the fiber's generator $K$. In the Bishop frame, $K$ only contains contributions from anisotropy of the fiber that causes birefringence. The mechanisms we model in this work are summarized in Table~\ref{tab:mechanisms}. The generator is built as the sum of these individual terms: 
+\begin{table*}[t]
+\caption{Terms of the generator $K$ [Eq.~\eqref{eq:K}] in the Bishop frame. The last column gives each birefringence for an SMF-28-class fiber (8.2-$\mu$m core, 125-$\mu$m cladding, 3.6~mol\% GeO$_2$ core, pure silica cladding) at 1550~nm and 297~K, in terms of the bend radius $R$, the axial tension $F$, the core axis ratio $\epsilon$, and the twist rate $\tau_m$. The bend, tension, and twist relations are exact. The $K_\mathrm{int}$ row adds the leading-order forms of $\Dbeta_\mathrm{CNC} = 14.4\,e^2 \approx 28.8\,(\epsilon-1)$~rad/m [Eq.~\eqref{eq:cnc}] and $\Dbeta_\mathrm{ATS} = 258\,(\epsilon-1)/(\epsilon+1) \approx 129.2\,(\epsilon-1)$~rad/m [Eq.~\eqref{eq:ats}]; their sum, rounded to $158\,(\epsilon-1)$~rad/m, exceeds the more accurate value by 0.7\% at $\epsilon = 1.01$ and 3.4\% at $\epsilon = 1.05$. While these numbers apply only for one temperature (297~K), note that between 200 and 300~K, only $\Dbeta_\mathrm{ATS}$, which is proportional to $T_S - T$, changes by more than 1.5\%. The variation with wavelength is more extreme.}
+\label{tab:mechanisms}
+\begin{ruledtabular}
+\begin{tabular}{lllll}
+Term & Mechanism & Generator & Axis & $\Dbeta$ (rad/m) \\
+\hline
+$K_\mathrm{b}$ & Bend stress & $\Lret(\Dbeta_\mathrm{b},\theta_\mathrm{b})$ & curvature direction $\theta_\mathrm{b}$ & $-21.1\,(1~\mathrm{cm}/R)^2$ \\
+$K_\mathrm{T}$ & Tension on a bend & $\Lret(\Dbeta_\mathrm{T},\theta_\mathrm{b})$ & curvature direction $\theta_\mathrm{b}$ & $-13.5\,(F/1~\mathrm{N})(1~\mathrm{cm}/R)$ \\
+$K_\mathrm{int}$ & Core ellipticity and thermal stress & $\Lret(\Dbeta_\mathrm{int},\varphi_\mathrm{int})$ & $\varphi_0+\phi_\mathrm{spin}+\phi_\mathrm{twist}$ & $158\,(\epsilon-1)$ \\
+$K_\mathrm{twist}$ & Twist (photoelastic) & $\Ccirc(\Dbeta_\mathrm{twist})$ & --- & $-0.157\,(\tau_m/1~\mathrm{rad/m})$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+With all of these elements specified, we can determine the fiber's generator $K$. As we have said, in the Bishop frame, $K$ contains no terms due to the centerline curvature of the path (Appendix~\ref{app:bishop2}), so $K$ only contains contributions from anisotropy of the fiber that causes birefringence. The mechanisms we model in this work are summarized in Table~\ref{tab:mechanisms}. The generator is built as the sum of these individual terms: 
 %
 \begin{equation}
   K = K_\mathrm{int} + K_\mathrm{b} + K_\mathrm{T} + K_\mathrm{twist}.
@@ -76,9 +91,9 @@ Each term is the generator of either a linear retarder, $\Lret$, or a circular o
 \end{equation}
 \eqdocsec[The-generator]{linear_birefringence_generator,circular_birefringence_generator}
 %
-Here $\sigma_x$, $\sigma_y$, and $\sigma_z$ are the Pauli matrices in the basis $(\eone,\etwo)$, and $\varphi$ is measured from $\eone$ toward $\etwo$. For linear retardance, $\Dbeta \equiv \beta(\varphi)-\beta(\varphi+\pi/2)$, so positive $\Dbeta$ places the slow axis at $\varphi$. For circular retardance, we use the convention $\Dbeta_c \equiv \beta_\mathrm{LC}-\beta_\mathrm{RC}$, with time dependence $e^{-i\omega t}$ and handedness determined looking toward the source~\cite{bibkey:born1999a}. The polarization beat length $L_B = 2\pi/|\Dbeta|$ is the length over which the two polarizations slip by one full wave; it is a common alternate measure of the total birefringence of a fiber. Below, we describe each birefringence mechanism as either a linear or circular retarder, and describe their birefringence magnitudes and physical origins. 
+Here $\sigma_x$, $\sigma_y$, and $\sigma_z$ are the Pauli matrices in the basis $(\eone,\etwo)$, and $\varphi$ is measured from $\eone$ toward $\etwo$. For linear retardance, $\Dbeta \equiv \beta(\varphi)-\beta(\varphi+\pi/2)$, so positive $\Dbeta$ places the slow axis at $\varphi$. For circular retardance, we use the convention $\Dbeta_c \equiv \beta_\mathrm{LC}-\beta_\mathrm{RC}$, with time dependence $e^{-i\omega t}$ and handedness determined looking toward the source~\cite{bibkey:born1999a}. When specifying birefringence magnitudes, we sometimes use $\Delta \beta$ in rad/m, and sometimes use a common alternative, the polarization beat length $L_B = 2\pi/|\Dbeta|$, which is the length over which the two polarizations slip by one full wave. Below, we describe each birefringence mechanism as either a linear or circular retarder, and describe their birefringence magnitudes and physical origins. 
 
-First, the intrinsic term is the sum of two terms: a contribution due to core ellipticity and a contribution due to asymmetric thermal stress, $\Dbeta_\mathrm{int} = \Dbeta_\mathrm{CNC} + \Dbeta_\mathrm{ATS}$. First, for the core-noncircularity (CNC), let the core have semimajor and semiminor axes $a$ and $b$, as shown in Fig.~\ref{fig:fiber-example}(b). These are specified in Bifrost.jl by an equivalent-area radius $r_\mathrm{co} = \sqrt{ab}$ and an axis ratio $\epsilon=a/b$. Then, in the Gaussian
+First, the intrinsic term $K_\mathrm{int}$ is the sum of two contributions, one due to core ellipticity and one due to asymmetric thermal stress: $\Dbeta_\mathrm{int} = \Dbeta_\mathrm{CNC} + \Dbeta_\mathrm{ATS}$. For the core-noncircularity (CNC), let the core have semimajor and semiminor axes $a$ and $b$, as shown in Fig.~\ref{fig:fiber-example}(b). These are specified in Bifrost.jl by an equivalent-area radius $r_\mathrm{co} = \sqrt{ab}$ and an axis ratio $\epsilon=a/b$. Then, in the Gaussian
 approximation~\cite{bibkey:snyder1983a}, for $V>1$ and to order $e^2$, the birefringence is
 %
 \begin{equation}
@@ -94,16 +109,15 @@ The second part of the intrinsic term is asymmetric thermal stress (ATS); this a
 %
 \begin{equation}
   \begin{aligned}
-    \Dbeta_\mathrm{ATS} = {}&k_0 q \frac{n^3}{2} (p_{11} - p_{12}) \frac{1+\nu}{1-\nu}\\
+    \Dbeta_\mathrm{ATS} = {}&k_0 \frac{n_\mathrm{co}}{n_\mathrm{eff}} q_B \frac{n_\mathrm{co}^3}{2} (p_{11} - p_{12}) \frac{1+\nu}{1-\nu}\\
     &\times (\alpha_\mathrm{cl} - \alpha_\mathrm{co}) (T_S - T) \frac{a-b}{a+b},
   \end{aligned}
   \label{eq:ats}
 \end{equation}
 \eqdocsec[Thermal-stress-around-an-elliptical-core]{_birefringence_thermal_stress_asymmetric}
 %
-where $q=(n_\mathrm{co}/n_\mathrm{eff})q_B$ weights the stress in the core and
-the surrounding cladding, and $n=n_\mathrm{co}$. To second order in the core
-eccentricity in the weakly guiding, infinite-cladding limit,
+where $(n_\mathrm{co}/n_\mathrm{eff})q_B$ weights the stress in the core and the surrounding cladding; to $\mathcal{O}(e^2)$ in the weakly guiding, infinite-cladding limit,
+%
 \begin{equation}
   q_B = 1 - \frac{u^2}{V^2}
       + \frac{\ln V}{1+\ln V}\frac{u^2}{V^2}\frac{K_0(W)^2}{K_1(W)^2},
@@ -111,27 +125,35 @@ eccentricity in the weakly guiding, infinite-cladding limit,
   \label{eq:ats-weight}
 \end{equation}
 \eqdocsec[Thermal-stress-around-an-elliptical-core]{_modal_weight_birefringence}
-Here $u$ is the dimensionless core parameter of the guided mode
-[Eq.~\eqref{eq:neff}], and $K_0$ and $K_1$ are modified Bessel functions of the
-second kind. The first two terms are the weight used in past work, for a mode that
-stays circular~\cite{bibkey:eickhoff1982a,bibkey:sakai1982a}. Appendix~\ref{app:ats}
-discusses the stress-optic factor, which differs from the form commonly quoted in the
-literature~\cite{bibkey:eickhoff1982a,bibkey:gupta2006a}.
+%
+Here $K_0$ and $K_1$ are modified Bessel functions of the second kind, and $V^2 = u^2 + W^2$. The quantity $u$ is the transverse wavenumber in the core times its radius, found by solving the eigenvalue equation of the $\mathrm{LP}_{01}$ mode of a circular step-index waveguide in the weakly guiding limit~\cite{bibkey:yariv2007a}
+%
+\begin{equation}
+  u\frac{J_1(u)}{J_0(u)}=W\frac{K_1(W)}{K_0(W)},
+  \label{eq:uDefn}
+\end{equation}
+\eqdocsec[theory-materials-waveguide]{waveguide_factor}
+%
+where $J_0$ and $J_1$ are Bessel functions of
+the first kind. (To solve this, \bifjl{} initializes Newton's method with the closed-form
+approximation of Ref.~\cite{bibkey:gloge1971a}.) Both $\Delta\beta_\mathrm{ATS}$ and $q_B$, including differences with past work~\cite{bibkey:eickhoff1982a,bibkey:sakai1982a,bibkey:gupta2006a}, are discussed in Appendix~\ref{app:ats}. 
 
-The intrinsic birefringence of the core due to these two mechanisms lies along an axis
+The intrinsic birefringence $\Delta\beta_\mathrm{int}$ of the core due to these two mechanisms lies along an axis
+%
 \begin{equation}
   \varphi_\mathrm{int}(s)=\varphi_0+\phi_\mathrm{spin}(s)+\phi_\mathrm{twist}(s),
   \label{eq:phiint}
 \end{equation}
 \eqdocsec[Two-axes,-one-frame]{_ellipticity_term_local}
-which depends only on the material.
+%
+which depends only on the spin, twist, and geometric rotation of the fiber.
 
 When a fiber is bent (possibly with tension), the bend produces an additional birefringence whose magnitude is~\cite{bibkey:ulrich1980a,bibkey:rashleigh1980a}
 %
 \begin{align}
-  \Dbeta_\mathrm{b}&=\frac{k_0n^3}{4}(p_{11}-p_{12})(1+\nu)\,r_\mathrm{cl}^2\kappa^2,
+  \Dbeta_\mathrm{b}&=\frac{k_0 n_\mathrm{co}^3}{4}(p_{11}-p_{12})(1+\nu)\,r_\mathrm{cl}^2\kappa^2,
   \label{eq:bend}\\
-  \Dbeta_\mathrm{T}&=\frac{k_0n^3}{2}(p_{11}-p_{12})(1+\nu)\,\frac{2-3\nu}{1-\nu}\,
+  \Dbeta_\mathrm{T}&=\frac{k_0 n_\mathrm{co}^3}{2}(p_{11}-p_{12})(1+\nu)\,\frac{2-3\nu}{1-\nu}\,
   r_\mathrm{cl}\kappa\,\frac{F}{\pi r_\mathrm{cl}^2E}.
   \label{eq:tension}
 \end{align}
@@ -149,52 +171,36 @@ which depends only on the fiber's geometry\docsec[frame-bend-axis]{_bend_term_lo
 Twisting the fiber introduces a circular birefringence~\cite{bibkey:ulrich1979a,bibkey:tentori2012a}
 %
 \begin{align}
-  \Dbeta_\mathrm{twist} &= g \tau_m, \qquad g \equiv \tfrac12 n^2 (p_{11}-p_{12}),
+  \Dbeta_\mathrm{twist} &= g \tau_m, \qquad g \equiv \tfrac12 n_\mathrm{co}^2 (p_{11}-p_{12}),
   \label{eq:twist}
 \end{align}
 \eqdocsec[Twist]{_photoelastic_response_to_twist_b}
 %
-with $\tau_m$ the twist rate in rad/m. For silica doped with 3.6~mol\% germania, $g \approx -0.157$. Note that the above formula, together with the use of $\phi_\mathrm{twist}$ in Eqn.~\ref{eq:phiint}, reproduces the three-term generator of a twisted fiber derived previously~\cite{bibkey:tentori2013a}: the two linear terms are the $(\cos2\varphi,\sin2\varphi)$ components of one retarder whose axis rotates with the twist\docsec[A-twisted-fiber-with-an-elliptical-core]{_twist_term_local}.
+with $\tau_m$ the twist rate in rad/m. For silica doped with 3.6~mol\% germania, $g \approx -0.157$. Note that the above formula, together with the use of $\phi_\mathrm{twist}$ in Eq.~\eqref{eq:phiint}, reproduces the three-term generator of a twisted fiber derived previously~\cite{bibkey:tentori2013a}\docsec[A-twisted-fiber-with-an-elliptical-core]{_twist_term_local}.
 
-Table~\ref{tab:mechanisms} gives each term as a scaling relation for 1550~nm light and a typical example fiber, an SMF-28-class fiber whose core is silica doped with 3.6\% germania and whose cladding is pure silica.
+Table~\ref{tab:mechanisms} gives each term as a scaling relation for 1550-nm light and a typical example fiber, an SMF-28-class fiber whose core is silica doped with 3.6~mol\% germania and whose cladding is pure silica.
 
-\begin{table*}[t]
-\caption{Terms of the generator $K$ [Eq.~\eqref{eq:K}] in the Bishop frame. The last column gives each birefringence for an SMF-28-class fiber (8.2-$\mu$m core, 125-$\mu$m cladding, 3.6~mol\% GeO$_2$ core, pure silica cladding) at 1550~nm and 297~K, in terms of the bend radius $R$, the axial tension $F$, the core axis ratio $\epsilon$, and the twist rate $\tau_m$. The bend, tension, and twist relations are exact. The $K_\mathrm{int}$ row adds the leading-order forms of $\Dbeta_\mathrm{CNC} = 14.4\,e^2 \approx 28.8\,(\epsilon-1)$~rad/m [Eq.~\eqref{eq:cnc}] and $\Dbeta_\mathrm{ATS} = 258\,(\epsilon-1)/(\epsilon+1) \approx 129.2\,(\epsilon-1)$~rad/m [Eq.~\eqref{eq:ats}]; their sum, rounded to $158\,(\epsilon-1)$~rad/m, exceeds the more accurate value by 0.7\% at $\epsilon = 1.01$ and 3.4\% at $\epsilon = 1.05$. While these numbers apply only for one temperature (297~K), note that between 200 and 300~K, only $\Dbeta_\mathrm{ATS}$, which is proportional to $T_S - T$, changes by more than 1.5\%; it is 9\% larger at 200~K. The variation with wavelength is more extreme.}
-\label{tab:mechanisms}
-\begin{ruledtabular}
-\begin{tabular}{lllll}
-Term & Mechanism & Generator & Axis & $\Dbeta$ (rad/m) \\
-\hline
-$K_\mathrm{b}$ & Bend stress & $\Lret(\Dbeta_\mathrm{b},\theta_\mathrm{b})$ & curvature direction $\theta_\mathrm{b}$ & $-21.1\,(1~\mathrm{cm}/R)^2$ \\
-$K_\mathrm{T}$ & Tension on a bend & $\Lret(\Dbeta_\mathrm{T},\theta_\mathrm{b})$ & curvature direction $\theta_\mathrm{b}$ & $-13.5\,(F/1~\mathrm{N})(1~\mathrm{cm}/R)$ \\
-$K_\mathrm{int}$ & Core ellipticity and thermal stress & $\Lret(\Dbeta_\mathrm{int},\varphi_\mathrm{int})$ & $\varphi_0+\phi_\mathrm{spin}+\phi_\mathrm{twist}$ & $158\,(\epsilon-1)$ \\
-$K_\mathrm{twist}$ & Twist (photoelastic) & $\Ccirc(\Dbeta_\mathrm{twist})$ & --- & $-0.157\,(\tau_m/1~\mathrm{rad/m})$ \\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
-
-\subsection{Twist and Spin in Context}
+\subsection{Twist and spin in context}
 \label{sec:model:spin}
 
-We have mentioned both spin and twist above, so it is worth distinguishing them explicitly. The two phases $\phi_\mathrm{spin}(s)$ and $\phi_\mathrm{twist}(s)$ rotate the same axes but have different
-physical origins and different physical effects. \emph{Spin} is imparted during manufacture. The fiber's preform is rotated while the glass is still soft, so the rotation of the anisotropy axes is frozen in \emph{without residual stress.} As a result, $\phi_\mathrm{spin}$ only appears as a rotation of the frame, as in Eqn.~\ref{eq:phiint}. The spin phase at a position $s$ on the fiber $\phi_\mathrm{spin}(s) = \int_0^s \xi(s')\,\dd s'$ is the integral over the spin rate $\xi(s)$\docapi{spin_phase}. On the other hand, \emph{twist} is an elastic torsion of the fiber, imposed after the glass has hardened, e.g. when the fiber is laid, coiled, or clamped. Twist also rotates the axes, but because the glass is hard, the torsion creates a shear stress in the glass that produces optical activity through the photoelastic effect, quantified in Eqn.~\ref{eq:twist}. The twist phase is $\phi_\mathrm{twist}(s) = \int_0^s \tau_m(s')\,\dd s'$, the elastic twist of the installed fiber at mechanical twist rate $\tau_m$\docapi{twist_phase}.
+We have mentioned both spin and twist above, so it is worth distinguishing them explicitly. The two phases $\phi_\mathrm{spin}(s)$ and $\phi_\mathrm{twist}(s)$ rotate the same axes but have different physical origins and different physical effects. \emph{Spin} is imparted during manufacture. The fiber's preform is rotated while the glass is still soft, so the rotation of the anisotropy axes is frozen in \emph{without residual stress}~\cite{bibkey:barlow1981a,bibkey:laming1989a,bibkey:pizzinat2003a,bibkey:galtarossa2008a,bibkey:sadik2019a}. As a result, $\phi_\mathrm{spin}$ only appears as a rotation of the intrinsic birefringence axes. The spin phase at a position $s$ on the fiber $\phi_\mathrm{spin}(s) = \int_0^s \xi(s')\,\dd s'$ is the integral over the spin rate $\xi(s)$\docapi{spin_phase}. On the other hand, \emph{twist} is an elastic torsion of the fiber, imposed after the glass has hardened, e.g.\ when the fiber is laid, coiled, or clamped~\cite{bibkey:ulrich1979a,bibkey:tentori2012a,bibkey:tentori2013a}. Twist also rotates the axes, but because the glass is hard, the torsion creates a shear stress in the glass that produces optical activity through the photoelastic effect, quantified in Eq.~\eqref{eq:twist}. The twist phase is $\phi_\mathrm{twist}(s) = \int_0^s \tau_m(s')\,\dd s'$, the integral of the mechanical twist rate $\tau_m$\docapi{twist_phase}.
 
-As described above, spin has previously been modeled by inserting discrete arbitrary random rotations into the fiber. This model is able to reproduce statistical properties of PMD that result from spinning, but the model is disconnected from the physical parameters of the spinning, namely the spin rate, and how this rate interacts with changes in wavelength or temperature. Section~\ref{sec:demos:spin-basic} works out what a continuous spin phase implies for a straight, uniformly spun fiber, checks \bifjl{} against the resulting closed forms, and contrasts it with the rotator model.
+As described above, spin has previously been modeled by inserting discrete arbitrary random rotations into the fiber. This model is able to reproduce statistical properties of PMD that result from spinning, but the model is disconnected from the physical parameters of the spinning, namely the spin rate, and how this rate interacts with changes in wavelength or temperature. The demonstrations in Sections~\ref{sec:demos:spin-basic}--\ref{sec:demos:spin-interactions} work out what a continuous spin phase implies for straight, uniformly spun fiber, contrast continuous spin with the rotator model, and explore the interaction between spinning and other parameters of the fiber.
 
-Note that, in our model, temperature and tension expand or compress individual segments of a fiber. Such strain must conserve the number of spin and twist turns in a segment, so the spin and twist rates are scaled inversely with the modified length\src{_scale_length_fields,_path_spin_phase}. 
+Note that, in our model, temperature and tension expand or compress individual segments of a fiber. Such strain must conserve the number of spin and twist turns in a segment, so the spin and twist rates are scaled inversely with the modified length\src{_scale_length_fields,_path_spin_phase}.
 
-\subsection{Common-Mode Propagation}
+\subsection{Common-mode propagation}
 \label{sec:model:common}
 
 The common-mode phase
 %
 \begin{equation}
-  \Phi = \int_0^L \bar\beta(s)\,\dd s
+  \Phi = \int_0^L \bar\beta(s)\,\dd s,
   \label{eq:Phi}
 \end{equation}
 \eqdocsec[The-common-phase]{common_mode_phase}
 %
-is accumulated separately from $J$. It sets the phase delay $\Phi/\omega$, or timing, of the link. Polarization depends on the difference between the propagation constants of the two polarization modes, while timing depends on their mean, so the drift of polarization and the drift of timing are separate: one can be suppressed without suppressing the other, as the demonstration of Sec.~\ref{sec:demos:drift} shows.
+sets the phase delay $\Phi/\omega$, or timing, of the link, and it is accumulated separately from $J$. Polarization depends on the difference between the propagation constants of the two polarization modes, while timing depends on their mean, so the drift of polarization and the drift of timing are separate: one can be suppressed without suppressing the other, as the demonstration of Sec.~\ref{sec:demos:drift} shows.
 
 The common-mode propagation constant $\bar\beta$ collects the effects that shift both polarization modes equally:
 %
@@ -207,40 +213,30 @@ The common-mode propagation constant $\bar\beta$ collects the effects that shift
 The first term is the effective index of the fundamental LP$_{01}$ mode of the unstressed fiber,
 %
 \begin{equation}
-  n_\mathrm{eff} = \sqrt{n_\mathrm{co}^2 - \frac{u^2}{k_0^2 r_\mathrm{co}^2}}, \qquad
-  u\frac{J_1(u)}{J_0(u)}=W\frac{K_1(W)}{K_0(W)},
+  n_\mathrm{eff} = \sqrt{n_\mathrm{co}^2 - \frac{u^2}{k_0^2 r_\mathrm{co}^2}}
   \label{eq:neff}
 \end{equation}
-\eqdocsec[theory-materials-waveguide]{_propagation_constant,waveguide_factor}
+\eqdocsec[theory-materials-waveguide]{_propagation_constant}
 %
-where $u$ is the transverse wavenumber in the core times its radius, $W$ is
-defined in Eq.~\eqref{eq:ats-weight}, and $J_0$ and $J_1$ are Bessel functions of
-the first kind. The second relation is the eigenvalue equation of the LP$_{01}$ mode
-of a circular step-index core in the weakly guiding limit~\cite{bibkey:yariv2007a}.
-The solver initializes Newton's method with the closed-form
-approximation of Ref.~\cite{bibkey:gloge1971a}. Through $n_\mathrm{co}$ and
-$n_\mathrm{cl}$, $n_\mathrm{eff}$ follows the Sellmeier dispersion and the
-thermo-optic coefficients of the glasses\docsec[theory-materials-glass]{_sellmeier_index_from_coefficients}.
+where $u$ is defined as in Eq.~\eqref{eq:uDefn}. Through $n_\mathrm{co}$ and $n_\mathrm{cl}$, $n_\mathrm{eff}$ follows the Sellmeier dispersion and the thermo-optic coefficients of the glasses\docsec[theory-materials-glass]{_sellmeier_index_from_coefficients}.
 
 The second term is the index shift from the stress frozen in as the fiber cools from its softening temperature. The fact that the core and cladding expand at different rates as they cool adds to the index step at the core-cladding boundary for both polarization modes, even when the core is circular~\cite{bibkey:scherer1980a,bibkey:scherer1980b}:
 %
 \begin{equation}
   \begin{aligned}
-    \delta n_\mathrm{draw} = {}&-\frac{n^3}{4}\frac{n_\mathrm{co}}{n_\mathrm{eff}}\,\Gamma\, (\alpha_\mathrm{co} - \alpha_\mathrm{cl})(T_S - T)\\
+    \delta n_\mathrm{draw} = {}&-\frac{n_\mathrm{co}^3}{4}\frac{n_\mathrm{co}}{n_\mathrm{eff}}\,\Gamma\, (\alpha_\mathrm{co} - \alpha_\mathrm{cl})(T_S - T)\\
     &\times \left[\frac{(1+\nu)(1-2\nu)}{1-\nu}(p_{11}+p_{12}) + 2 p_\mathrm{ax}\right],
   \end{aligned}
   \label{eq:drawshift}
 \end{equation}
 \eqdocsec[How-the-mode-weighs-a-change-of-the-core]{_n_shift_stress_thermal}
 %
-where $\Gamma = 1-(u^2/V^2)[1-K_0(W)^2/K_1(W)^2]$ is the fraction of the
-mode's power in the core, and $p_\mathrm{ax} \equiv p_{12} - \nu(p_{11}+p_{12})$
-is the strain-optic factor of an axial strain. The first term in brackets comes from the transverse stress, in the same plane-strain inclusion model as Eq.~\eqref{eq:ats}, and the second from the frozen axial stress.
+where $\Gamma = 1-(u^2/V^2)[1-K_0(W)^2/K_1(W)^2]$ is the fraction of the mode's power in the core, and $p_\mathrm{ax} \equiv p_{12} - \nu(p_{11} + p_{12})$ is the strain-optic factor of an axial strain. The first term in brackets comes from the transverse stress, in the same plane-strain inclusion model as Eq.~\eqref{eq:ats}, and the second from the frozen axial stress.
 
-The third term of Eq.~\eqref{eq:betabar} is the strain-optic shift of an applied axial tension $F$ (in Newtons), which strains the whole cross section uniformly and so acts on straight and bent fiber alike:
+The third term of Eq.~\eqref{eq:betabar} is the strain-optic shift of an applied axial tension $F$ (in newtons), which strains the whole cross section uniformly and so acts on straight and bent fiber alike:
 %
 \begin{equation}
-  \delta n_\mathrm{T} = -\frac{n^3}{2}\, p_\mathrm{ax}\, \varepsilon_z, \qquad
+  \delta n_\mathrm{T} = -\frac{n_\mathrm{co}^3}{2}\, p_\mathrm{ax}\, \varepsilon_z, \qquad
   \varepsilon_z = \frac{F}{\pi r_\mathrm{cl}^2 \bar E}.
   \label{eq:tensionshift}
 \end{equation}
@@ -248,7 +244,7 @@ The third term of Eq.~\eqref{eq:betabar} is the strain-optic shift of an applied
 %
 Here we use a value of the Young's modulus that is the average of the core and cladding values, weighted by cross-sectional area: $\bar E = E_\mathrm{cl} + (r_\mathrm{co}/r_\mathrm{cl})^2 (E_\mathrm{co} - E_\mathrm{cl})$\docsec[Shifts-common-to-both-polarizations]{_tension_strain}. 
 
-The last term of Eq.~\eqref{eq:betabar} is the isotropic shift of a bend. A fiber bent to radius $R$ maps conformally onto a straight fiber whose index profile is tilted, $n(x)\,(1 + x/R_\mathrm{eff})$, with $x$ pointing away from the center of the bend~\cite{bibkey:kiiveri2022a}. Here $R_\mathrm{eff}=R/(1+k)$ is an effective bend radius that includes the strain-optic correction $k = -(n^2/2)p_\mathrm{ax}$. The tilt is odd in $x$, so it shifts the mode only at second order, pushing the mode outward and raising both polarization modes by
+The last term of Eq.~\eqref{eq:betabar} is the isotropic shift of a bend. A fiber bent to radius $R$ maps conformally onto a straight fiber whose index profile is tilted, $n(x)\,(1 + x/R_\mathrm{eff})$, with $x$ pointing away from the center of the bend~\cite{bibkey:kiiveri2022a}. Here $R_\mathrm{eff}=R/(1+k)$ is an effective bend radius that includes the strain-optic correction $k = -(n_\mathrm{co}^2/2)p_\mathrm{ax}$. The tilt is odd in $x$, so it shifts the mode only at second order, raising both polarization modes by
 %
 \begin{equation}
   \delta\beta_\mathrm{b} = \frac{G}{2\beta R_\mathrm{eff}^2}.
@@ -279,9 +275,9 @@ where $\mathcal{J} = J_1(u)/J_0(u)$, $\mathcal{K} = K_1(W)/K_0(W)$, $c_i = 2k_0^
   \end{gathered}
 \end{equation}
 %
-and $u$ is the solution of Eq.~\eqref{eq:neff}.
+and $u$ is the solution of Eq.~\eqref{eq:uDefn}.
 
-The total common-mode phase $\Phi$ is accumulated over the length of each segment. Temperature and tension change the length of segments: a segment of length $\ell$ at the reference temperature has length $\ell\,(1 + \alpha_\mathrm{cl}\,\Delta T)(1 + \varepsilon_z)$ when heated by $\Delta T$ and pulled with tension $F$. The phase $\Phi$ is accumulated over these stretched lengths\src{_resolve_thermal_and_tension}.
+The total common-mode phase $\Phi$ is accumulated over the length of each segment. Temperature and tension change the length of segments: a segment of length $\ell$ at the reference temperature has length $\ell\,(1 + \alpha_\mathrm{cl}\,\Delta T)(1 + \varepsilon_z)$ when heated by $\Delta T$ and pulled with tension $F$. (The cladding's thermal expansion coefficient is used as an approximate area-weighted average of the core and cladding coefficients; for most fibers of interest, the core is small compared to the cladding.) The phase $\Phi$ is accumulated over these stretched lengths\src{_resolve_thermal_and_tension}.
 
 \subsection{Regime of validity}
 
@@ -296,4 +292,4 @@ The above formulas, along with the material data available to us, mean that \bif
 \item wavelengths of roughly 1.3--1.7~$\mu$m.
 \end{itemize}
 %
-We also note that there are some effects we do not model. Primarily due to lack of available data, we do not model the temperature dependence of the coefficients of thermal expansion or the photoelastic constants. We also do not model polarization-dependent loss in this work.
+We also note that, primarily due to lack of available data, we do not model the temperature dependence of the coefficients of thermal expansion or the photoelastic constants. 

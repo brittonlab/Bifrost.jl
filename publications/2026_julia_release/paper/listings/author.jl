@@ -11,13 +11,13 @@ catenary!(path; a = 5.0, length = 6.0,
 bend!(path; radius = 0.05, angle = π/2,
       axis_angle = π/4,
       meta = [MetaAdd(:tension, 0.5)]) # 0.5 N
-labframe!(path) # to the output port
+labframe!(path) # connect to the lab output port
 
 model = FiberModel(path; cross_section = xs,
       T_ref_K = 293.15, spin = 2π) # 1 turn/m
 fiber = solve(model)
 problem = PropagationProblem(fiber, 1550e-9;
-      quantities = (:J, :J_dw))
+      quantities = (:J, :J_dw, :dgd))
 budgets = OutputBudgets(J = deg2rad(1), J_dw = 0.1e-15)
 solution = solve(problem; budgets)
-dgd = PolarizationMath.dgd(solution.J, solution.J_dw)
+dgd = solution.dgd
