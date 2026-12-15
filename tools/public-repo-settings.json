@@ -99,8 +99,10 @@
         "verified_allowed": false,
         "patterns_allowed": [
           "astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e",
+          "codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
           "dcarbone/install-jq-action@f0e10f46ff84f4d32178b4b76e1ef180b16f82c3",
           "julia-actions/cache@d10a6fd8f31b12404a54613ebad242900567f2b9",
+          "julia-actions/julia-processcoverage@03114f09f119417c3242a9fb6e0b722676aedf38",
           "julia-actions/setup-julia@4c0cb0fce8556fdb04a90347310e5db8b1f98fb9",
           "pyTooling/Actions/with-post-step@42e17fae05f224e5ac3d79d021a4e3577878efe5"
         ]

@@ -7,6 +7,8 @@ __pycache__/
 *.pyc
 bifrost.egg-info/
 .CondaPkg/
+/src/**/*.jl.*.cov
+/lcov.info
 
 # The workspace shares the root manifest.
 Manifest.toml
