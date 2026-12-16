@@ -25,7 +25,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y texlive-luatex texlive-latex-extra texlive-pictures \
             fonts-texgyre tex-gyre poppler-utils qpdf latexmk texlive-publishers \
-            texlive-fonts-recommended texlive-extra-utils librsvg2-bin libxml2-utils
+            texlive-fonts-recommended texlive-extra-utils librsvg2-bin libxml2-utils \
+            fonts-dejavu-mono
           asset=tectonic-0.17.0-x86_64-unknown-linux-musl.tar.gz
           curl -fsSLo "$RUNNER_TEMP/$asset" \
             "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/$asset"
