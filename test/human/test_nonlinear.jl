@@ -448,21 +448,19 @@ for fluorine co-doping).
 `velocity_acoustic(::SilicaGermaniaGlass, T)`'s linear low-doping law
 (`GEO2_VELOCITY_ACOUSTIC_DOPING_SLOPE`, calibrated from the Kobyakov Eq. 34
 doping law), not a direct fit to the Niklès coefficient. So the comparison
-below compares that model prediction with an external published coefficient
+below compares that model prediction with an external published coefficient.
 
-`SilicaGermaniaGlass` only supports ≤ 5 mol% GeO₂ (`GERMANIA_FRACTION_RANGE`),
-so this reproduces the doping *slope* over the supported range rather than
-absolute values at Niklès's specific fibre points: a pure-SiO₂ core cannot be
-built here (zero index contrast against a pure-silica cladding leaves no
-guided mode), and the 7.5 mol% dispersion-shifted-fibre point in that paper
-is above the supported doping range. The plot anchors both slopes at Bifrost's
-SMF-28 composition, so it visualizes the slope comparison only; it does not
-supply an absolute-frequency comparison to the Niklès measurements.
+The sweep runs from 1 to 5 mol% GeO₂. With an 8.2 µm core diameter at 1550 nm,
+0.5 mol% gives a normalized frequency of `V ≈ 0.75`, below the mode solver's
+lower limit of 1. A pure-silica core would have zero index contrast with the cladding,
+and the paper's 7.5 mol% point exceeds the glass model's 5 mol% limit. The plot
+anchors both slopes at Bifrost's SMF-28 composition to compare the change in
+Brillouin shift per mol% GeO₂.
 """)
 
 # ╔═╡ 80be123b-c29b-4a20-9a20-4a9cad7a5fd3
 begin
-    xs_ge = collect(0.005:0.005:0.05)   # supported range: (0, 0.05] mol fraction
+    xs_ge = collect(0.01:0.005:0.05)
     νs_doping = Float64[]
     for x in xs_ge
         cs_x = StepIndexCrossSection(SilicaGermaniaGlass(x), SilicaGermaniaGlass(0.0),

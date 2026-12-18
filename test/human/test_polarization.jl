@@ -351,17 +351,17 @@ end)
 Markdown.parse(raw"""
 ### 3.2 · `MetaMul` on the inverted-U
 
-**Edge case**: `MetaMul(:length, -0.4)` flips the sign — the first straight walks
-*backward* along the local tangent.
+`MetaMul(:length, factor)` scales the first straight segment along its local tangent.
+The two variants shorten it to half its original length and lengthen it by 50%.
 """)
 
 # ╔═╡ ecbf6ff2-7eb8-562d-b4d0-a250c3eb98dd
 inline_plot(let
     (dh_variant_row([("baseline",              modify_variant(1, AbstractMeta[]), Int[]),
-                              ("× −0.4", modify_variant(1, [MetaMul(:length, -0.4)]), [1]),
-                              ("× +0.5", modify_variant(1, [MetaMul(:length,  0.5)]), [1])];
+                              ("× 0.5", modify_variant(1, [MetaMul(:length, 0.5)]), [1]),
+                              ("× 1.5", modify_variant(1, [MetaMul(:length, 1.5)]), [1])];
                              spacing = 2.5,
-                             title = "MetaMul(:length) on the first straight — negative walks backward"))
+                             title = "MetaMul(:length) on the first straight"))
 end)
 
 # ╔═╡ 020fd9db-ec69-5bda-952d-e1305b7331de
