@@ -91,8 +91,10 @@ Brillouin scattering near 4.2 mW. Both use the criterion of [bibkey:smith1972a](
 
 The thresholds, and the noise below, account for the loss of the fiber. Unless told
 otherwise, they take the loss of standard telecom fiber from [`smf28_attenuation`](@ref),
-which is 0.2 dB/km at 1550 nm. To use a measured loss, give it as `α`, in m⁻¹: a loss
-in dB/km divided by 4343 is in m⁻¹. A value in dB/km given as it stands raises no error.
+which is 0.2 dB/km at 1550 nm. To use a measured loss, divide its value in dB/km by
+4343 and pass the result as `α` in m⁻¹. The thresholds use the pump loss. For noise,
+`α` sets a common loss for the pump and scattered light. Use `α_signal` to specify the
+scattered light's loss separately.
 
 ## Find the noise that scattering adds
 
@@ -110,7 +112,9 @@ nl_intensity(:raman, fiber, pump_frequency_Hz, -13.2e12, :forward, 25e3, pump_in
 ```
 
 The result is the noise in a 1 Hz band relative to the pump, in dBc/Hz: here, the noise
-13.2 THz above the pump's frequency at the far end of 25 km. Spontaneous scattering grows
+13.2 THz above the pump's frequency at the far end of 25 km. The pump attenuates up to
+each scattering point, and the scattered light attenuates at its own wavelength for the
+rest of its path to the receiver. Spontaneous scattering grows
 in proportion to the pump, so this ratio is the same for any pump intensity. It is the
 noise of an undepleted pump, so it holds only well below the threshold found above;
 nothing stops a call for a pump above it. For the noise
@@ -121,7 +125,7 @@ zero is `NaN` for Raman scattering and `Inf` for Brillouin scattering, without a
 the curve below has a gap at the pump.
 
 ```@example nonlinear
-offsets_Hz = collect(range(-20e12, 20e12; length = 81))
+offsets_Hz = collect(range(-16e12, 16e12; length = 65))
 noise = nl_intensity(:raman, fiber, pump_frequency_Hz, offsets_Hz, :forward, 25e3,
                      pump_intensity)
 plot(noise)
@@ -160,3 +164,11 @@ nl_intensity(:raman, fiber, pump_frequency_Hz, -13.2e12, :forward, 25e3, pump_in
 
 [Raman noise between a classical and a quantum channel](@ref worked-raman) applies these
 functions to a network design.
+
+## Resolve the polarization at the receiver
+
+For a worked calculation with a 1 mW pump in 10.01 km of birefringent SMF-28, run
+`julia --project=docs docs/examples/polarized_scattering.jl` from the repository root.
+The example computes noise behind horizontal and vertical analyzers, the gain of a seeded
+Brillouin Stokes wave, and the noise after polarization compensation.
+[Polarization-resolved scattering](@ref polarized-scattering) describes the model.

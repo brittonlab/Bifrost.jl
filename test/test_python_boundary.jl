@@ -135,7 +135,8 @@ end
     built_by_bifrost = (BudgetNotMetError, BuildSiteError, ConnectorInfeasibleError,
                         ConnectorJointError, LabPortError, NotComputedError,
                         ParticleGroupSolution, NonlinearGainSpectrum,
-                        NonlinearIntensitySpectrum, CutoffWavelengthBound)
+                        NonlinearIntensitySpectrum, CutoffWavelengthBound,
+                        NonlinearCoherency, NonlinearGainTransfer)
     symbol_only = String[]
     for mod in (Bifrost, Bifrost.Plots, Bifrost.PolarizationMath.Canonical), n in names(mod)
         obj = getfield(mod, n)

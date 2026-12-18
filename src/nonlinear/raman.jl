@@ -1,7 +1,7 @@
 """
-Stimulated-Raman gain of fused silica, with three interchangeable response
+Stimulated-Raman gain of fused silica, with four interchangeable response
 models selected by a [`RamanResponseModel`](@ref) singleton (or the symbols
-`:bw` / `:tabulated` / `:hc`):
+`:bw` / `:tabulated` / `:hc` / `:la`):
 
   - [`BlowWood`](@ref) — two-parameter damped-oscillator model. Closed form and
     fast; good near the 13 THz peak, overestimates the tail beyond ~20 THz.
@@ -9,6 +9,8 @@ models selected by a [`RamanResponseModel`](@ref) singleton (or the symbols
     Kramers-Kronig-normalised and cubic-spline interpolated. Accurate to 25 THz.
   - [`HollenbeckCantrell`](@ref) — 13-mode Gaussian-damped oscillator model;
     captures the 15.2 THz shoulder. Precomputed at load via a sine transform.
+  - [`LinAgrawal`](@ref) — isotropic and anisotropic damped responses; the only
+    model with a cross-polarized gain, fitted over 0–15 THz.
 
 The imaginary response `Im[h̃_R(Ω)]` is antisymmetric in the angular offset `Ω`;
 the modal gain is `g_R(Ω) = 2·γ·f_R·Im[h̃_R(Ω)]`, in W⁻¹m⁻¹, with `f_R` the
@@ -44,9 +46,32 @@ struct BlowWood <: RamanResponseModel end
 struct Tabulated <: RamanResponseModel end
 "13-mode Gaussian-damped oscillator model of [bibkey:hollenbeck2002a](@cite)."
 struct HollenbeckCantrell <: RamanResponseModel end
+"""
+    LinAgrawal()
+
+Raman response of [bibkey:lin2006a](@cite) with isotropic and anisotropic parts, the only
+model that resolves polarization. Its scalar gain is the copolarized gain, Eq. 4 of that
+work, and it pairs with [`RAMAN_FRACTION_LIN_AGRAWAL`](@ref). Offsets must lie within
+±15 THz, the range over which the work fits both the copolarized and the cross-polarized
+gain.
+"""
+struct LinAgrawal <: RamanResponseModel end
 
 const _RAMAN_MODEL_FROM_SYMBOL = Dict{Symbol,RamanResponseModel}(
-    :bw => BlowWood(), :tabulated => Tabulated(), :hc => HollenbeckCantrell())
+    :bw => BlowWood(), :tabulated => Tabulated(), :hc => HollenbeckCantrell(),
+    :la => LinAgrawal())
+
+"""
+    RAMAN_FRACTION_LIN_AGRAWAL
+
+Fractional Raman contribution `f_R = 0.245` of [`LinAgrawal`](@ref), the value that work
+pairs with its response function ([bibkey:lin2006a](@cite)).
+"""
+const RAMAN_FRACTION_LIN_AGRAWAL = 0.245
+
+# The fraction each model is calibrated with: Agrawal's 0.18 for the single-band models.
+_raman_fraction(::RamanResponseModel) = RAMAN_FRACTION
+_raman_fraction(::LinAgrawal) = RAMAN_FRACTION_LIN_AGRAWAL
 
 _raman_model(m::RamanResponseModel) = m
 _raman_model(m::AbstractString) = _raman_model(Symbol(m))
@@ -63,12 +88,13 @@ function _raman_offset_range(model, limit_THz)
 end
 
 """
-    RamanConfig(; model=BlowWood(), fR=RAMAN_FRACTION)
-    RamanConfig(model, fR=RAMAN_FRACTION)
+    RamanConfig(; model=BlowWood(), fR=nothing)
+    RamanConfig(model, fR=nothing)
 
-Bundle of the response-model singleton (or `:bw` / `:tabulated` / `:hc`, as a `Symbol`
-or a string) and the fractional Raman contribution `fR ∈ [0, 1]` that together specify a
-silica Raman response for `_g_R`.
+Choose the silica Raman response model and its Raman fraction `fR ∈ [0, 1]`.
+The model may be a singleton, a symbol (`:bw`, `:tabulated`, `:hc`, or `:la`), or the
+corresponding string. By default, use [`RAMAN_FRACTION_LIN_AGRAWAL`](@ref) for
+[`LinAgrawal`](@ref) and [`RAMAN_FRACTION`](@ref) for the other models.
 """
 struct RamanConfig{M<:RamanResponseModel}
     model::M
@@ -78,11 +104,11 @@ struct RamanConfig{M<:RamanResponseModel}
         return new(model, float(fR))
     end
 end
-RamanConfig(model::M, fR::Real = RAMAN_FRACTION) where {M<:RamanResponseModel} =
-    RamanConfig{M}(model, fR)
-RamanConfig(model::Union{Symbol,AbstractString}, fR::Real = RAMAN_FRACTION) =
+RamanConfig(model::M, fR::Union{Nothing,Real} = nothing) where {M<:RamanResponseModel} =
+    RamanConfig{M}(model, something(fR, _raman_fraction(model)))
+RamanConfig(model::Union{Symbol,AbstractString}, fR::Union{Nothing,Real} = nothing) =
     RamanConfig(_raman_model(model), fR)
-RamanConfig(; model = BlowWood(), fR::Real = RAMAN_FRACTION) =
+RamanConfig(; model = BlowWood(), fR::Union{Nothing,Real} = nothing) =
     RamanConfig(_raman_model(model), fR)
 
 # ── Blow-Wood analytic response ─────────────────────────────────────────────
@@ -178,23 +204,53 @@ function _im_h_R_tabulated(Ω)
     return Ω >= 0 ? val : -val
 end
 
+# ── Lin-Agrawal isotropic and anisotropic response ─────────────────────────
+# bibkey:lin2006a, Eqs. 1–4: R_a = f_a·h_a and R_b = f_b·h_b + f_c·h_a, with h_a the
+# Blow-Wood oscillator above (Eq. 2, the same τ₁ and τ₂) and
+# h_b(τ) = (2τ_b − τ)/τ_b² · exp(−τ/τ_b) (Eq. 3). Both kernels integrate to one, and
+# both transform with e^{+iΩτ} like the other models here.
+const _LA_TAU_B = 96.0e-15
+const _LA_FA = 0.75
+const _LA_FB = 0.21
+const _LA_FC = 0.04
+const _LA_OFFSET_RANGE = _raman_offset_range(:la, 15)
+
+# Im h̃_a(Ω)/Ω and Im h̃_b(Ω)/Ω, even in Ω and finite at Ω = 0, in seconds. With
+# c = τ₁⁻² + τ₂⁻², h̃_a = c/(c − Ω² − 2iΩ/τ₂); with x = Ωτ_b, h̃_b = (1 − 2ix)/(1 − ix)².
+function _la_im_kernels_per_Ω(Ω)
+    τ1, τ2, τb = _RAMAN_TAU1, _RAMAN_TAU2, _LA_TAU_B
+    c = 1 / τ1^2 + 1 / τ2^2
+    ha = 2c / (τ2 * ((c - Ω^2)^2 + (2Ω / τ2)^2))
+    x = Ω * τb
+    hb = 2τb * x^2 / (1 + x^2)^2
+    return ha, hb
+end
+
+# Im R̃_a(Ω)/Ω and Im R̃_b(Ω)/Ω, in seconds, within the fitted offset range.
+function _la_im_parts_per_Ω(Ω)
+    _check_range(Ω, _LA_OFFSET_RANGE)
+    ha, hb = _la_im_kernels_per_Ω(Ω)
+    return (a = _LA_FA * ha, b = _LA_FB * hb + _LA_FC * ha)
+end
+
 # ── Dispatched response and gain ────────────────────────────────────────────
 """
     im_h_R(model::RamanResponseModel, Ω) -> Real
 
 Imaginary part of the silica Raman frequency response `Im[h̃_R(Ω)]`,
-antisymmetric in the angular-frequency offset `Ω` (rad/s). Dispatched per model.
-For `Tabulated`, `Ω / (2π)` must lie between −30 and +30 THz. For
-`HollenbeckCantrell`, the range is −40 to +40 THz. Both ranges include their
-endpoints. An offset outside the selected range throws an `ArgumentError`,
+antisymmetric in the angular-frequency offset `Ω` (rad/s). For [`LinAgrawal`](@ref),
+return the copolarized response `Im[R̃_a(Ω) + R̃_b(Ω)]`. The absolute offset `|Ω| / (2π)`
+may reach 15 THz for `LinAgrawal`, 30 THz for `Tabulated`, and 40 THz for
+`HollenbeckCantrell`. An offset outside the selected range throws an `ArgumentError`,
 including when a receiver channel extends beyond either limit.
 """
 im_h_R(::BlowWood, Ω) = imag(_raman_response_freq_bw(Ω))
 im_h_R(::Tabulated, Ω) = _im_h_R_tabulated(Ω)
 im_h_R(::HollenbeckCantrell, Ω) = _im_h_R_hc(Ω)
+im_h_R(::LinAgrawal, Ω) = (p = _la_im_parts_per_Ω(Ω); Ω * (p.a + p.b))
 
 """
-    _g_R(model::RamanResponseModel, Ω, γ; fR=RAMAN_FRACTION) -> W⁻¹m⁻¹
+    _g_R(model::RamanResponseModel, Ω, γ; fR=nothing) -> W⁻¹m⁻¹
     _g_R(Ω, γ; config=RamanConfig()) -> W⁻¹m⁻¹
 
 Raman modal gain coefficient `2·γ·f_R·Im[h̃_R(Ω)]`. `Ω` is the angular-frequency
@@ -203,28 +259,31 @@ shift from the pump (rad/s), `γ` the fibre nonlinear coefficient (W⁻¹m⁻¹)
 
 The gain is on an absolute scale: `Im[h̃_R]` is Kramers-Kronig-normalised to
 `Re[h̃_R(0)] = 1`, and `fR ∈ [0, 1]` is the physical fractional Raman contribution
-to the Kerr response (`RAMAN_FRACTION = 0.18` for silica; Agrawal NLFO 6e), not a
-free scaling factor.
+to the Kerr response, not a free scaling factor. `fR = nothing` takes the model's own
+fraction (`RAMAN_FRACTION = 0.18` for the single-band models, Agrawal NLFO 6e;
+[`RAMAN_FRACTION_LIN_AGRAWAL`](@ref) for [`LinAgrawal`](@ref)).
 """
-_g_R(model::RamanResponseModel, Ω, γ; fR::Real = RAMAN_FRACTION) =
-    2 * γ * fR * im_h_R(model, Ω)
+_g_R(model::RamanResponseModel, Ω, γ; fR::Union{Nothing,Real} = nothing) =
+    2 * γ * something(fR, _raman_fraction(model)) * im_h_R(model, Ω)
 _g_R(Ω, γ; config::RamanConfig = RamanConfig()) = _g_R(config.model, Ω, γ; fR = config.fR)
 
 """
-    nl_gain(:raman, cs, f, Δf, dir; T_K=297.15, model=:bw, fR=RAMAN_FRACTION) -> W⁻¹m⁻¹
+    nl_gain(:raman, cs, f, Δf, dir; T_K=297.15, model=:bw, fR=nothing) -> W⁻¹m⁻¹
 
 Stimulated-Raman modal gain coefficient at pump optical frequency `f` (Hz) and
 frequency offset `Δf` (Hz, positive = Stokes): `2·γ·f_R·Im[h̃_R(2π·Δf)]` with `γ`
 the fibre nonlinear coefficient. `model` selects the response
-(`:bw`/`:tabulated`/`:hc`, as a `Symbol` or a string, or a
-[`RamanResponseModel`](@ref)). The Raman gain
-coefficient is direction-symmetric, so `dir` (`:forward`/`:back`) is validated
-but does not change the value. Requires a core with a defined Kerr index `n₂`
+(`:bw`/`:tabulated`/`:hc`/`:la`, as a `Symbol` or a string, or a
+[`RamanResponseModel`](@ref)); for `:la` the
+gain is the copolarized gain. `fR = nothing` takes the model's own Raman fraction. The
+Raman gain coefficient is direction-symmetric, so `dir` (`:forward`/`:back`) is
+validated but does not change the value. Requires a core with a defined Kerr index `n₂`
 (silica / SiGe); a fluorine-doped core surfaces the material layer's
 `UnsupportedPropertyError`. Uncertain `T_K` lifts through `Particles`.
 """
 function nl_gain(::Val{:raman}, cs::FiberCrossSection, f, Δf, dir;
-                 T_K = FIBER_T_REF_K_DEFAULT, model = :bw, fR::Real = RAMAN_FRACTION)
+                 T_K = FIBER_T_REF_K_DEFAULT, model = :bw,
+                 fR::Union{Nothing,Real} = nothing)
     _check_nl_direction(dir)
     _nonlinear_cross_section(cs)
     λ_pump = u.c / f
@@ -232,32 +291,92 @@ function nl_gain(::Val{:raman}, cs::FiberCrossSection, f, Δf, dir;
     return _g_R(_raman_model(model), 2π * Δf, γ; fR = fR)
 end
 
+# ── Polarization-resolved Raman gain ────────────────────────────────────────
+#
+# bibkey:lin2006a, Eq. 1, contracted with a pump of unit-trace coherency ρ in real local
+# transverse axes, gives the gain operator acting on the scattered field
+#
+#     K_R = g⊥·I + (g∥ − 2g⊥)·ρ + g⊥·ρᵀ,    g∥ = g_a + g_b,    g⊥ = g_b/2,
+#
+# with g_{a,b} = 2γ·f_R·Im R̃_{a,b}(Ω). The transpose is not ρ: for elliptical light the
+# two differ, and with real axes they give the circular gains of bibkey:mandelbaum2006a,
+# Table 1. γ is the coefficient `nl_gain` uses, so g∥ is the scalar `:la` gain.
+
+# The vector-capable model selected by `model`; the single-band responses have no
+# anisotropic part.
+function _raman_vector_model(model)
+    m = _raman_model(model)
+    m isa LinAgrawal || throw(UnsupportedPropertyError(
+        "polarization-resolved Raman gain", "the $(nameof(typeof(m))) response (use :la)"))
+    return m
+end
+
+# The coefficients of (I, ρ, ρᵀ) in K_R, in W⁻¹m⁻¹, with Im R̃(Ω) written as
+# (Im R̃(Ω)/Ω)·w: w = Ω gives the gain, and w = |Ω|·N(Ω) the spontaneous source.
+function _raman_structure(cs, f, Δf, dir, w; T_K, model, fR)
+    _check_nl_direction(dir)
+    _nonlinear_cross_section(cs)
+    m = _raman_vector_model(model)
+    γ = _nonlinear_coefficient(cs, u.c / f, T_K)
+    p = _la_im_parts_per_Ω(2π * Δf)
+    scale = 2γ * something(fR, _raman_fraction(m)) * w
+    return (I = scale * p.b / 2, rho = scale * p.a, rhoT = scale * p.b / 2)
+end
+
+_nl_gain_coefficients(::Val{:raman}, cs, f, Δf, dir; T_K, model = :la, fR = nothing) =
+    _raman_structure(cs, f, Δf, dir, 2π * Δf; T_K, model, fR)
+
+# Each coefficient times its phonon factor: n_th + 1 on the Stokes side and n_th on the
+# anti-Stokes side, both positive, and finite at Δf = 0 (see `_thermal_weight`).
+_nl_source_coefficients(::Val{:raman}, cs, f, Δf, dir; T_K, model = :la, fR = nothing) =
+    _raman_structure(cs, f, Δf, dir, _thermal_weight(2π * Δf, T_K); T_K, model, fR)
+
+_nl_spectral_line(::Val{:raman}, cs, f, dir; T_K, model = :la, fR = nothing) = nothing
+
 """
     nl_intensity(:raman, fiber, f, Δf, dir, s, I; T_K=fiber.T_ref_K, model=:bw,
-                 fR=RAMAN_FRACTION, quantized=true, pump_depletion=false, α=nothing) -> dBc/Hz
+                 fR=nothing, quantized=true, pump_depletion=false, α=nothing,
+                 α_signal=nothing, channel=nothing) -> dBc/Hz
 
-Single-sided spontaneous-Raman noise PSD relative to the pump carrier at offset
-`Δf` (Hz), accumulated over length `s` (m) for pump intensity `I` (W/m²). `dir`
-selects the co- (`:forward`) or counter-propagating (`:back`) effective length.
-Loss defaults to [`smf28_attenuation`](@ref) — the linear (background) pump
-attenuation that sets `L_eff`, not the nonlinear conversion, so there is no
-double counting; override with `α` (1/m). Uncertain `T_K` lifts through
-`Particles`.
+Single-sided spontaneous-Raman noise PSD at a receiver, relative to the pump carrier, at
+offset `Δf` (Hz), for light scattered along `s` meters by a pump of intensity `I` (W/m²).
+`dir` places the receiver: at the far end for `:forward` light and at the launch end for
+`:back` light. The pump attenuates at `α` up to each scattering point and the scattered
+light at `α_signal` from there to the receiver, so the noise grows with the collection
+length
+
+```math
+\\mathcal{L}_f = \\frac{e^{-\\alpha_s s} - e^{-\\alpha_p s}}{\\alpha_p - \\alpha_s}, \\qquad
+\\mathcal{L}_b = \\frac{1 - e^{-(\\alpha_p + \\alpha_s) s}}{\\alpha_p + \\alpha_s}.
+```
+
+`α` (1/m) defaults to [`smf28_attenuation`](@ref) at the pump wavelength. `α_signal`
+defaults to `α` when `α` is given, and otherwise to `smf28_attenuation` at the scattered
+wavelength, which must then lie in that fit's calibration band. With `pump_depletion`,
+the noise is amplified by the fixed-pump gain over the pump-only length
+``(1 - e^{-\\alpha_p s})/\\alpha_p``. Uncertain `T_K` lifts through `Particles`.
+
+The result is the noise in one polarization mode, the one copolarized with the pump, at
+the copolarized gain ``g_\\parallel``. A receiver that detects both polarizations also
+counts the cross-polarized mode, which adds ``g_\\perp/g_\\parallel`` times as much. In
+silica that ratio is below 0.05 near the 13 THz gain peak, about 0.3 below 1 THz, and at
+most 3/4. [`nl_coherency`](@ref) with `model = :la` resolves both modes within ±15 THz.
 """
 function nl_intensity(::Val{:raman}, fiber::Fiber, f, Δf, dir, s, I;
-                      T_K = fiber.T_ref_K, model = :bw, fR::Real = RAMAN_FRACTION,
+                      T_K = fiber.T_ref_K, model = :bw, fR::Union{Nothing,Real} = nothing,
                       quantized::Bool = true, pump_depletion::Bool = false,
-                      α = nothing, channel = nothing)
+                      α = nothing, α_signal = nothing, channel = nothing)
     _check_nl_direction(dir)
     cs = _nonlinear_cross_section(fiber)
     λ  = u.c / f
-    α_use = isnothing(α) ? smf28_attenuation(λ) : α
-    L_eff = dir === :forward ? _effective_length_forward(s, α_use) :
-                               _effective_length_backward(s, α_use, α_use)
+    α_p = isnothing(α) ? smf28_attenuation(λ) : α
+    L_pump = _loss_length(s, α_p)
+    L_rx(δf) = _receiver_length(dir, s, α_p, _scattered_attenuation(α, α_signal, f - δf))
     P_pump = I * mode_area_eff(cs, λ, T_K)
     ratio_at(δf) = _nl_noise_ratio(
         nl_gain(Val(:raman), cs, f, δf, dir; T_K = T_K, model = model, fR = fR),
-        f, δf, T_K, L_eff, P_pump; quantized = quantized, pump_depletion = pump_depletion)
+        f, δf, T_K, L_rx(δf), L_pump, P_pump;
+        quantized = quantized, pump_depletion = pump_depletion)
     isnothing(channel) || return _nl_channel_integral(ratio_at, channel[1], channel[2])
     return 10 * log10(ratio_at(Δf))
 end

@@ -20,8 +20,9 @@ calculation returns a number, and the number is not to be trusted.
   thermal stress, and on the length of the fiber.
 - The phase common to both polarizations, with the shifts that the stress frozen in at
   the draw, the bend stress, and the tension add to it.
-- Raman and Brillouin scattering: gain, spontaneous noise, and thresholds. These do not
-  act back on the polarization.
+- Raman and Brillouin gain, spontaneous noise, and thresholds. The
+  [polarization-resolved scattering model](@ref polarized-scattering) gives the noise
+  behind an analyzer and the small-signal gain of a seeded wave for an undepleted pump.
 
 ## What is not modeled
 
@@ -31,7 +32,7 @@ calculation returns a number, and the number is not to be trusted.
 - A cladding that is not circular, and a core that is not concentric with its cladding.
 - Stress applied from outside across the fiber, such as a clamp or a pressing plate.
 - Electric and magnetic fields.
-- The effect of the Kerr nonlinearity, or of scattering, on the polarization.
+- Kerr-induced polarization rotation and feedback of scattering on the pump polarization.
 - Any index profile other than a step, and any dopant other than germania and fluorine.
 - A second guided mode.
 - The variation of the thermal expansion coefficients and of the photoelastic constants

@@ -20,6 +20,14 @@ first. The temperature may be uncertain.
 
 ## Gain spectra
 
+The polarization of the scattered light is resolved by four further calls.
+[`nl_gain_matrix`](@ref) gives the local gain operator for a pump polarization state,
+[`nl_coherency`](@ref) carries the spontaneous light through one fiber realization to a
+receiver and returns its coherency, [`analyzer_power`](@ref) projects that coherency
+onto an analyzer, and [`nl_gain_transfer`](@ref) gives the amplification of a seeded wave
+with its principal gains. [Polarization-resolved scattering](@ref polarized-scattering)
+describes the model and how it has been checked.
+
 ```@autodocs
 Modules = [Bifrost.Nonlinear]
 Filter = f -> f === Bifrost.Nonlinear.nl_gain

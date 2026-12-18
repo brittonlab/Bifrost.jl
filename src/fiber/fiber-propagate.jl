@@ -98,22 +98,26 @@ end
 
 # No rotators.
 const _NO_JUMPS = Dict{Float64, Matrix{ComplexF64}}()
+# No intermediate Jones matrices recorded.
+const _NO_RECORD = (b, J) -> nothing
 
 """
     _propagate_fiber_frame(K, frame, breaks; J0, verbose, params,
-                           period = (a, b) -> nothing, jumps = Dict()) -> (J, stats)
+                           period = (a, b) -> nothing, jumps = Dict(),
+                           h_start = nothing, record = (b, J) -> nothing) -> (J, stats, h)
 
 Integrate `dJ/du = K(u)·J` across the intervals of `breaks` in the frame whose angle at
 an interval's ends `frame(a, b)` returns, turning `J` into the frame at each start and
 out of it at each end. `K` is the generator in that frame, and `period(a, b)` its
 period on the interval, or `nothing`. `jumps[b]`, where present, multiplies `J` on
 reaching breakpoint `b`, as in `_propagate_piecewise`. Each interval after the first
-starts from the step the previous one ended on. Returns the final `J` (a `Matrix` for a
-matrix `J0`) and one `PropagatorStats` per interval.
+starts from the step the previous one ended on. At each interval end, `record(b, J)` receives
+the transported state after any jump there. The return values are the final `J` (a
+`Matrix` for a matrix `J0`), one `PropagatorStats` per interval, and the final step.
 """
 function _propagate_fiber_frame(K::TK, frame, breaks; J0, verbose::Bool,
                                 params::SolverParams, period = (a, b) -> nothing,
-                                jumps = _NO_JUMPS, h_start = nothing) where {TK}
+                                jumps = _NO_JUMPS, h_start = nothing, record = _NO_RECORD) where {TK}
     # `TK` specializes the loop on a generator it only hands on, as in
     # `_propagate_interval!`, and J stays a static 2×2 whatever the frame angle: the
     # interval is then reached without dynamic dispatch, and J is not boxed.
@@ -128,6 +132,7 @@ function _propagate_fiber_frame(K::TK, frame, breaks; J0, verbose::Bool,
         Jm, st, h = _interval_floquet(K, a, b, _rotate_in(J, θa), period(a, b), params, h)
         J = _rotate_out(Jm, θb)
         haskey(jumps, b) && (J = _mul_state(jumps[b], J))
+        record(b, J)
         push!(stats, st)
         verbose && _print_progress("propagate_fiber_frame", i, n, b - Float64(breaks[1]),
                                    t_start)
@@ -262,3 +267,40 @@ end
 _relative_mismatch(A::AbstractMatrix, B::AbstractMatrix) =
     maximum(abs, A - B) / max(maximum(abs, A), floatmin(Float64))
 _relative_mismatch(A::_Lanes, B::_Lanes) = maximum(map(_relative_mismatch, A.v, B.v))
+
+"""
+    _fiber_jones_positions(fiber, λ_m, positions; params) -> (; arriving, leaving)
+
+The Jones matrices from the entry of the single realization `fiber` to each of the
+sorted `positions` (arc length in m, within `[s_start, s_end]`), in the transported frame
+at that position. The integration is the endpoint solve's own: interval by interval in the
+material frame, with the Floquet shortcut, and the positions join the fiber's breakpoints
+as interval ends. `leaving` holds the state leaving each position and `arriving` the state
+reaching it; they differ only where a rotator sits, `leaving` having passed it. At
+`s_end`, `leaving` turned into the lab basis by the endpoint frames is the `J` of
+[`solve`](@ref solve(::PropagationProblem)) at the same controls.
+"""
+function _fiber_jones_positions(f::Fiber, λ_m::Real, positions::AbstractVector{<:Real};
+                                params::SolverParams)
+    getfield(f, :_samples) === nothing || throw(ArgumentError(
+        "Jones matrices at positions need one fiber realization; select a sample with " *
+        "scalarize(fiber, i)"))
+    _assert_deterministic_wavelength(λ_m)
+    issorted(positions) || throw(ArgumentError("positions must be sorted"))
+    M = SMatrix{2,2,ComplexF64,4}
+    isempty(positions) && return (arriving = M[], leaving = M[])
+    first(positions) >= f.s_start && last(positions) <= f.s_end || throw(ArgumentError(
+        "positions must lie on the fiber, in [$(f.s_start), $(f.s_end)] m"))
+    inputs = _run_inputs(f, Float64(λ_m), false)
+    breaks = sort!(unique!(vcat(inputs.breaks, Float64.(positions))))
+    leaving = Dict{Float64,M}(breaks[1] => M(inputs.J0))
+    arriving = Dict{Float64,M}(breaks[1] => one(M))
+    function record(b, J)
+        leaving[b] = M(J)
+        arriving[b] = haskey(inputs.jumps, b) ? inputs.jumps[b]' * J : J
+    end
+    _propagate_fiber_frame(inputs.K, inputs.frame, breaks; J0 = inputs.J0, verbose = false,
+                           params, period = inputs.period, jumps = inputs.jumps, record)
+    return (arriving = [arriving[Float64(p)] for p in positions],
+            leaving = [leaving[Float64(p)] for p in positions])
+end

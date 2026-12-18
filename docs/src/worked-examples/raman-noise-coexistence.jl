@@ -61,24 +61,30 @@ n_\mathrm{th} & \Delta f < 0,
 \end{cases}
 ```
 
-for a pump weak enough not to be depleted. The pump loses power along the fiber, so the
-length that counts is the effective length ``L_\mathrm{eff} = (1 - e^{-\alpha L})/\alpha``,
-with ``\alpha`` the power attenuation coefficient of the fiber at the pump wavelength and
-``L`` the fiber length. This length counts the loss of the pump alone, not the loss of the
-scattered light on its way to the end of the fiber, so for co-propagation it gives an upper
-bound on the noise, the further above it the larger the loss of the quantum channel.
-[`nl_intensity`](@ref) returns ``10\log_{10}(S/P_\mathrm{pump})``,
-in dBc/Hz.
+for an undepleted pump. This is the light generated in the mode copolarized with the
+pump. The pump loses power on the way to each scattering point, and the scattered
+light loses power on its way to the receiver. For fiber length ``L`` and power
+attenuation coefficients ``\alpha_p`` and ``\alpha_q`` at the pump and quantum
+wavelengths, respectively, the collection lengths at the far and launch ends are
 
-Bifrost offers three Raman response models. The default, `:bw`, a single damped
-oscillator, gives a number at any offset; from 20 THz to 40 THz it lies between 0.2 dB
-below and 6 dB above `:hc`, described next. The model of many vibrational modes
-[bibkey:hollenbeck2002a](@cite), selected as `model = :hc`, extends to 40 THz, which is
-the reach a pair of O-band and C-band channels needs. The tabulated response,
-`:tabulated`, ends at 30 THz, but from 24 THz it lies far below the other two, and from
-25 THz its gain is zero or negligible, without an error. Each of these two refuses an
-offset beyond its end with an error. At 297.15 K, the thermal occupation falls by a large
-factor between the Raman peak and the offsets of an O-band channel:
+```math
+L_\text{forward} = \frac{e^{-\alpha_q L}-e^{-\alpha_p L}}{\alpha_p-\alpha_q},
+\qquad
+L_\text{back} = \frac{1-e^{-(\alpha_p+\alpha_q)L}}{\alpha_p+\alpha_q}.
+```
+
+For equal losses, the forward length is ``L e^{-\alpha_p L}``. [`nl_intensity`](@ref)
+uses the loss at each wavelength by default and returns ``10\log_{10}(S/P_\mathrm{pump})``
+in dBc/Hz. An explicit `α` sets a common attenuation, and `α_signal` overrides it for
+the scattered light. Supplement 1 of [bibkey:thomas2024a](@cite) gives the two
+collection lengths in Eqs. S9 and S10.
+
+We use the many-mode Hollenbeck–Cantrell response, `model = :hc`, which covers offsets
+up to 40 THz [bibkey:hollenbeck2002a](@cite). The tabulated response ends at 30 THz,
+and the polarization-resolved Lin–Agrawal response ends at 15 THz. The single
+damped oscillator, `:bw`, extends beyond these ranges, where it lacks the measured
+spectrum's multiple peaks. At 297.15 K, the thermal occupation falls between the
+Raman peak and the offsets of an O-band channel:
 """
 
 # ╔═╡ 9c75568e-0e39-487c-9e5b-69dc3e0cbe04
@@ -160,8 +166,11 @@ begin
     gain_1_W_m = nl_gain(
         :raman, fiber.cross_section, f_pump_Hz, offset_Hz, :forward; model = :hc
     )
-    attenuation_1_m = smf28_attenuation(pump_wavelength_m)
-    L_eff_m = -expm1(-attenuation_1_m * length_m) / attenuation_1_m
+    α_p = smf28_attenuation(pump_wavelength_m)
+    α_q = smf28_attenuation(quantum_wavelength_m)
+    Δα = α_p - α_q
+    L_eff_m = exp(-α_q * length_m) *
+              (iszero(Δα) ? length_m : -expm1(-Δα * length_m) / Δα)
     n_th = thermal_phonon_number(2π * abs(offset_Hz), T_ref_K)
     occupation = offset_Hz > 0 ? n_th + 1 : n_th  # Stokes side : anti-Stokes side
     noise_ratio_1_Hz = u.ħ * 2π * f_quantum_Hz * abs(gain_1_W_m) * L_eff_m * occupation
@@ -239,14 +248,15 @@ md"""
 ## Where to place the quantum channel
 
 Sweep the offset instead of fixing it. Passing a vector of offsets to `nl_intensity` returns
-a spectrum that `plot` draws with the offset in terahertz. The sweep stops at 39 THz of
-anti-Stokes offset, inside the 40 THz reach of the model, and its grid avoids zero offset,
-where the gain vanishes.
+a spectrum that `plot` draws with the offset in terahertz. The sweep covers up to 39 THz
+on the anti-Stokes side and stops on the Stokes side when the scattered wavelength
+reaches the 1700 nm limit of the fiber attenuation fit. It omits the pump frequency.
 """
 
 # ╔═╡ 67bea8b9-61e6-44c6-b21d-e9913dc69e64
 begin
-    offsets_Hz = collect(range(-39e12, 20e12; length = 118))
+    offsets_Hz = [δ for δ in -39e12:0.25e12:20e12 if
+                  !iszero(δ) && u.c / (f_pump_Hz - δ) <= SMF28_ATTENUATION_VALIDITY.hi]
     spectrum = nl_intensity(
         :raman, fiber, f_pump_Hz, offsets_Hz, :forward, length_m, intensity_W_m2;
         model = :hc
@@ -256,11 +266,8 @@ end
 
 # ╔═╡ 99c28a71-5cd9-4577-808d-f260a0ace48f
 md"""
-The curve is near -183 dBc/Hz close to the pump and peaks near -180 dBc/Hz on the Stokes
-side, at the Raman gain maximum. On the anti-Stokes side it falls, with the structure of
-several vibrational modes, to about -225 dBc/Hz at 39 THz, because the gain and the
-thermal occupation ``n_\mathrm{th}`` both shrink with offset. The rate in a 50 GHz band
-follows from these densities as above. Compare five
+The anti-Stokes noise falls as the thermal occupation and Raman gain decrease.
+On the Stokes side, the Raman gain peak is visible near 13 THz. Compare five
 candidate quantum channels at the same pump, launching the power set by the control, and set
 the noise against the extra loss the quantum channel itself suffers over the span, from
 [`smf28_attenuation_dB_per_km`](@ref).
@@ -295,23 +302,15 @@ end
 
 # ╔═╡ 05c1edc8-fe47-40f8-9fb3-7fddda9c551a
 md"""
-The two channels on the Stokes side of the pump, at 1600 nm and 1625 nm, receive the most
-noise, and the channel at 1490 nm, close to the pump on the anti-Stokes side, receives
-about a quarter to a third as much. The O-band channels receive hundreds to thousands of
-times less,
-which agrees with the reason given by the experimenters for using the O-band: anti-Stokes
-scattering and a weak Raman gain at a large offset [bibkey:thomas2024a](@cite). The price
-is the higher attenuation of the O-band, a difference of a few decibels over this span,
-which is small beside the difference in noise.
+At the initial pump wavelength, the O-band channels have less Raman noise and greater
+fiber loss than the Stokes channels. The noise difference is much larger than the few
+decibels of additional propagation loss for the quantum signal. This trade-off motivated
+the experimenters' choice of the O-band [bibkey:thomas2024a](@cite).
 
-Offsets beyond 40 THz are outside the `:hc` model. A channel at 1280 nm, whose offset from a
-1550 nm pump is 41 THz, is refused by `nl_intensity` with an error rather than given a
-small number. The default model, `:bw`, gives a number there without an error, though
-no model with a stated range covers that offset. Pump
-wavelengths above 1600 nm are rejected, because the Kerr coefficient of silica that enters
-the gain is defined to 1600 nm, and the
-attenuation fit ends at 1700 nm. The control stops at 1575 nm so that the 1310 nm and 1330
-nm candidates stay inside the 40 THz reach.
+A channel at 1280 nm is 41 THz from a 1550 nm pump, beyond the 40 THz limit of
+`:hc`. The silica Kerr coefficient limits the pump wavelength to 1600 nm. The slider
+keeps both edges of every candidate's 50 GHz band within the response model and the
+1260–1700 nm attenuation fit.
 """
 
 # ╔═╡ 456f2b55-5e6a-4cea-98d4-b996e82845ee
@@ -339,123 +338,125 @@ noise is then the limit on the classical power.
 
 ## Check against a measurement
 
-One experiment sent a 400 Gbit/s signal at 1547.32 nm beside 1290 nm photons over two
-spools of SMF-28 ULL fiber: 15.2 km with the photons co-propagating, and 15.0 km with the
-photons counter-propagating. It filtered the photons with a 60 pm band, counted them with
-detectors of more than 90% efficiency [bibkey:thomas2024a](@cite). The photons of both
-spools meet at a 50:50 coupler, and a polarizing beam splitter stands before each of its
-two detectors. The noise rates at the two detectors grow linearly with launch power, at
-79.0 and 97.9 counts per second per milliwatt; the authors attribute the difference to
-unequal efficiencies after the coupler. The polarizing elements roughly halve the noise
-rate, they say, because the noise is unpolarized. Each detector therefore receives a
-quarter of the noise that the two spools deliver together. The classical signal crosses the
-co-propagating spool first and then bypasses the measurement node, with 1.2 dB of loss,
-before it enters the counter-propagating spool, so that spool carries less of it. Bifrost
-evaluates the two geometries, with `:forward` for co-propagation and `:back` for
-counter-propagation, for 1 mW launched, scales the second by the loss in front of it, and
-compares a quarter of their sum with the mean of the two detectors. The band of
-60 pm at 1290 nm is ``c\,\Delta\lambda/\lambda^2``.
+A 400 Gbit/s signal at 1547.32 nm generated Raman noise in two spools of SMF-28 ULL.
+Light scattered at 1290 nm reached the midpoint from the far end of Alice's 15.2 km
+spool and from the pump end of Bob's 15.0 km spool. A 50:50 coupler mixed the two
+inputs. The measured count slopes at its detectors were 79.0 and 97.9 counts/s/mW of
+classical launch power. Both detectors saw light from both spools.
+[bibkey:thomas2024a](@cite), Fig. 2(a) and Supplement 1, Eqs. S6–S10.
+
+Take 1 mW at Alice's fiber input. At the measured pump loss of 4.9 dB per 30.2 km,
+Alice's 15.2 km accounts for 2.47 dB. The midpoint bypass adds 1.2 dB, so Bob's
+spool receives 43% of Alice's launch power.
+For this calculation, assign the full measured 1290 nm arm losses (5.1 and 5.0 dB) to
+distributed fiber attenuation, take unit transmission from each fiber output to the
+coupler, and approximate the 60 pm filter by a rectangle of that width.
+
+The measured noise was nearly unpolarized, so each output polarizer passes half the
+total noise there. The scalar Hollenbeck–Cantrell prediction gives the copolarized
+contribution generated along each spool. We illustrate the contribution from that mode
+alone after polarization scrambling. A cross-polarized contribution with a ratio
+``r`` to the copolarized one would multiply these slopes by ``1+r``. We use the reported
+post-coupler efficiencies of −5.65 and −6.71 dB for light in the accepted polarization.
 """
 
 # ╔═╡ c399a66f-1349-467f-8813-31003814b5e8
 begin
-    fiber_lengths_m = [15.2e3, 15.0e3]
-    directions = [:forward, :back]
-    measured_counts_s_mW = [79.0, 97.9]
-    predicted_photons_s_mW = map(eachindex(fiber_lengths_m)) do i
-        path_i = PathModel()
-        straight!(path_i; length = fiber_lengths_m[i])
-        fiber_i = solve(FiberModel(path_i; cross_section = SMF28(), T_ref_K = 297.15))
-        f_p_Hz = u.c / 1547.32e-9
-        f_q_Hz = u.c / 1290e-9
-        band_Hz = u.c * 60e-12 / 1290e-9^2
-        I_W_m2 = 1e-3 / mode_area_eff(fiber_i.cross_section, 1547.32e-9, 297.15)
-        Δf_Hz = f_p_Hz - f_q_Hz
+    fiber_lengths_m = (15.2e3, 15.0e3)
+    directions = (:forward, :back)
+    signal_loss_dB = (5.1, 5.0)
+    pump_loss_dB_m = 4.9 / sum(fiber_lengths_m)
+    bypass_loss_dB = 1.2
+    loss_before_bob_dB = pump_loss_dB_m * first(fiber_lengths_m) + bypass_loss_dB
+    pump_W = (1e-3, 1e-3 * 10^(-loss_before_bob_dB / 10))
+    spool_photons_s = map(eachindex(fiber_lengths_m)) do i
+        L = fiber_lengths_m[i]
+        p = PathModel()
+        straight!(p; length = L)
+        spool = solve(FiberModel(p; cross_section = SMF28(), T_ref_K = 297.15))
+        f_p = u.c / 1547.32e-9
+        f_q = u.c / 1290e-9
+        offset = f_p - f_q
+        bandwidth = u.c * 60e-12 / 1290e-9^2
+        band = (offset - bandwidth / 2, offset + bandwidth / 2)
+        I_p = pump_W[i] / mode_area_eff(spool.cross_section, 1547.32e-9, 297.15)
         dBc = nl_intensity(
-            :raman, fiber_i, f_p_Hz, Δf_Hz, directions[i], fiber_lengths_m[i], I_W_m2;
-            model = :hc, channel = (Δf_Hz - band_Hz / 2, Δf_Hz + band_Hz / 2)
+            :raman, spool, f_p, offset, directions[i], L, I_p; model = :hc,
+            channel = band, α = pump_loss_dB_m * log(10) / 10,
+            α_signal = (signal_loss_dB[i] / L) * log(10) / 10
         )
-        1e-3 * 10^(dBc / 10) / (u.ħ * 2π * f_q_Hz)
+        pump_W[i] * 10^(dBc / 10) / (u.ħ * 2π * f_q)
     end
-    # the first spool's share of 4.9 dB over 30.2 km, then the 1.2 dB bypass
-    loss_before_second_spool_dB = 4.9 * 15.2 / 30.2 + 1.2
-    predicted_photons_s_mW[2] *= 10^(-loss_before_second_spool_dB / 10)
-    predicted_per_detector = sum(predicted_photons_s_mW) / 4  # coupler, then polarizer
-    measured_per_detector = sum(measured_counts_s_mW) / 2
-    Text("""
-    direction: $directions
-    predicted from each spool, photons per second per mW: \
-    $(round.(predicted_photons_s_mW; sigdigits = 3))
-    predicted at each detector: $(round(predicted_per_detector; sigdigits = 3))
-    measured at the two detectors, counts per second per mW: $measured_counts_s_mW
-    ratio of prediction to their mean: \
-    $(round(predicted_per_detector / measured_per_detector; sigdigits = 2))
-    """)
+    detector_efficiencies = 10 .^ ([-5.65, -6.71] ./ 10)
+    coupler_fraction = 0.5
+    analyzer_fraction = 0.5
+    detector_slopes = sum(spool_photons_s) .* coupler_fraction .* analyzer_fraction .*
+                      detector_efficiencies
+    measured_slopes = [79.0, 97.9]
+    md"""
+    The two modeled fiber outputs contribute $(round(spool_photons_s[1]; digits = 1))
+    (Alice) and $(round(spool_photons_s[2]; digits = 1)) (Bob) copolarized photons/s
+    per mW launched.
+
+    | Detector slope (counts/s/mW) | D1 | D2 |
+    |:---|---:|---:|
+    | Model | $(round(detector_slopes[1]; digits = 1)) | $(round(detector_slopes[2]; digits = 1)) |
+    | Measurement | $(measured_slopes[1]) | $(measured_slopes[2]) |
+
+    Summed over both detectors, the prediction is
+    $(round(sum(detector_slopes) / sum(measured_slopes); digits = 2)) times the measurement.
+    """
 end
 
 # ╔═╡ 1ddc572c-371d-4e12-925d-57af646f992e
 md"""
-Bifrost's prediction lies above the measurement by about a factor of eight. Detectors of
-more than 90% efficiency account for at most a factor of 1.1, so most of the gap remains.
-The co-propagating prediction also omits the loss of the 1290 nm light on its way out of
-the spool, as the section on the noise says, which would lower it further. The experiment's
-fiber loses 4.9 dB over 30.2 km
-at 1547.32 nm, less than the 6.1 dB of the attenuation fit that Bifrost uses for SMF-28, so
-the difference in loss widens the gap rather than closing it. (TODO: the remaining factor
-of roughly ten between the prediction and these measured rates, at offsets near 39 THz, has
-no traced cause; the Hollenbeck and Cantrell tail at that offset, and the insertion losses
-of the experiment, which this page does not know, are both candidates.) A design that
-takes its noise from Bifrost at such an offset is therefore conservative for this
-measurement.
+The paper reports the steeper measured slope at D2, while the supplement lists the
+higher efficiency at D1. The ratio of sums is independent of this labeling. The
+comparison uses the measured receiver efficiencies, while the allocation of arm loss,
+the input-power reference, and the cross-polarized contribution affect the absolute
+count prediction. A measurement at this single offset cannot establish the spectral
+shape.
 
-Bifrost predicts less noise from the counter-propagating fiber than from the
-co-propagating one. The measurement cannot test that ordering, since each detector
-receives the noise of both. (TODO: Bifrost's co-propagating effective length uses the loss
-of the pump alone,
-while the counter-propagating one uses the loss of the pump and of the scattered light, so
-Bifrost predicts less noise from the counter-propagating fiber; whether the co-propagating
-expression should also include the loss of the scattered light on its way to the receiver is
-for the maintainers to decide. The authors attribute their own difference to unequal
-efficiencies after a coupler, not to the fiber.)
-
-One ratio, which cancels the factors that the page does not know, is also published. For a
-1550 nm pump over 25 km of SMF-28, the O-band channels below 1290 nm have roughly an order
-of magnitude less noise than 1310 nm [bibkey:thomas2023a](@cite). Bifrost gives the ratio
-between 1290 nm and 1310 nm directly.
+A second experiment swept the quantum wavelength with a 1550 nm pump and 25 km of
+SMF-28. Its Fig. 1(a) reports counts per unit wavelength. At 1310 and 1290 nm the
+digitized curve gives a ratio of about 6.6, using linear interpolation between
+neighboring points [bibkey:thomas2023a](@cite). To compare like units, integrate each
+channel over the same 0.25 nm filter width and convert the power to a photon rate.
+A common receiver efficiency cancels from the ratio.
 """
 
 # ╔═╡ 764e084e-4645-4198-b74c-2b5055a5ffc1
 begin
     quantum_pair_wavelengths_m = [1290e-9, 1310e-9]
-    pair_noise_dBc_Hz = map(quantum_pair_wavelengths_m) do λ_m
-        f_p_Hz = u.c / 1550e-9
-        I_W_m2 = 1e-3 / mode_area_eff(fiber.cross_section, 1550e-9, T_ref_K)
-        nl_intensity(
-            :raman, fiber, f_p_Hz, f_p_Hz - u.c / λ_m, :forward, length_m, I_W_m2;
-            model = :hc
+    pair_noise_photons_s = map(quantum_pair_wavelengths_m) do λ_m
+        f_p = u.c / 1550e-9
+        f_q = u.c / λ_m
+        offset = f_p - f_q
+        bandwidth = u.c * 0.25e-9 / λ_m^2
+        I_p = 1e-3 / mode_area_eff(fiber.cross_section, 1550e-9, T_ref_K)
+        dBc = nl_intensity(
+            :raman, fiber, f_p, offset, :forward, length_m, I_p; model = :hc,
+            channel = (offset - bandwidth / 2, offset + bandwidth / 2)
         )
+        1e-3 * 10^(dBc / 10) / (u.ħ * 2π * f_q)
     end
-    pair_difference_dB = pair_noise_dBc_Hz[1] - pair_noise_dBc_Hz[2]
-    Text("1290 nm minus 1310 nm, dBc/Hz: $(round(pair_difference_dB; digits = 1))")
+    pair_ratio = pair_noise_photons_s[2] / pair_noise_photons_s[1]
+    Text("1310 nm / 1290 nm photon rate: $(round(pair_ratio; digits = 2))")
 end
 
 # ╔═╡ c931128c-069a-4290-b669-c5e6fea45acc
 md"""
-Bifrost gives a reduction of about 5.4 dB, a factor of about 3.5, where the experiment
-reports
-roughly a factor of ten. The two agree on the direction, and on a placement near or below
-1290 nm being quieter than 1310 nm, but not on the size of the effect. The paper attributes
-the structure of its measured spectrum to several vibrational modes, including a weak one
-near 48 THz that lies beyond the reach of the model [bibkey:thomas2023a](@cite).
+The model and measurement both put the lower noise at 1290 nm. The measured decrease
+is steeper than the model gives. A wavelength-dependent filter transmission or detector
+efficiency can also change the measured ratio.
 
 ## What the example shows
 
-Place a quantum channel on the anti-Stokes side of the classical channel and far from it,
-because the thermal occupation suppresses its noise, and the Raman gain is smaller there.
-Bifrost computes this ordering, with noise differences of tens of decibels between the
-C-band and the O-band, and its absolute numbers at offsets near 39 THz lie above the
-published rates that this page checks, so they bound the noise from above for those cases.
-Stay inside the pump wavelengths and offsets given above, where `nl_intensity` is defined.
+Moving the quantum channel to the anti-Stokes side reduces the thermal population
+available for scattering. Collecting that light at the far end or the launch end weights
+each scattering point differently. Converting the resulting photon flux into a count
+rate requires the power launched into each spool, the receiver passband, and the
+transmission and polarization accepted by the detector.
 
 [How to compute nonlinear scattering](@ref how-to-compute-nonlinear-scattering) covers each
 call used here.

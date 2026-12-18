@@ -163,9 +163,13 @@ end
     # T-PHYSICS: spontaneous backscatter incurs pump loss and return-path loss.
     α = smf28_attenuation(λ)
     L = 25e3
-    collected_fraction = -expm1(-2α * L) / (2α * L)
+    αs = smf28_attenuation(u.c / (f - νB))
+    collected_fraction = -expm1(-(α + αs) * L) / ((α + αs) * L)
     rB_lossless = nl_intensity(:brillouin, fib, f, νB, :back, L, I1; α = 0)
     @test rB ≈ rB_lossless + 10log10(collected_fraction) rtol = TEST_GUARD_ROUNDING
+    rB_common = nl_intensity(:brillouin, fib, f, νB, :back, L, I1; α)
+    @test rB_common ≈ rB_lossless + 10log10(-expm1(-2α * L) / (2α * L)) rtol =
+        TEST_GUARD_ROUNDING
     # T-PHYSICS: on-resonance spontaneous noise follows the same inverse linewidth.
     @test nl_intensity(:brillouin, fib, f, νB, :back, 25e3, I1;
                        linewidth_Hz = 28e6) ≈ rB + 10log10(25 / 28) rtol =
@@ -182,6 +186,63 @@ end
     ch = nl_intensity(:raman, fib, f, 13.2e12, :forward, 25e3, I1;
                       model = :tabulated, channel = (13.2e12 - 2e11, 13.2e12 + 2e11))
     @test ch > rR + 100
+end
+
+@testset "nl_intensity receivers and their losses (T-PHYSICS)" begin
+    # Light scattered at z reaches a receiver at the far end (:forward) after losing α_s
+    # over the rest of the fiber, or at the launch end (:back) after losing α_s over z;
+    # the pump has lost α_p over z. The noise is ħω_s·|g|·N times the collection length,
+    # written out here. At 13.2 THz from 1550 nm the scattered light (1660 nm) loses less
+    # than the pump, so the two losses are distinguishable.
+    fib = _smf28_fiber(); cs = fib.cross_section
+    λ = 1550e-9; f = u.c / λ; T = fib.T_ref_K
+    I1 = 1e-3 / mode_area_eff(cs, λ, T)
+    L, Δf = 25e3, 13.2e12
+    νs = f - Δf
+    ħω = u.ħ * 2π * νs
+    g = nl_gain(:raman, cs, f, Δf, :forward; model = :tabulated)
+    N = thermal_phonon_number(2π * Δf, T) + 1
+    αp, αs = smf28_attenuation(λ), smf28_attenuation(u.c / νs)
+    @test αs < 0.9αp
+    L_f = (exp(-αs * L) - exp(-αp * L)) / (αp - αs)
+    L_b = (1 - exp(-(αp + αs) * L)) / (αp + αs)
+    L_p = (1 - exp(-αp * L)) / αp
+    for (dir, L_rx) in ((:forward, L_f), (:back, L_b))
+        @test nl_intensity(:raman, fib, f, Δf, dir, L, I1; model = :tabulated) ≈
+              10log10(ħω * g * N * L_rx) rtol = TEST_GUARD_ROUNDING
+        # α alone gives both waves one attenuation; α_signal sets the scattered wave's.
+        @test nl_intensity(:raman, fib, f, Δf, dir, L, I1; model = :tabulated, α = αp) ≈
+              10log10(ħω * g * N * (dir === :forward ? L * exp(-αp * L) :
+                                    (1 - exp(-2αp * L)) / (2αp))) rtol = TEST_GUARD_ROUNDING
+        @test nl_intensity(:raman, fib, f, Δf, dir, L, I1; model = :tabulated, α = αp,
+                           α_signal = αs) ≈
+              nl_intensity(:raman, fib, f, Δf, dir, L, I1; model = :tabulated) rtol =
+            TEST_GUARD_ROUNDING
+    end
+    @test nl_intensity(:raman, fib, f, Δf, :forward, 0.0, I1; model = :tabulated,
+                       pump_depletion = true) == -Inf
+    # A forward receiver collects less than the pump-only length suggests: light scattered
+    # early must cross the rest of the fiber.
+    @test L_f < 0.6L_p
+    # The Brillouin receiver uses the same backward length, at the Stokes wavelength.
+    νB = brillouin_freq_shift(cs, λ, T)
+    gB = nl_gain(:brillouin, cs, f, νB, :back)
+    αB = smf28_attenuation(u.c / (f - νB))
+    @test nl_intensity(:brillouin, fib, f, νB, :back, L, I1) ≈
+          10log10(u.ħ * 2π * (f - νB) * gB * (thermal_phonon_number(2π * νB, T) + 1) *
+                  (1 - exp(-(αp + αB) * L)) / (αp + αB)) rtol = TEST_GUARD_ROUNDING
+    # With pump_depletion and no loss of the scattered light, forward light grows exactly
+    # as ħω·N·(e^{g·P·L_p} − 1)/P: a fixed pump that decays along the fiber.
+    P50 = 50e-3
+    @test nl_intensity(:raman, fib, f, Δf, :forward, L, P50 / mode_area_eff(cs, λ, T);
+                       model = :tabulated, pump_depletion = true, α_signal = 0.0) ≈
+          10log10(ħω * N * expm1(g * P50 * L_p) / P50) rtol = TEST_GUARD_ROUNDING
+    # T-GUARDRAIL: a scattered wavelength outside the attenuation fit fails loudly, and an
+    # explicit α_signal lifts that.
+    @test_throws "α_signal" nl_intensity(:raman, fib, f, 20e12, :forward, L, I1;
+                                         model = :hc)
+    @test isfinite(nl_intensity(:raman, fib, f, 20e12, :forward, L, I1; model = :hc,
+                                α_signal = αs))
 end
 
 @testset "SBS / SRS thresholds (Smith 1972)" begin

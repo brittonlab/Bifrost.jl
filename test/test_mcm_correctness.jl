@@ -2210,6 +2210,38 @@ end
         @test pmean(spec.gain[i]) ≈
               nl_gain(:raman, cs, f, Δfs[i], :forward; T_K = 290.0, model = :tabulated) rtol = 1e-3
     end
+
+    # T-GUARDRAIL: uncertain T_K lifts through the polarization-resolved receiver. The
+    # transport is deterministic and the temperature enters only the source weights, so
+    # each sample matches its scalar evaluation up to the reassociation of Particles
+    # arithmetic. A channel refines on the worst sample, so its samples match their
+    # scalar channels within the requested accuracy instead.
+    path = PathModel()
+    straight!(path; length = 100.0)
+    birefringent = solve(FiberModel(path;
+                                    cross_section = SMF28(ellipticity_axis_ratio = 1.002),
+                                    T_ref_K = 290.0))
+    temperatures = Particles([280.0, 290.0, 299.0])
+    pump = JonesVector([0.8, 0.6im])
+    for (kind, Δf, dir) in ((:raman, 3e12, :forward), (:brillouin, νB, :back))
+        lifted = nl_coherency(kind, birefringent, f, Δf, dir, I1; T_K = temperatures, pump,
+                              require_labframe = false)
+        channel = (Δf - 1e9, Δf + 1e9)
+        lifted_channel = nl_coherency(kind, birefringent, f, 0.0, dir, I1; channel, pump,
+                                      T_K = temperatures, require_labframe = false)
+        @test lifted.power isa Particles
+        for i in eachindex(temperatures.particles)
+            T_i = temperatures.particles[i]
+            scalar = nl_coherency(kind, birefringent, f, Δf, dir, I1; T_K = T_i, pump,
+                                  require_labframe = false)
+            @test lifted.power.particles[i] ≈ scalar.power rtol = 1e-12
+            @test lifted.analyzers.V.particles[i] ≈ scalar.analyzers.V rtol = 1e-12
+            scalar_channel = nl_coherency(kind, birefringent, f, 0.0, dir, I1; channel,
+                                          pump, T_K = T_i, require_labframe = false)
+            @test lifted_channel.power.particles[i] ≈ scalar_channel.power rtol =
+                TEST_ARB_1em6
+        end
+    end
 end
 
 @testset "T-GUARDRAIL: particle-valued matrix queries retain samples" begin
